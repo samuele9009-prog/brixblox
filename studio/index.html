@@ -825,6 +825,8 @@ const BD={
  setrig:{c:'pl',l:'set _ to rig _',a:['player','Rig'],tip:'Turns a player into a rig you made. Type the player (a name, a variable like toucher, or player for you, player2 for the second one) and the name of the rig (a rig is named after its model). The player keeps walking and turning like normal but looks like the rig. Type default (or leave the rig empty) to turn them back into a normal player.'},
  accwear:{c:'pl',l:'put accessory _ on player _ slot _',a:['Cool Hat','player','auto'],dd:{2:'accslot'},tip:'Puts an accessory from the BrixBlox shop (including ones you made) on a player. They do NOT need to own it and nothing is added to their inventory. It is only worn during this game and other players see it. Type the accessory name exactly. Slot auto uses the slot the accessory was made for (or hat).'},
  accstrip:{c:'pl',l:'take accessory _ off player _',a:['Cool Hat','player'],tip:'Takes off an accessory that was put on with the put accessory block.'},
+ putacc:{c:'pl',l:'attach accessory _ on rig or player _',a:['Cool Hat','Rig'],tip:'Puts an accessory from the BrixBlox shop (including ones you made) on a RIG or a player. For a rig type the rig name (a rig is named after its model); for a player type the player name, a variable like toucher, or player. The rig needs parts named Head, Torso, Larm and Rarm (hats and faces go on the Head, back and neck on the Torso, arm items on the arms). Nothing is added to anyone\'s inventory, it only lasts until the game stops or restarts, and it uses the slot the accessory was made for. Lua: putAccessory("Cool Hat", "Rig").'},
+ remacc:{c:'pl',l:'detach accessory _ on rig or player _',a:['Cool Hat','Rig'],tip:'Takes an accessory off a RIG or a player (it only removes accessories that were put on with the attach accessory / put accessory blocks, never what a player owns). Type the rig name or the player name. Lua: removeAccessory("Cool Hat", "Rig").'},
  shiftlockon:{c:'pl',l:'enable shiftlock',a:[],tip:'Lets the player use shift lock while playing. It does not turn it on by itself: the player presses Shift to switch it on and off. When it is on, the camera moves over the shoulder, the mouse is locked so moving it turns the camera, and the character faces where the camera looks.'},
  shiftlockoff:{c:'pl',l:'disable shiftlock',a:[],tip:'Stops the player from using shift lock. If it is on, it switches off and the normal camera comes back.'},
  shiftlockkey:{c:'pl',l:'set shiftlock key to _',a:['shift'],dd:{0:'keys'},tip:'Picks which key switches shift lock on and off (the default is Shift). Shift lock still has to be allowed with the enable shiftlock block. It goes back to Shift when the game restarts.'},
@@ -1684,7 +1686,7 @@ function dEnd(e){removeEventListener('pointermove',dMoveRaf);dEv=null;if(dRaf){c
 
 
 /* BricBloc as text */
-const KW={rotchar:'rotate',getrot:'get rotation',freeze:'force still',unfreeze:'let move',actpart:'activate particle',animpack:'set animation pack',shiftlockforce:'force shiftlock',shiftlockimg:'set shiftlock image to',getclickpos:'get last click position into',getpitch:'get camera up/down angle into',getyaw:'get camera turn angle into',raycast:'shoot ray from camera',shootplayer:'shoot from camera',recoil:'recoil camera up',mousesens:'set mouse sensitivity to',mouseheld:'when mouse is held every',mouserel:'when mouse is released',airesponse:'AI response',unvisualize:'stop visualizing',tpgame:'teleport to game',playrig:'play animation on rig',riggear:'put item in hand of rig',rigungear:'take item out of rig hand',lighting:'set lighting',skybox:'set skybox to',spawnon:'turn on spawnpoint',spawnrep:'replace current spawnpoint with',spawnoff:'turn off spawnpoint',giveattr:'give attribute',pdset:'set player saved data',pdchange:'change player saved data',pdget:'get player saved data',pdadditem:'put in saved inventory',pdremitem:'take out of saved inventory',pdsave:'save player data',removeattr:'remove attribute',landed:'when player hits ground from higher than',tweenmove:'tween object to',tweenmoveby:'tween object by',tweenturn:'tween object turn',tweensize:'tween object size to',tweentrans:'tween transparency to',tweencolor:'tween color to',tweenset:'tween player',tweenwait:'wait for tweens to finish',fallanim:'set player fall to',holdanim:'set player hold item to',holdwalkanim:'set player hold item walk to',itemhold:'when player holds',itemunhold:'when player stops holding',screenclick:'when player clicks screen',giveitem:'give item',removeitem:'remove item',forplayer:'only for player',randplayer:'get random player into',setimage:'set image of',guicolor:'set gui color',pjoin:'when a player joins',pleave:'when a player leaves',getcount:'get player count into',accwear:'put accessory',accstrip:'take accessory',rigbeh:'set rig behavior to',setvol:'set volume of',transparency:'set transparency',guishow:'show gui',guivis:'set gui visible',guitoggle:'toggle gui',guithisclick:'when this gui clicked',guihide:'hide gui',guitext:'set gui text',guiclick:'when gui clicked',unragdoll:'unragdoll',start:'when start',key:'when key',keydrop:'when player presses the key',keyheld:'when key held',keyrel:'when key done being held',recv:'when I receive',broadcast:'broadcast',broadcastwait:'broadcast and wait',touched:'when this block touched',clicked:'when this block is clicked from',chat:'when player says',collision:'set collision',friction:'set friction',teleport:'teleport',kick:'kick player',ban:'ban player',def:'define',playanim:'play animation',pushfwd:'push force',pushtween:'push with force',walkanim:'set player walk',jumpanim:'set player jump',idleanim:'set player idle',pspeed:'set player speed',givebadge:'give badge',awardbadge:'award badge',accadd:'add accessory',accrem:'remove accessory',playercol:'set player collisions',ragdollex:'set ragdoll exaggeration',playercolon:'enable player collision',playercoloff:'disable player collision',camzoom:'set max camera zoom out',fov:'set camera fov',camset:'set camera to part',camreset:'set camera back to player',voidh:'set void reset height',addplayer:'add player',nearplayer:'get nearest player',nearrig:'get nearest rig',nearplayers:'get nearest players',nearrigs:'get nearest rigs',pushparent:'push parent rig',rigsize:'set rig size',setrig:'set player to rig',playaud:'play',playonce:'play once until done',stopaud:'stop audio',shiftlockon:'enable shiftlock',shiftlockkey:'set shiftlock key',shiftlockoff:'disable shiftlock','elseif':'else if','else':'else',serverside:'server side',clientside:'client side'};
+const KW={rotchar:'rotate',getrot:'get rotation',freeze:'force still',unfreeze:'let move',actpart:'activate particle',animpack:'set animation pack',shiftlockforce:'force shiftlock',shiftlockimg:'set shiftlock image to',getclickpos:'get last click position into',getpitch:'get camera up/down angle into',getyaw:'get camera turn angle into',raycast:'shoot ray from camera',shootplayer:'shoot from camera',recoil:'recoil camera up',mousesens:'set mouse sensitivity to',mouseheld:'when mouse is held every',mouserel:'when mouse is released',airesponse:'AI response',unvisualize:'stop visualizing',tpgame:'teleport to game',playrig:'play animation on rig',riggear:'put item in hand of rig',rigungear:'take item out of rig hand',lighting:'set lighting',skybox:'set skybox to',spawnon:'turn on spawnpoint',spawnrep:'replace current spawnpoint with',spawnoff:'turn off spawnpoint',giveattr:'give attribute',pdset:'set player saved data',pdchange:'change player saved data',pdget:'get player saved data',pdadditem:'put in saved inventory',pdremitem:'take out of saved inventory',pdsave:'save player data',removeattr:'remove attribute',landed:'when player hits ground from higher than',tweenmove:'tween object to',tweenmoveby:'tween object by',tweenturn:'tween object turn',tweensize:'tween object size to',tweentrans:'tween transparency to',tweencolor:'tween color to',tweenset:'tween player',tweenwait:'wait for tweens to finish',fallanim:'set player fall to',holdanim:'set player hold item to',holdwalkanim:'set player hold item walk to',itemhold:'when player holds',itemunhold:'when player stops holding',screenclick:'when player clicks screen',giveitem:'give item',removeitem:'remove item',forplayer:'only for player',randplayer:'get random player into',setimage:'set image of',guicolor:'set gui color',pjoin:'when a player joins',pleave:'when a player leaves',getcount:'get player count into',accwear:'put accessory',putacc:'attach accessory',remacc:'detach accessory',accstrip:'take accessory',rigbeh:'set rig behavior to',setvol:'set volume of',transparency:'set transparency',guishow:'show gui',guivis:'set gui visible',guitoggle:'toggle gui',guithisclick:'when this gui clicked',guihide:'hide gui',guitext:'set gui text',guiclick:'when gui clicked',unragdoll:'unragdoll',start:'when start',key:'when key',keydrop:'when player presses the key',keyheld:'when key held',keyrel:'when key done being held',recv:'when I receive',broadcast:'broadcast',broadcastwait:'broadcast and wait',touched:'when this block touched',clicked:'when this block is clicked from',chat:'when player says',collision:'set collision',friction:'set friction',teleport:'teleport',kick:'kick player',ban:'ban player',def:'define',playanim:'play animation',pushfwd:'push force',pushtween:'push with force',walkanim:'set player walk',jumpanim:'set player jump',idleanim:'set player idle',pspeed:'set player speed',givebadge:'give badge',awardbadge:'award badge',accadd:'add accessory',accrem:'remove accessory',playercol:'set player collisions',ragdollex:'set ragdoll exaggeration',playercolon:'enable player collision',playercoloff:'disable player collision',camzoom:'set max camera zoom out',fov:'set camera fov',camset:'set camera to part',camreset:'set camera back to player',voidh:'set void reset height',addplayer:'add player',nearplayer:'get nearest player',nearrig:'get nearest rig',nearplayers:'get nearest players',nearrigs:'get nearest rigs',pushparent:'push parent rig',rigsize:'set rig size',setrig:'set player to rig',playaud:'play',playonce:'play once until done',stopaud:'stop audio',shiftlockon:'enable shiftlock',shiftlockkey:'set shiftlock key',shiftlockoff:'disable shiftlock','elseif':'else if','else':'else',serverside:'server side',clientside:'client side'};
 function code(arr,d){const pad='  '.repeat(d);return arr.map(function(b){const ln=pad+((KW[b.t]||b.t)+' '+b.a.join(' ')).trim();return b.k?ln+'\n'+code(b.k,d+1)+'\n'+pad+'end':ln}).join('\n')}
 function view(){clearTimeout(view._t);view._t=setTimeout(view0,250)}
 function view0(){$('s-code').textContent=P.scripts.map(function(s){const on=s[0].o&&ownName(s[0].o),tag=on?'# on '+on+'\n':'';return tag+(BD[s[0].t].hat?code(s.slice(0,1),0)+'\n'+code(s.slice(1),1)+'\nend':'# not attached to a "when" block\n'+code(s,0))}).join('\n\n')}
@@ -2071,6 +2073,14 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
       await accLoad([it.id]);const e=ACCI[it.id];if(wear&&!(e&&(e.obj||(e.it&&(e.it.slot==='shirt'||isFaceImg(e.it))&&e.it.tex)))){log('Error: the accessory "'+it.name+'" could not be loaded.');break}
       let slot=sl0;if(!ACCS[slot]){const d=(e&&e.it)||{};slot=['slot','type','cat','kind','cls'].map(function(k){return String(d[k]||'').toLowerCase()}).find(function(v){return ACCS[v]})||'hat'}
       pl.forEach(function(t){xeqSet(t,slot,it.id,wear)});break}
+    case'putacc':case'remacc':{const nm=String(val(a[0],S)).trim(),tg=String(val(a[1]===undefined?'Rig':a[1],S)),wear=b.t==='putacc';
+      const it=await accFind(nm);if(!it){log('Error: no accessory named "'+nm+'". '+(accFind.info||'Type its name as it is in the shop.'));break}
+      const ts=resolve(tg).filter(function(t){return t.key==='main'||t.key.slice(0,3)==='np:'||t.key.slice(0,4)==='rig:'});
+      if(!ts.length){log('Error: no rig or player named "'+tg.trim()+'". A rig is named after its model (parts welded together).');break}
+      let slot='hat';
+      if(wear){await accLoad([it.id]);const e=ACCI[it.id];if(!(e&&e.obj)){log('Error: the accessory "'+it.name+'" could not be loaded (only 3D accessories can go on rigs).');break}
+        const d=(e&&e.it)||{};slot=['slot','type','cat','kind','cls'].map(function(k){return String(d[k]||'').toLowerCase()}).find(function(v){return ACCS[v]&&v!=='shirt'})||'hat'}
+      ts.forEach(function(t){if(t.key.slice(0,4)==='rig:')rigXeq(t.key.slice(4),slot,it.id,wear);else xeqSet(t,slot,it.id,wear)});break}
     case'setvol':{const nm=String(a[0]).trim(),key=nm.toLowerCase()==='all'?'all':audKey(nm);
       if(key!=='all'&&!P.assets.audio[key]){log(audNone(nm));break}
       AVR[key]=Math.max(0,Math.min(100,n(1)))/100;liveVol();break}
@@ -2153,7 +2163,7 @@ function addFace(m,p){const k=p.size.join(','),sx=p.size[0]/1.4,sy=p.size[1]/1.5
   const f=CHD.m.faceRel,fm=new THREE.Mesh(g,depthNudge(new THREE.MeshBasicMaterial({color:0x2b1a12}),0.008,0.0002));fm.position.set(-f[0]*sx,f[1]*sy,-f[2]*sz);fm.userData.fdef=1;m.add(fm)}
 // S is the avatar's offset from where it was placed. x right, y forward (toward -z), h height, dir 90 faces forward.
 function initVars(){const o={};((P&&P.vars)||[]).forEach(function(n){o[n]=0});return o}
-function fresh(){return {items:[],heldItem:null,oth:[],x:0,y:0,h:0,vy:0,gr:true,wt:0,jt:0,pvx:0,pvz:0,bp:{},air:false,mv:false,dir:90,col:null,say:'',v:initVars(),fn:{},stop:false,d:0,sl:false,sla:false,slo:0,pcol:false,xeq:{},cm:null}}
+function fresh(){return {items:[],heldItem:null,oth:[],x:0,y:0,h:0,vy:0,gr:true,wt:0,jt:0,pvx:0,pvz:0,bp:{},air:false,mv:false,dir:90,col:null,say:'',v:initVars(),fn:{},stop:false,d:0,sl:false,sla:false,slo:0,pcol:false,xeq:{},rxeq:{},cm:null}}
 let SPW={};let S=fresh(),running=false;let RV={},RD={},RVY={},NP=[],RY={},CO={},TM=new Map();
 function draw(){const T=byId(P.avId),g=T&&J[T.id];
   for(const id in RO){const r=byId(id);if(r&&J[id]&&id!==P.avId)J[id].position.set(r.pos[0]+RO[id][0],r.pos[1]+(RY[id]||0),r.pos[2]+RO[id][1])}
@@ -2437,19 +2447,19 @@ const OLMASK=[0xff0000,0x00ff00,0x000000].map(function(c){const m=new THREE.Mesh
 let olRT=null;
 const olScene=new THREE.Scene(),olCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const olMat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,
-  uniforms:{tM:{value:null},tD:{value:null},uNear:{value:.5},uFar:{value:1500},uTex:{value:new THREE.Vector2(1,1)},uPx:OLU.uPx,uSel:{value:new THREE.Vector3(.239,.647,1)},uHov:{value:new THREE.Vector3(1,1,1)}},
+  uniforms:{tM:{value:null},tD:{value:null},uNear:{value:.5},uFar:{value:1500},uTex:{value:new THREE.Vector2(1,1)},uPx:OLU.uPx,uK:{value:1},uSel:{value:new THREE.Vector3(.239,.647,1)},uHov:{value:new THREE.Vector3(1,1,1)}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
   /* The mask's depth buffer holds the nearest surface at every pixel. An outline pixel is only painted if nothing nearer than the highlighted edge sits on top of it, so the line tucks under models in front. */
-  fragmentShader:'uniform sampler2D tM;uniform sampler2D tD;uniform float uNear;uniform float uFar;uniform vec2 uTex;uniform float uPx;uniform vec3 uSel;uniform vec3 uHov;varying vec2 vUv;'+
+  fragmentShader:'uniform sampler2D tM;uniform sampler2D tD;uniform float uNear;uniform float uFar;uniform vec2 uTex;uniform float uPx;uniform float uK;uniform vec3 uSel;uniform vec3 uHov;varying vec2 vUv;'+
   'float lin(float d){float z=d*2.0-1.0;return 2.0*uNear*uFar/(uFar+uNear-z*(uFar-uNear));}'+
-  'void main(){vec4 c=texture2D(tM,vUv);float ds=99.0,dh=99.0,zs=0.0,zh=0.0;'+
-  'for(int i=0;i<24;i++){float a=float(i)*0.2617994;vec2 d=vec2(cos(a),sin(a));'+
-  'for(int k=1;k<=4;k++){float r=uPx*float(k)*0.25+0.5;vec2 q=vUv+d*r/uTex;vec4 s=texture2D(tM,q);'+
+  'void main(){vec4 c=texture2D(tM,vUv);float ds=99.0,dh=99.0,zs=0.0,zh=0.0;float px=uPx*uK;'+
+  'for(int i=0;i<16;i++){float a=float(i)*0.3926991;vec2 d=vec2(cos(a),sin(a));'+
+  'for(int k=1;k<=3;k++){float r=px*float(k)*0.3333+0.5;vec2 q=vUv+d*r/uTex;vec4 s=texture2D(tM,q);'+
   'if(s.r>0.5&&r<ds){ds=r;zs=lin(texture2D(tD,q).x);}if(s.g>0.5&&r<dh){dh=r;zh=lin(texture2D(tD,q).x);}}}'+
   'float zp=lin(texture2D(tD,vUv).x);'+
   'float out_=(c.r>0.5||c.g>0.5)?0.0:1.0;'+
   'float vs=(zp>=zs-(0.5+0.02*zs))?1.0:0.0,vh=(zp>=zh-(0.5+0.02*zh))?1.0:0.0;'+
-  'float as=clamp(uPx+1.0-ds,0.0,1.0)*out_*vs,ah=clamp(uPx+1.0-dh,0.0,1.0)*out_*vh;'+
+  'float as=clamp(px+1.0-ds,0.0,1.0)*out_*vs,ah=clamp(px+1.0-dh,0.0,1.0)*out_*vh;'+
   'if(as>=ah)gl_FragColor=vec4(uSel,as);else gl_FragColor=vec4(uHov,ah);}'});
 olScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),olMat));
 function hovIds(){const p=hov&&byId(hov);if(!p||p.stab)return {};const ids={},r=rootOf(p);
@@ -2458,9 +2468,10 @@ function outlinePass(){if(playing||running)return;
   let S1={};sel.forEach(function(id){const p=byId(id);if(p&&!p.stab)S1[id]=1});
   if(animOn()&&aJs.length){S1={};aJs.forEach(function(id){const q=byId(id);if(q&&!q.stab)S1[id]=1})}const H1=hovIds();
   if(!Object.keys(S1).length&&!Object.keys(H1).length)return;
-  const sz=renderer.getDrawingBufferSize(new THREE.Vector2());
+  /* Lag fix: on Ultra the screen is drawn at a huge resolution (up to ~7 million pixels). The selection mask and its outline search no longer run at that size: the mask is capped to about 1.5 million pixels (the outline stays the same width on screen), so selecting / hovering something is no longer slow on Ultra. */
+  const sz0=renderer.getDrawingBufferSize(new THREE.Vector2()),olK=Math.min(1,Math.sqrt(1.5e6/Math.max(1,sz0.x*sz0.y))),sz=new THREE.Vector2(Math.max(1,Math.round(sz0.x*olK)),Math.max(1,Math.round(sz0.y*olK)));
   if(!olRT||olRT.width!==sz.x||olRT.height!==sz.y){if(olRT)olRT.dispose();
-    olRT=new THREE.WebGLRenderTarget(sz.x,sz.y,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:true,stencilBuffer:false,generateMipmaps:false});
+    olRT=new THREE.WebGLRenderTarget(sz.x,sz.y,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:false,generateMipmaps:false});
     const dt=new THREE.DepthTexture(sz.x,sz.y);dt.type=THREE.UnsignedIntType;dt.minFilter=dt.magFilter=THREE.NearestFilter;olRT.depthTexture=dt}
   const old=[];
   Object.keys(M).forEach(function(id){const m=M[id];old.push([m,m.material]);m.material=OLMASK[S1[id]?0:H1[id]?1:2]});
@@ -2469,7 +2480,7 @@ function outlinePass(){if(playing||running)return;
   try{renderer.setRenderTarget(olRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camera)}
   finally{renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);renderer.shadowMap.autoUpdate=au;camera.layers.mask=cl;scene.background=bg;scene.fog=fg;
     old.forEach(function(q){q[0].material=q[1]})}
-  olMat.uniforms.tM.value=olRT.texture;olMat.uniforms.tD.value=olRT.depthTexture;olMat.uniforms.uNear.value=camera.near;olMat.uniforms.uFar.value=camera.far;olMat.uniforms.uTex.value.set(sz.x,sz.y);
+  olMat.uniforms.tM.value=olRT.texture;olMat.uniforms.tD.value=olRT.depthTexture;olMat.uniforms.uNear.value=camera.near;olMat.uniforms.uFar.value=camera.far;olMat.uniforms.uTex.value.set(sz.x,sz.y);olMat.uniforms.uK.value=olK;
   renderer.autoClear=false;renderer.render(olScene,olCam);renderer.autoClear=true}
 function hl(){P.parts.forEach(function(p){const m=M[p.id];if(!m)return;m.material.emissive.setHex(animOn()&&aJs.indexOf(p.id)>=0?0x8a6a10:emi(p))})}
 /* Transparency: 0 = solid, 1 = invisible. Stored on the part as p.tr; the block "set transparency to _" changes it while the game runs (restart puts it back). */
@@ -2496,7 +2507,12 @@ let qsSub=null,qsFull=false,qsRig=false;
 /* quickSync() = redo everything. quickSync(set,rig) = a move-drag: only the parts in the set are repositioned, the arrows are moved by the drag itself (no rebuild), and poses are only re-applied when a rig is being dragged. */
 function quickSync(sub,rig){if(sub){qsSub=sub;if(rig)qsRig=true}else qsFull=true;if(qsPend)return;qsPend=true;requestAnimationFrame(function(){qsPend=false;const only=qsFull?null:qsSub,r=qsRig;qsSub=null;qsFull=false;qsRig=false;
   syncPos(only||undefined);if(!only)buildEdit();if(!only||r){if(rigOn)applyPose({});else preview()}})}
-function rebuildParts(){
+var RXT=0;function rigXaccSoon(){clearTimeout(RXT);RXT=setTimeout(function(){rigXaccApply().catch(function(){})},80)}
+function accSlotOf(id){const d=(ACCI[id]&&ACCI[id].it)||{};return ['slot','type','cat','kind','cls'].map(function(k){return String(d[k]||'').toLowerCase()}).find(function(v){return ACCS[v]&&v!=='shirt'})||'hat'}
+async function rigXaccApply(){const rs=P.parts.filter(function(p){return !p.parent&&!p.av&&p.xacc&&p.xacc.length&&kids(p).length});
+  for(const r of rs){if(!byId(r.id))continue;const ids=r.xacc.map(function(x){return x.id});try{await accLoad(ids)}catch(e){continue}
+    if(!byId(r.id))continue;S.rxeq=S.rxeq||{};const o=S.rxeq[r.id]={};ids.forEach(function(id){const e=ACCI[id];if(e&&e.obj)o[accSlotOf(id)]=id});try{rigAccDress(r.id)}catch(e){}}}
+function rebuildParts(){try{rigXaccSoon()}catch(e){}
   if(hline.parent)hline.parent.remove(hline);hov=null;if(PG){scene.remove(PG);freeTree(PG)}
   PG=new THREE.Group();scene.add(PG);J={};M={};
   P.parts.forEach(function(p){const g=new THREE.Group(),v=piv(p),geo=(!p.bk&&((p.av&&!p.acc)||p.sm||(p.parent&&/^(Head|Torso|[RL](arm|leg))$/.test(p.name))))?avGeo(p):(p.shape==='union'&&p.un?unionGeo(p):hasTex(p)?shapeGeo(p):cachedGeo(p,false,shapeGeo)),md=MATS[p.mat]||MATS.plastic;if(TX[p.mat]&&!hasTex(p))boxUV(geo,md.ts||6);const m=new THREE.Mesh(geo,mkMat(p));m.receiveShadow=true;m.castShadow=!md.op&&!p.stab&&!(p.tr>.3);m.layers.enable(1);
@@ -3267,7 +3283,14 @@ function modelProps(d,m){const ps=partsOf(m.id),nm=el('input');nm.value=m.name;l
     d.append(lab('Inside model',pr),el('p','note','Models can sit inside other models. Select several parts or models and group them to nest them, or drag a model onto another one in the list.'))}
   {const sA=sect(d,'Appearance');sA.append(lab('Material (all pieces)',ms),lab('Color (all pieces)',col));if(ps.length){shineAll(sA,ps,'Shininess (all pieces)');trAll(sA,ps,'Transparency (all pieces)')}}{const gr=ps.find(function(q){return !q.parent&&!q.av&&kids(q).length});if(gr){gearBox(d,gr);
     const sM=sect(d,'Physics'),mc=el('input');mc.type='checkbox';mc.checked=!!gr.movable;mc.onchange=function(){gr.movable=mc.checked;save()};
-    const ml=el('label','','Movable (push it with your character)');ml.title='On: your character can push it around, and it plays its idle animation when still and its walk animation whenever it is moved (it falls with gravity and can jump; needs animations named idle, walk and jump).';ml.append(mc);sM.append(ml)}}contSel(d)}
+    const ml=el('label','','Movable (push it with your character)');ml.title='On: your character can push it around, and it plays its idle animation when still and its walk animation whenever it is moved (it falls with gravity and can jump; needs animations named idle, walk and jump).';ml.append(mc);sM.append(ml);
+    /* Shop accessories on a rig, picked right here (saved on the rig as gr.xacc=[{n:name,id:accessoryId}], put on by rigXaccApply every time the world is rebuilt: Play, Stop, editing). Block twin: attach accessory _ on rig or player _ */
+    const sX=sect(d,'Shop accessories'),xi=el('input'),xb=el('button','btn small','Add to rig'),xl=el('div');xi.placeholder='Accessory name, e.g. Cool Hat';xb.type='button';
+    const xd=function(){xl.textContent='';(gr.xacc||[]).forEach(function(x,i){const row=el('div','',x.n+' '),rb=el('button','btn small ghost','Remove');rb.type='button';rb.onclick=function(){gr.xacc.splice(i,1);if(!gr.xacc.length)delete gr.xacc;save();xd();rebuildParts()};row.append(rb);xl.append(row)})};
+    xb.onclick=async function(){const nm=xi.value.trim();if(!nm)return;xb.disabled=true;let it=null;try{it=await accFind(nm)}catch(e){}xb.disabled=false;
+      if(!it){msg('No accessory named "'+nm+'". '+(accFind.info||'Type its name as it is in the shop.'));return}
+      gr.xacc=(gr.xacc||[]).filter(function(x){return x.id!==it.id}).concat({n:it.name,id:it.id});save();xi.value='';xd();rebuildParts()};
+    sX.append(lab('Put a BrixBlox shop accessory on this rig',xi),xb,xl,el('p','note','Goes on the rig parts named Head, Torso, Larm and Rarm. Shows in the editor and in the game, and you can still use the attach / detach accessory blocks.'));xd()}}contSel(d)}
 /* Several parts picked at once (Shift/Ctrl-click or a Shift-drag box): material and colour apply to every one of them */
 function multiProps(d,ps){const ms=el('select'),ph=el('option','','Choose a material for all...');ph.value='';ms.append(ph);
   Object.keys(MATS).forEach(function(k){const o=el('option','',MATS[k].n);o.value=k;ms.append(o)});ms.value='';
@@ -5562,6 +5585,20 @@ function movRigTick(dt){if(!(playing||running)){for(const k in MRA)delete MRA[k]
     if(kind!==m.pk){m.pk=kind;const z0={};Object.keys(m.ids).forEach(function(k){z0[k]=[0,0,0]});applyKeyed(z0)}
     if(!(pn&&rbPose(r,m,pn,pt))&&m.was&&!move&&!inAir){const z={};Object.keys(m.ids).forEach(function(k){z[k]=[0,0,0]});applyKeyed(z)}
     m.was=move||inAir})}
+/* ===== Accessories on RIGS (blocks "attach accessory _ on rig or player _" / "detach accessory _ on rig or player _", Lua putAccessory / removeAccessory) =====
+   NOTE FOR FUTURE AIs: a rig is any parts welded together. The accessory is hung on the rig's parts named Head / Torso / Larm / Rarm (if there is no part called Head, the highest part is used; if no Torso, the biggest part),
+   sized from the Head's height like on a player. They live in S.rxeq[rigId]={slot:accessoryId}, so they vanish when the game stops (S is made fresh and the meshes are rebuilt). Uses the same accDress() as players. */
+function rigMeshes(r){const ps=rigParts(r).filter(function(q){return !q.stab&&!q.acc}),nm=function(q){return String(q.name).toLowerCase().replace(/[^a-z]/g,'')},f=function(re){return ps.find(function(q){return re.test(nm(q))})};
+  let H=f(/^head$/)||f(/head/),T=f(/^torso$/)||f(/torso|body|chest/);
+  if(!H&&ps.length)H=ps.reduce(function(a,q){return q.pos[1]>a.pos[1]?q:a});
+  if(!T&&ps.length)T=ps.reduce(function(a,q){return q.size[0]*q.size[1]*q.size[2]>a.size[0]*a.size[1]*a.size[2]?q:a});
+  const L=f(/^larm$|leftarm/),R=f(/^rarm$|rightarm/),g=function(q){return q&&M[q.id]};
+  return {H:H,m:{Head:g(H),Torso:g(T),Larm:g(L),Rarm:g(R)}}}
+function rigAccDress(id){const r=byId(id);if(!r)return;const mm=rigMeshes(r);if(!mm.m.Head&&!mm.m.Torso)return;
+  accDress(mm.m,(S.rxeq&&S.rxeq[id])||{},mm.H?Math.max(.3,Math.min(3,mm.H.size[1]/1.5)):1)}
+function rigXeq(id,slot,aid,wear){S.rxeq=S.rxeq||{};const o=S.rxeq[id]=S.rxeq[id]||{};
+  if(wear)o[slot]=aid;else Object.keys(o).forEach(function(k){if(o[k]===aid)delete o[k]});
+  try{rigAccDress(id)}catch(e){log('Error: could not put the accessory on the rig ('+((e&&e.message)||e)+').')}}
 function xeqSet(t,slot,id,wear){
   if(t.key==='main'){S.xeq=S.xeq||{};if(wear)S.xeq[slot]=id;else Object.keys(S.xeq).forEach(function(k){if(S.xeq[k]===id)delete S.xeq[k]});try{accLocal()}catch(e){}return}
   const n=NP.find(function(x){return 'np:'+x.name===t.key});if(!n)return;
@@ -7557,7 +7594,7 @@ function dropOn(d,t){if(!dropOK(d,t))return;const ps=dragParts(d);let msg0='';
    and are skipped on the other players when they replay a server side block. */
 const LOCALH={gphas:1,standstill:1,landed:1,touched:1,clicked:1,prompt:1,key:1,keydrop:1,keyheld:1,keyrel:1,chat:1,chatany:1,guiclick:1,guithisclick:1,itemhold:1,itemunhold:1,screenclick:1,mouseheld:1,mouserel:1};
 const RSKIP={rotchar:1,getrot:1,freeze:1,unfreeze:1,airesponse:1,visualize:1,unvisualize:1,move:1,turn:1,goto:1,jump:1,animate:1,say:1,color:1,walkanim:1,jumpanim:1,idleanim:1,fallanim:1,holdanim:1,holdwalkanim:1,fov:1,camset:1,camreset:1,shiftlockon:1,shiftlockoff:1,pspeed:1,lighting:1,playercol:1,ragdollex:1,playercolon:1,playercoloff:1,tweenset:1,
-  givebadge:1,awardbadge:1,giveattr:1,removeattr:1,giveitem:1,removeitem:1,accadd:1,accrem:1,accwear:1,accstrip:1,kick:1,ban:1,addplayer:1,randplayer:1,getcount:1,print:1,setvol:1};
+  givebadge:1,awardbadge:1,giveattr:1,removeattr:1,giveitem:1,removeitem:1,accadd:1,accrem:1,accwear:1,accstrip:1,putacc:1,remacc:1,kick:1,ban:1,addplayer:1,randplayer:1,getcount:1,print:1,setvol:1};
 const RSELF={tweensize:1,tweentrans:1,tweencolor:1,transparency:1,kill:1,pushparent:1};
 const SSVARS=['prompter','toucher','clicker','speaker','message','joiner','leaver'];
 let ssN=0,ssT=0;
@@ -9259,6 +9296,7 @@ function hsv(h,s,v){const i=Math.floor(h*6)%6,f=h*6-Math.floor(h*6),p=v*(1-s),q=
      (batch 2) me.Touched/TouchEnded also on editor parts, onChat, player.Chatted, Players.PlayerAdded/PlayerRemoving, RunService.Heartbeat, gui(name) .Text/.Visible/:Show/:Hide/:Toggle, player:GetData/SetData/ChangeData/SaveData, :GetAttribute/:SetAttribute, nearestPlayer, playersNear, Random.new, table.clone, string.split
      block("id", args...) runs ANY block from Lua (so new blocks are reachable automatically), getVar/setVar, broadcast, playSound, stopSound, tween(obj,{props},secs), onKey(key,fn), Debris:AddItem, part.Touched/TouchEnded:Connect, part:Clone(), part:GetTouchingPlayers(), player.Health/MaxHealth/WalkSpeed/:Damage/:Heal/:Teleport, game.Players:GetPlayers(), Vector3 .Unit :Dot :Cross :Lerp :Distance
      Instance.new("Part") (+ .Name .Size .Position/.CFrame .Color .Transparency .Parent .Destroy() :IsTouchingPlayer()), CFrame.new, player.Position, player.Character.HumanoidRootPart, player.Character.Rarm/Larm/Head/Torso/Rleg/Lleg (read-only live .Position), game.Players.LocalPlayer (parts made in Lua are not solid yet)
+     putAccessory(accessoryName, rigOrPlayerName) / removeAccessory(...) -> blocks putacc / remacc (shop accessories on rigs and players)
      activateParticle(emitterName, x, y, z, secs) and particle(...) -> "activate particle _ at x _ y _ z _ for _ secs" (block id actpart)
    Particles: emitters live in P.particles (made in the Explorer under Particles; the code is the "Particles" section, search ptStep/ptActivate/ptUI).
    (batch 4) part("Name") targets ONLY that one part: Color/Size/Transparency/Visible/Touched affect just it, and Position puts that part there (pieces welded to it come along). Models are found by name too. Reach pieces with Model.Piece, Model:FindFirstChild("Piece"), part("Piece","Model"), part("Model.Piece"), :GetChildren(), :GetDescendants(). Editor: double-click / Enter goes inside a model (see diveEnter).
@@ -9818,6 +9856,8 @@ const hostApi={
       const outs=[];for(let i=cut;i<args.length;i++)outs.push(SS.v[String(args[i]).trim()]);
       if(outs.length===1)return outs[0];if(outs.length>1){const m=new Multi();outs.forEach(function(x){m.push(x)});return m}};
     g.set('block',async function(id){return runBlock(id,Array.prototype.slice.call(arguments,1))});
+    /* accessories on rigs / players -> blocks "attach accessory _ on rig or player _" (putacc) and "detach accessory _ on rig or player _" (remacc) */
+    g.set('putAccessory',function(n,t){return runBlock('putacc',[n,t==null?'Rig':t])});g.set('removeAccessory',function(n,t){return runBlock('remacc',[n,t==null?'Rig':t])});
     g.set('getVar',function(n){return SS.v[String(n)]});
     g.set('setVar',function(n,v){SS.v[String(n)]=(v instanceof LuaTable)?undefined:v});
     g.set('broadcast',function(m){return runBlock('broadcast',[m])});
