@@ -2139,6 +2139,7 @@ function envK(v){v=Math.max(0,v);if(Math.abs(v-ENVK)<.01)return;ENVK=v;scene.tra
 function sunTick(cx,cy,cz){const sc=sun.shadow.camera,tx=(sc.right-sc.left)/sun.shadow.mapSize.x,g=tx*Math.max(1,Math.round(.5/tx));/* snap to whole shadow pixels so shadows do not shimmer as you move */sun.target.position.set(Math.round(cx/g)*g,Math.round(cy/g)*g,Math.round(cz/g)*g);
   sun.position.copy(sun.target.position).addScaledVector(sunDir.clone().normalize(),120);sun.target.updateMatrixWorld()}
 
+/* NOTE FOR FUTURE AIs: the move / rotate / scale handles and joint balls use depthTest:false AND transparent:true on purpose. Worn accessories are transparent (drawn after every opaque object), so an opaque handle was painted over by them. Handles in the transparent list with a high renderOrder are drawn last and are always visible. */
 const bc=document.createElement('canvas');bc.width=1024;bc.height=768;const bx=bc.getContext('2d'),bt=(bx.scale(2,2),new THREE.CanvasTexture(bc)),bub=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,transparent:true,depthTest:false}));
 bt.minFilter=THREE.LinearFilter;bt.generateMipmaps=false;bt.anisotropy=4;bub.scale.set(6.6,4.95,1);bub.center.set(.5,0);bub.renderOrder=9;bub.visible=false;scene.add(bub);let lastSay='',lastCol='';
 /* Chat bubble: used by the say block and by chat messages. Rounded white bubble with a tail, grows taller to fit the whole message (up to the 120 character limit), disappears after a few seconds. */
@@ -2922,14 +2923,14 @@ function arrowHit(){const m=new THREE.Mesh(GZG.hit,new THREE.MeshBasicMaterial({
 function buildEdit(){try{updTool()}catch(e){}while(editG.children.length){const o=editG.children[0];editG.remove(o);freeTree(o)}gizmo=[];balls=[];gz=[];agT=null;if(playing)return;if(animOn()){buildAnimGizmo();return}
   if(!rigOn&&sel.length&&sel.every(function(id){const q=byId(id);return q&&q.locked}))return;
   let c=null,half=[.3,.3,.3];
-  if(rigOn){P.parts.filter(function(p){return p.parent}).forEach(function(p){const b=new THREE.Mesh(GZG.jb,new THREE.MeshBasicMaterial({color:p.id===selJ?'#ffd23f':'#ff5a5a',depthTest:false}));
+  if(rigOn){P.parts.filter(function(p){return p.parent}).forEach(function(p){const b=new THREE.Mesh(GZG.jb,new THREE.MeshBasicMaterial({color:p.id===selJ?'#ffd23f':'#ff5a5a',depthTest:false,transparent:true}));
       b.position.set(p.pivot[0],p.pivot[1],p.pivot[2]);b.renderOrder=9;b.userData.joint=p.id;b.userData.fx={b:new THREE.Vector3(p.pivot[0],p.pivot[1],p.pivot[2]),d:new THREE.Vector3(),off:0};editG.add(b);balls.push(b)});
     const j=byId(selJ);if(j&&j.parent)c=j.pivot}
   else{const bx=selBox(),q0=byId(sel[0]);if(bx&&q0&&inW(q0)){c=bx.c;half=bx.h}}
   if(!c)return;
   if(tool==='rotate'&&!rigOn){const rr=rotRoots();if(!rr.length)return;const rc=rotCenter(rr),oq=rotObjQ(rr);/* one object: the rings sit on its own axes and turn with it */
     [[0,'#ff4444',[1,0,0]],[1,'#44dd44',[0,1,0]],[2,'#4488ff',[0,0,1]]].forEach(function(a){
-      const g=new THREE.Group(),m=new THREE.Mesh(GZG.ring,new THREE.MeshBasicMaterial({color:a[1],depthTest:false}));
+      const g=new THREE.Group(),m=new THREE.Mesh(GZG.ring,new THREE.MeshBasicMaterial({color:a[1],depthTest:false,transparent:true}));
       m.renderOrder=10;m.userData.rotAx=a[0];g.add(m);g.userData.ri=-1;
       g.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(a[2][0],a[2][1],a[2][2])).premultiply(oq);
       g.position.set(rc[0],rc[1],rc[2]);editG.add(g);gizmo.push(m)});return}
@@ -2940,11 +2941,11 @@ function buildEdit(){try{updTool()}catch(e){}while(editG.children.length){const 
     const r1=rotOne(),rq=r1?rotQ(r1):null;if(rq)ln.quaternion.copy(rq);
     [[1,0,0,'#ff4444'],[-1,0,0,'#ff4444'],[0,1,0,'#44dd44'],[0,-1,0,'#44dd44'],[0,0,1,'#4488ff'],[0,0,-1,'#4488ff']].forEach(function(a){
       const ld=new THREE.Vector3(a[0],a[1],a[2]),d=rq?ld.clone().applyQuaternion(rq):ld,ax=a[0]?0:a[1]?1:2,off=half[ax]+.45,
-        hd=new THREE.Mesh(GZG.ball,new THREE.MeshBasicMaterial({color:a[3],depthTest:false}));
+        hd=new THREE.Mesh(GZG.ball,new THREE.MeshBasicMaterial({color:a[3],depthTest:false,transparent:true}));
       hd.position.set(c[0]+d.x*off,c[1]+d.y*off,c[2]+d.z*off);hd.renderOrder=10;hd.userData.axis=d;if(rq)hd.userData.lax=ld;hd.userData.scale=true;hd.userData.fx={b:new THREE.Vector3(c[0]+d.x*half[ax],c[1]+d.y*half[ax],c[2]+d.z*half[ax]),d:d,off:.45};editG.add(hd);gizmo.push(hd)});
     return}
   [[1,0,0,'#ff4444'],[-1,0,0,'#ff4444'],[0,1,0,'#44dd44'],[0,-1,0,'#44dd44'],[0,0,1,'#4488ff'],[0,0,-1,'#4488ff']].forEach(function(a){
-    const d=new THREE.Vector3(a[0],a[1],a[2]),mt=new THREE.MeshBasicMaterial({color:a[3],depthTest:false}),g=new THREE.Group(),
+    const d=new THREE.Vector3(a[0],a[1],a[2]),mt=new THREE.MeshBasicMaterial({color:a[3],depthTest:false,transparent:true}),g=new THREE.Group(),
       sh=new THREE.Mesh(GZG.sh,mt),co=new THREE.Mesh(GZG.co,mt),
       off=Math.abs(a[0])*half[0]+Math.abs(a[1])*half[1]+Math.abs(a[2])*half[2]+.3;
     sh.position.y=.65;co.position.y=1.6;const hb=arrowHit();[sh,co,hb].forEach(function(m){m.renderOrder=10;m.userData.axis=d;g.add(m);gizmo.push(m)});
@@ -4141,11 +4142,11 @@ function animTarget(){const a=aJ&&byId(aJ);return a&&!a.stab&&aJs.indexOf(aJ)>=0
 function animHint(){const h=$('a-hint');if(h&&animT&&byId(animT))h.textContent='Animating '+animNames()+'. '+(aGM==='rot'?'Rotate handle: drag a ring to set a keyframe. Press R for move arrows.':'Move handle: drag an arrow to move the part (sets a keyframe). Press R for rotate rings. Click a part to select it, Ctrl+click adds or removes parts, click empty space to deselect.')}
 function buildAnimGizmo(){const t=animTarget();if(!t||!J[t.id])return;
   if(aGM==='rot'){agT=t.id;const R=Math.max(1.2,Math.min(4,Math.max(t.size[0],t.size[1],t.size[2])/2+.6));
-    [[0xff4444,0],[0x44dd44,1],[0x4488ff,2]].forEach(function(a){const m=new THREE.Mesh(new THREE.TorusGeometry(R,.09,8,48),new THREE.MeshBasicMaterial({color:a[0],depthTest:false})),g=new THREE.Group();
+    [[0xff4444,0],[0x44dd44,1],[0x4488ff,2]].forEach(function(a){const m=new THREE.Mesh(new THREE.TorusGeometry(R,.09,8,48),new THREE.MeshBasicMaterial({color:a[0],depthTest:false,transparent:true})),g=new THREE.Group();
       m.renderOrder=10;m.userData.rotIdx=a[1];m.userData.axW=AZ.clone();g.userData.ri=a[1];g.add(m);gizmo.push(m);editG.add(g);gz.push(g)});return}
   agT=t.id;const half=[t.size[0]/2,t.size[1]/2,t.size[2]/2];
   [[1,0,0,'#ff4444'],[-1,0,0,'#ff4444'],[0,1,0,'#44dd44'],[0,-1,0,'#44dd44'],[0,0,1,'#4488ff'],[0,0,-1,'#4488ff']].forEach(function(a){
-    const d=new THREE.Vector3(a[0],a[1],a[2]),mt=new THREE.MeshBasicMaterial({color:a[3],depthTest:false}),g=new THREE.Group(),
+    const d=new THREE.Vector3(a[0],a[1],a[2]),mt=new THREE.MeshBasicMaterial({color:a[3],depthTest:false,transparent:true}),g=new THREE.Group(),
       sh=new THREE.Mesh(GZG.sh,mt),co=new THREE.Mesh(GZG.co,mt),
       off=Math.min(Math.abs(a[0])*half[0]+Math.abs(a[1])*half[1]+Math.abs(a[2])*half[2],8)+.3;
     sh.position.y=.65;co.position.y=1.6;const hb=arrowHit();[sh,co,hb].forEach(function(m){m.renderOrder=10;m.userData.axis=d;g.add(m);gizmo.push(m)});
