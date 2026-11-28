@@ -3875,7 +3875,9 @@ function pkRigName(rigId){const r=rigId?byId(rigId):null;return r?r.name:'Starte
 const PK_JOINTS=['Torso','Head','Larm','Rarm','Lleg','Rleg'];
 /* the animation is saved by body part NAME, taken from that rig only, so it fits any character that has parts with those names */
 function pkExport(name,rigId){const A=P.anims[name];if(!A)return null;const nameOf={};pkRigParts(rigId).forEach(function(p){nameOf[p.id]=p.name});
-  const o={len:A.len||1,type:A.type||'other',gs:A.gs,src:name,at:Date.now(),rig:pkRigName(rigId),keys:{}};
+  /* The pack gets the length of THIS rig (A.rl[rootId]); A.len is the longest of all rigs, which made uploaded packs play longer than the time set in the Animator. */
+  let rl0=0;try{const rr=rigId?byId(rigId):(byId(P.avId)&&rootOf(byId(P.avId)));rl0=(A.rl&&rr&&A.rl[rr.id])||0}catch(e){}
+  const o={len:rl0||A.len||1,type:A.type||'other',gs:A.gs,src:name,at:Date.now(),rig:pkRigName(rigId),keys:{}};
   Object.keys(A.keys||{}).forEach(function(id){const nm=nameOf[id.replace(/^p:/,'')];if(!nm)return;const k=(id.indexOf('p:')===0?'p:':'')+nm;if(o.keys[k])return;o.keys[k]=JSON.parse(JSON.stringify(A.keys[id]))});return o}
 function pkImport(a,rigId){const byName={};pkRigParts(rigId).forEach(function(p){if(!(p.name in byName))byName[p.name]=p.id});
   const o={len:a.len||1,type:a.type||'other',gs:a.gs,keys:{}};Object.keys(a.keys||{}).forEach(function(k){const pre=k.indexOf('p:')===0?'p:':'',id=byName[k.slice(pre.length)];if(id)o.keys[pre+id]=JSON.parse(JSON.stringify(a.keys[k]))});return o}
