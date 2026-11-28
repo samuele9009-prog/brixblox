@@ -4358,8 +4358,10 @@ function setKey(A,id,t,r,p){const k=A.keys[id]=A.keys[id]||[],e=k.find(function(
 function animPlayBtn(){$('a-play').innerHTML=aPlay?'&#10074;&#10074;':'&#9654;'}
 function refreshVals(){const A=P.anims[curA];if(!A)return;const po=evalPose(A,aT);
   for(const id in valIns){const r=po[id]||[0,0,0];valIns[id].forEach(function(n,i){if(document.activeElement!==n)n.value=Math.round(r[i]*10)/10})}}
+/* Length of the animation for the rig you are editing (animations can have a different length per rig: A.rl[rigId]); A.len is the longest one. The timeline, ruler, clamps and playback in the Animator use this so a rig set to 5 s really shows and plays 5 s even when another rig's is 10 s. */
+function aLen(A){if(animTs.length>1||!animT)return A.len;const r=A.rl&&A.rl[animT];return r||A.len}
 function animTick(){if(phEl)phEl.style.left=(aT*pps)+'px';$('a-clock').textContent=aT.toFixed(2)+'s';refreshVals()}
-function setTime(t){const A=P.anims[curA];if(!A)return;aT=Math.max(0,Math.min(A.len,t));animTick();preview()}
+function setTime(t){const A=P.anims[curA];if(!A)return;aT=Math.max(0,Math.min(aLen(A),t));animTick();preview()}
 function aJFix(){const ok={};rigJoints().forEach(function(j){ok[j.p.id]=1});aJs=aJs.filter(function(id){return ok[id]});if(aJs.indexOf(aJ)<0)aJ=aJs.length?aJs[aJs.length-1]:null}
 /* Body parts you have picked: null clears them, 'toggle' adds or removes one, 'keep' leaves a multi-selection alone if that part is already in it, anything else picks just that one */
 function selJoint(id,mode){
@@ -4388,14 +4390,14 @@ function keyDown(e,id,k,d){e.stopPropagation();e.preventDefault();if(e.button!==
   else if(!has)aSelKeys=[{id:id,k:k}];
   updKeySel();selJoint(id,'keep');if(!aSelKeys.some(function(q){return q.k===k}))return;
   const x0=e.clientX,orig=aSelKeys.map(function(q){return q.k.t});let moved=false;d.setPointerCapture(e.pointerId);
-  d.onpointermove=function(ev){if(Math.abs(ev.clientX-x0)>2)moved=true;if(!moved)return;const A=P.anims[curA],lo=Math.min.apply(null,orig),hi=Math.max.apply(null,orig),sh=Math.max(-lo,Math.min(A.len-hi,(ev.clientX-x0)/pps));
+  d.onpointermove=function(ev){if(Math.abs(ev.clientX-x0)>2)moved=true;if(!moved)return;const A=P.anims[curA],lo=Math.min.apply(null,orig),hi=Math.max.apply(null,orig),sh=Math.max(-lo,Math.min(aLen(A)-hi,(ev.clientX-x0)/pps));
     aSelKeys.forEach(function(q,i){q.k.t=Math.round((orig[i]+sh)*100)/100;kelm.get(q.k).style.left=(q.k.t*pps)+'px'});preview()};
   d.onpointerup=function(){d.onpointermove=d.onpointerup=null;if(moved)save();else if(aSelKeys.length===1)aT=k.t;animUI();preview()}}
 function delKeys(){const A=P.anims[curA];if(!A)return;aSelKeys.forEach(function(q){const a=A.keys[q.id];if(a){A.keys[q.id]=a.filter(function(x){return x!==q.k});if(!A.keys[q.id].length)delete A.keys[q.id]}});aSelKeys=[];save();animUI();preview()}
 function copyKeys(){if(!aSelKeys.length)return;const A0=P.anims[curA];const t0=Math.min.apply(null,aSelKeys.map(function(q){return q.k.t}));aClip=aSelKeys.map(function(q){return {id:q.id,dt:q.k.t-t0,r:q.k.r.slice(),p:q.k.p?q.k.p.slice():((A0&&(A0.keys[q.id]||[]).some(function(x){return x.p}))?(evalPose(A0,q.k.t)['p:'+q.id]||[0,0,0]).slice():null)}})}
 function pasteKeys(t){const A=P.anims[curA];if(!A||!aClip.length)return;aSelKeys=[];
-  const sh={},lastT={};aClip.slice().sort(function(a,b){return a.dt-b.dt}).forEach(function(c){const tt=Math.min(A.len,+(t+c.dt).toFixed(3));if(!sh[c.id])sh[c.id]=keyShift(A,c.id,tt,c.r);lastT[c.id]=tt});
-  aClip.forEach(function(c){const tt=Math.min(A.len,+(t+c.dt).toFixed(3));setKey(A,c.id,tt,turnAdd(c.r,sh[c.id]),c.p?c.p.slice():null);aSelKeys.push({id:c.id,k:A.keys[c.id].find(function(x){return Math.abs(x.t-tt)<.001})})});
+  const sh={},lastT={};aClip.slice().sort(function(a,b){return a.dt-b.dt}).forEach(function(c){const tt=Math.min(aLen(A),+(t+c.dt).toFixed(3));if(!sh[c.id])sh[c.id]=keyShift(A,c.id,tt,c.r);lastT[c.id]=tt});
+  aClip.forEach(function(c){const tt=Math.min(aLen(A),+(t+c.dt).toFixed(3));setKey(A,c.id,tt,turnAdd(c.r,sh[c.id]),c.p?c.p.slice():null);aSelKeys.push({id:c.id,k:A.keys[c.id].find(function(x){return Math.abs(x.t-tt)<.001})})});
   for(const id in sh)keyLater(A,id,lastT[id],sh[id]);save();animUI();preview()}
 function closeMenu(){if(animMenu){animMenu.remove();animMenu=null}}
 /* Right-click menu: puts a keyframe on every joint of the rig at this time, so you do not have to add them one row at a time.
@@ -4435,9 +4437,9 @@ function animUI(){if($('s-anim').hidden)return;fixA();try{animRigsUI()}catch(e){
   if(!animTs.length||!animT||!byId(animT)){hint.textContent='Click a rig in the stage to animate it, then use + Add rig to animate up to 6 together. Clicking off it keeps it selected; press X to deselect.';g.append(el('p','empty','No rig selected.'));return}
   const js=rigJoints();aJFix();
   hint.textContent='Animating '+animNames()+'. '+(aGM==='rot'?'Rotate handle: drag a ring to set a keyframe. Press R for move arrows.':'Move handle: drag an arrow to move the part (sets a keyframe). Press R for rotate rings. Click a part to select it, Ctrl+click adds or removes parts, click empty space to deselect.');
-  const W=Math.max(A.len*pps+60,160),nm=el('div','an-names'),tm=el('div','an-time'),ru=el('div','an-ruler'),po=evalPose(A,aT);
+  const W=Math.max(aLen(A)*pps+60,160),nm=el('div','an-names'),tm=el('div','an-time'),ru=el('div','an-ruler'),po=evalPose(A,aT);
   tm.style.width=W+'px';nm.append(el('div','an-rh','Joints'));
-  for(let i=0;i*.1<=A.len+1e-6;i++){const t=i*.1,mj=i%5===0,tk=el('i','tk'+(mj?' mj':''));tk.style.left=(t*pps)+'px';ru.append(tk);
+  for(let i=0;i*.1<=aLen(A)+1e-6;i++){const t=i*.1,mj=i%5===0,tk=el('i','tk'+(mj?' mj':''));tk.style.left=(t*pps)+'px';ru.append(tk);
     if(mj&&(pps>=110||i%10===0)){const lb=el('span','tl',t.toFixed(1));lb.style.left=(t*pps+3)+'px';ru.append(lb)}}
   ru.onpointerdown=function(e){if(e.button!==0)return;aSelKeys=[];updKeySel();scrub(e,ru,tm)};tm.append(ru);
   let lastR=null;js.forEach(function(j){if(animTs.length>1&&j.r!==lastR){lastR=j.r;const hn=el('div','an-row'),ht=el('div','an-row'),hl2=el('span','an-nm','\u25B8 '+rigLabel(j.r));hl2.style.cssText='padding-left:6px;font-weight:800';hn.style.background=ht.style.background='rgba(127,127,127,.22)';hn.append(hl2);nm.append(hn);tm.append(ht)}const id=j.p.id,r=po[id]||[0,0,0],on=aJs.indexOf(id)>=0?' on':'',nr=el('div','an-row'+on),tr=el('div','an-row'+on),lb=el('span','an-nm',j.p.name);
@@ -4452,7 +4454,7 @@ function animUI(){if($('s-anim').hidden)return;fixA();try{animRigsUI()}catch(e){
     nm.append(nr);tm.append(tr)});
   phEl=el('div','an-ph');phEl.style.left=(aT*pps)+'px';tm.append(phEl);
   tm.oncontextmenu=function(e){e.preventDefault();const row=e.target.closest&&e.target.closest('.an-row'),b=tm.getBoundingClientRect();
-    amenu(e,row&&row.dataset.j?row.dataset.j:null,Math.max(0,Math.min(A.len,Math.round((e.clientX-b.left)/pps*30)/30)))};
+    amenu(e,row&&row.dataset.j?row.dataset.j:null,Math.max(0,Math.min(aLen(A),Math.round((e.clientX-b.left)/pps*30)/30)))};
   g.append(nm,tm);g.scrollLeft=sx;g.scrollTop=sy}
 function anims(){fixA();animUI()}
 function joints(){animUI()}
@@ -4471,10 +4473,10 @@ $('a-len').onchange=function(){const A=P.anims[curA];if(!A)return;const nl=Math.
   if(!sel.length||!others.length){A.len=nl;delete A.rl}
   else{const rl=Object.assign({},A.rl||{}),old=A.len;Object.keys(keyed).forEach(function(r){if(!rl[r])rl[r]=old});sel.forEach(function(r){rl[r]=nl});A.len=Math.max.apply(null,Object.keys(rl).filter(function(r){return keyed[r]||sel.indexOf(r)>=0}).map(function(r){return rl[r]}));
     const v=Object.keys(rl).map(function(r){return rl[r]});if(v.every(function(x){return Math.abs(x-v[0])<1e-6}))delete A.rl;else A.rl=rl}
-  aT=Math.min(aT,A.len);save();animUI();preview()};
+  aT=Math.min(aT,aLen(A));save();animUI();preview()};
 $('a-first').onclick=function(){setTime(0)};
 $('a-loop').onclick=function(){aLoop=!aLoop;this.setAttribute('aria-pressed',String(aLoop))};
-$('a-play').onclick=function(){const A=P.anims[curA];aPlay=!aPlay;if(aPlay&&A&&aT>=A.len-.001)aT=0;animPlayBtn();if(!aPlay)setTime(aT)};
+$('a-play').onclick=function(){const A=P.anims[curA];aPlay=!aPlay;if(aPlay&&A&&aT>=aLen(A)-.001)aT=0;animPlayBtn();if(!aPlay)setTime(aT)};
 $('a-grid').onwheel=function(e){if(!e.ctrlKey)return;e.preventDefault();pps=Math.max(40,Math.min(600,pps*(e.deltaY<0?1.15:1/1.15)));animUI()};
 
 
@@ -7183,7 +7185,7 @@ function frameRun(now){ROOTC.clear();now=now||lt;const dt=Math.min(.1,(now-lt)/1
     S.slo=(S.slo||0)+((S.sl?1.9:0)-(S.slo||0))*(1-Math.exp(-dt*10));const so=S.slo*Math.min(1,camD/2.5);
     cam.x=fx-f[0]*camD+Math.cos(cam.yaw)*so;cam.y=fy-f[1]*camD;cam.z=fz-f[2]*camD+Math.sin(cam.yaw)*so;camScript(dt,f);accCamClip(true)}}else{accCamClip(false);camF=null;camD=null;fpPrev=false;slPrev=false;{const xh=document.getElementById('fp-x');if(xh)xh.style.display='none'}if(avHid){avHid=false;avVis(true)}}
   });
-  if(aPlay&&!playing&&!rigOn){const A=P.anims[curA];if(A){aT+=dt;if(aT>=A.len){if(aLoop)aT%=A.len;else{aT=A.len;aPlay=false;animPlayBtn()}}animTick();applyPose(evalPose(A,aT))}}
+  if(aPlay&&!playing&&!rigOn){const A=P.anims[curA];if(A){aT+=dt;if(aT>=aLen(A)){if(aLoop)aT%=aLen(A);else{aT=aLen(A);aPlay=false;animPlayBtn()}}animTick();applyPose(evalPose(A,aT))}}
   if(gd&&gd.mv&&gd.le&&!playing)rmoveDrag(gd.le);
   sf('stage',function(){stageTick(dt);animBox();animGizUpdate();gizmoFit()});
   const w=cv.clientWidth,h=(fsOn||VIEWONLY)?cv.clientHeight:Math.round(w*(window.__phr||.5625)),pr=gfxPR()*QS;
