@@ -2518,10 +2518,11 @@ let qsSub=null,qsFull=false,qsRig=false;
 /* quickSync() = redo everything. quickSync(set,rig) = a move-drag: only the parts in the set are repositioned, the arrows are moved by the drag itself (no rebuild), and poses are only re-applied when a rig is being dragged. */
 function quickSync(sub,rig){if(sub){qsSub=sub;if(rig)qsRig=true}else qsFull=true;if(qsPend)return;qsPend=true;requestAnimationFrame(function(){qsPend=false;const only=qsFull?null:qsSub,r=qsRig;qsSub=null;qsFull=false;qsRig=false;
   syncPos(only||undefined);if(!only)buildEdit();if(!only||r){if(rigOn)applyPose({});else preview()}})}
-var RXT=0;function rigXaccSoon(){clearTimeout(RXT);RXT=setTimeout(function(){rigXaccApply().catch(function(){})},80)}
+/* Runs right after the rebuild finishes (a microtask, before the next frame is drawn), so the accessories are back on the rig in the same frame: no blinking when you undo. */
+var RXT=0;function rigXaccSoon(){if(RXT)return;RXT=1;Promise.resolve().then(function(){RXT=0;rigXaccApply().catch(function(){})})}
 function accSlotOf(id){const d=(ACCI[id]&&ACCI[id].it)||{};return ['slot','type','cat','kind','cls'].map(function(k){return String(d[k]||'').toLowerCase()}).find(function(v){return ACCS[v]&&v!=='shirt'})||'hat'}
 async function rigXaccApply(){const rs=P.parts.filter(function(p){return !p.parent&&!p.av&&p.xacc&&p.xacc.length&&kids(p).length});
-  for(const r of rs){if(!byId(r.id))continue;const ids=r.xacc.map(function(x){return x.id});try{await accLoad(ids)}catch(e){continue}
+  for(const r of rs){if(!byId(r.id))continue;const ids=r.xacc.map(function(x){return x.id});if(ids.some(function(id){return !ACCI[id]})){try{await accLoad(ids)}catch(e){continue}}
     if(!byId(r.id))continue;S.rxeq=S.rxeq||{};const o=S.rxeq[r.id]={};ids.forEach(function(id){const e=ACCI[id];if(e&&e.obj)o[accSlotOf(id)]=id});try{rigAccDress(r.id)}catch(e){}}}
 function rebuildParts(){try{rigXaccSoon()}catch(e){}
   if(hline.parent)hline.parent.remove(hline);hov=null;if(PG){scene.remove(PG);freeTree(PG)}
@@ -4462,7 +4463,10 @@ $('a-del').onclick=function(){const n=curA;if(!n||!P.anims[n])return;
 $('a-sel').onchange=function(){curA=this.value;aT=0;aSelKeys=[];animUI();preview()};
 $('a-add').onclick=function(){const n=$('a-new').value.trim().replace(/[^A-Za-z0-9_]/g,'');if(!n)return;if(!P.anims[n])P.anims[n]={len:1,keys:{}};curA=n;aT=0;aSelKeys=[];$('a-new').value='';save();animUI();preview()};
 $('a-len').onchange=function(){const A=P.anims[curA];if(!A)return;const nl=Math.max(.2,+this.value||1),rigOf=function(id){const p=byId(id),r=p&&rootOf(p);return r&&r.id};
-  const keyed={};Object.keys(A.keys).forEach(function(id){const r=rigOf(id);if(r)keyed[r]=1});animTs.forEach(function(r){if(byId(r))keyed[r]=1});const sel=(animT&&byId(animT))?[animT]:animTs.filter(function(id){return byId(id)});
+  const keyed={};Object.keys(A.keys).forEach(function(id){const r=rigOf(id);if(r)keyed[r]=1});animTs.forEach(function(r){if(byId(r))keyed[r]=1});
+  /* Every rig in the world counts, not only rigs that already have keys in this animation. Before, a rig with no keys yet was skipped, so changing one rig's idle length changed the length for the whole animation and every other rig followed it. */
+  rigRoots().forEach(function(r){keyed[r.id]=1});{const T=byId(P.avId),tr=T&&rootOf(T);if(tr)keyed[tr.id]=1}
+  const sel=(animT&&byId(animT))?[animT]:animTs.filter(function(id){return byId(id)});
   const others=Object.keys(keyed).filter(function(r){return sel.indexOf(r)<0});
   if(!sel.length||!others.length){A.len=nl;delete A.rl}
   else{const rl=Object.assign({},A.rl||{}),old=A.len;Object.keys(keyed).forEach(function(r){if(!rl[r])rl[r]=old});sel.forEach(function(r){rl[r]=nl});A.len=Math.max.apply(null,Object.keys(rl).filter(function(r){return keyed[r]||sel.indexOf(r)>=0}).map(function(r){return rl[r]}));
@@ -7672,6 +7676,10 @@ function histApply(str){histBusy=true;try{const st=coUndoMerge(JSON.parse(str));
   rebuildParts();renderParts();
   if(animOn()){const r=animT&&byId(animT);animSelect(r&&kids(r).length?r:null,animTs.length>1);animUI()}else props();
   histLast=snapState();saveRaw()}finally{histBusy=false}}
+/* NOTE FOR FUTURE AIs / DEVELOPERS (owner's request, NOT DONE YET): while the Animator is open (animOn()), Undo / Redo must NOT undo normal Studio changes
+   (moving, adding or deleting parts, accessories, properties...). In the Animator, undo should only undo what was done IN the Animator for animating
+   (moving / rotating a joint, adding or moving keyframes, reset keys). Today undoRedo() restores whole Studio snapshots, which rebuilds the parts (rebuildParts) and
+   made things like the rig accessories (rigXaccApply) blink. When you fix it: keep a separate undo history for Animator edits, use it while animOn(), and leave the Studio history alone until the Animator is closed. */
 function undoRedo(redo){const say=function(t){if(animOn()){const h=$('a-hint');if(h)h.textContent=t}else msg(t)};
   if(!redo&&delGameUndo())return;
   if(redo){if(!redoS.length){say('Nothing to redo.');return}hist.push(histLast);histApply(redoS.pop());say('Redid.')}
