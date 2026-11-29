@@ -1953,8 +1953,12 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
     case'addplayer':{const bn=banOf(String(a[0]).trim().slice(0,16)||'');if(bn){log(bn.name+' is banned'+(bn.reason?' ('+bn.reason+')':'')+' for '+leftText(bn)+' more, so they can not join.');break}spawnPlayer(a[0],S);break}
     case'playaud':{const au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=true;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});break}
     case'playonlyonce':{const au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=false;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});break}
-    case'playuntil':{const nm=audKey(a[0]),au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=true;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});
-      const tk=AUW[nm]=(AUW[nm]||0)+1,cond=a[1],ck=function(){try{return !!ev(cond,S)}catch(e){log('Error: cannot read the condition "'+cond+'"');return true}};
+    case'playuntil':{const nm=audKey(a[0]),cond=a[1],ck=function(){try{return !!ev(AUC[nm]!=null?AUC[nm]:cond,S)}catch(e){log('Error: cannot read the condition "'+cond+'"');return true}};
+      /* already playing from this same block (it sits in a loop, for example): keep playing, never restart it */
+      const cur=AUD[nm];if(cur&&cur._pu&&!cur.paused){AUC[nm]=cond;break}
+      AUC[nm]=cond;if(ck())break;/* the condition is already true, so there is nothing to play */
+      const au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=true;au.currentTime=0;au._pu=true;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});
+      const tk=AUW[nm]=(AUW[nm]||0)+1;
       /* watches in the background, so the blocks under this one keep running (for example the one that sets the variable) */
       (async function(){while(AUW[nm]===tk&&!S.stop&&!ck())await sl(30);if(AUW[nm]===tk||S.stop)stopAudio(nm)})();break}
     case'playonce':{const au=audioFor(a[0].trim());if(!au)break;let ended=false;au.loop=false;au.currentTime=0;au.onended=function(){ended=true};
@@ -3387,7 +3391,7 @@ function idleAnim(){const by=function(n){const q=P.parts.find(function(p){return
 let actx=null;
 let nbuf=null;
 /* ===== Uploaded audio and images: stored inside the game as data URLs, so they save with it ===== */
-const AUD={},AVR={},AUW={};
+const AUD={},AVR={},AUW={},AUC={};
 /* Volume of one sound = game volume x that sound's own volume (slider under Assets) x what the "set volume of _ to _" block set while the game runs */
 function audVol(nm){if(P.audio.mute)return 0;const b=P.assets.avol&&P.assets.avol[nm]!==undefined?P.assets.avol[nm]:1,r=AVR[nm]!==undefined?AVR[nm]:1,g=AVR.all!==undefined?AVR.all:1;return Math.max(0,Math.min(1,P.audio.vol*2*b*r*g))}
 /* Sound names ignore capital letters, spaces and symbols, so "Crystal Night", "crystalnight" and "CrystalNight" are all the same sound */
@@ -3398,8 +3402,8 @@ function audNone(nm){const ks=Object.keys(P.assets.audio);return 'Error: no audi
 function audioFor(nm){nm=audKey(nm);if(!P.assets.audio[nm]){log(audNone(nm));return null}
   if(missB(P.assets.audio[nm])){log('Error: the sound "'+nm+'" was never sent online, so it can not play here. The game owner has to set up the game-audio storage and press Update.');return null}
   const src=audioSrc(nm);if(!src){log('Error: the audio "'+nm+'" is still loading from storage. Try again in a moment.');return null}
-  let a=AUD[nm];if(!a||a._src!==src){a=new Audio(src);a._src=src;AUD[nm]=a}a.volume=audVol(nm);afxApply(a,nm);AUW[nm]=(AUW[nm]||0)+1;return a}
-function stopAudio(nm){for(const k in AUD)if(!nm||k===nm){AUW[k]=(AUW[k]||0)+1;AUD[k].onended=null;AUD[k].pause();try{AUD[k].currentTime=0}catch(e){}}}
+  let a=AUD[nm];if(!a||a._src!==src){a=new Audio(src);a._src=src;AUD[nm]=a}a.volume=audVol(nm);afxApply(a,nm);AUW[nm]=(AUW[nm]||0)+1;a._pu=false;return a}
+function stopAudio(nm){for(const k in AUD)if(!nm||k===nm){AUW[k]=(AUW[k]||0)+1;AUD[k]._pu=false;AUD[k].onended=null;AUD[k].pause();try{AUD[k].currentTime=0}catch(e){}}}
 function liveVol(){for(const k in AUD)AUD[k].volume=audVol(k)}
 
 /* ===== Audio effects (press the + next to a sound under Assets): speed, pitch, reverb, echo, muffled, tinny, distortion, pan ===== */
