@@ -3521,6 +3521,56 @@ function sfxPanel(d){d.append(el('p','note','Sound effects ('+SFX.length+'): pre
   SFX.forEach(function(s,i){const w=el('div','arow');w.append(el('span','nm',s[0]+' - '+s[1]));w.append(mb('▶ Play','ghost',function(){sfxPlay(i)}));w.append(mb('Add','',function(){sfxAdd(i)}));w._t=(s[0]+' '+s[1]).toLowerCase();rows.push(w);d.append(w)});
   q.oninput=function(){const t=q.value.trim().toLowerCase();rows.forEach(function(w){w.hidden=!!t&&w._t.indexOf(t)<0})}}
 function openSfx(){sfxOpen=true;selSvc='assets';sel=[];selModel=null;renderParts()}
+
+/* ===== Newgrounds audio: type a Newgrounds song ID (or paste its link) and the sound is added to Assets > Audio =====
+   Newgrounds file links contain the song title (audio.ngfiles.com/899000/899197_Aqua-Regia.mp3), so the ID alone is not enough.
+   We read the song page through a public CORS helper to find the real file link, test that it plays, then store the plain link in the game
+   (it is short, so it saves and publishes with the game and plays for every player straight from Newgrounds). */
+const NGPROX=[function(u){return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},function(u){return 'https://corsproxy.io/?url='+encodeURIComponent(u)},function(u){return 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)}];
+function ngParse(t){t=String(t||'').trim();
+  const d=t.match(/https?:\/\/audio\.ngfiles\.com\/[^\s"'<>?]+\.(?:mp3|ogg|wav|m4a)/i);
+  if(d){const i=d[0].match(/\/(\d+)_[^\/]*$/);return {id:i?i[1]:'',url:d[0]}}
+  const m=t.match(/newgrounds\.com\/audio\/(?:listen|embed|download|portal\/view)\/(\d+)/i)||t.match(/^#?(\d{1,10})$/);
+  return m?{id:m[1],url:''}:null}
+async function ngFetch(u,ms){const c=new AbortController(),t=setTimeout(function(){c.abort()},ms||12000);
+  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.text()}finally{clearTimeout(t)}}
+async function ngLookup(id){
+  const page='https://www.newgrounds.com/audio/listen/'+id;
+  for(let i=0;i<NGPROX.length;i++){
+    try{const h=(await ngFetch(NGPROX[i](page))).replace(/\\\//g,'/'),re=/https?:\/\/audio\.ngfiles\.com\/[^\s"'<>\\?]+?\.(?:mp3|ogg|wav|m4a)/gi;let m;
+      while((m=re.exec(h))){if(m[0].indexOf('/'+id+'_')>-1)return m[0]}}catch(e){}}
+  return null}
+function ngTest(url){return new Promise(function(res){const a=new Audio();let done=false;
+  const fin=function(v){if(done)return;done=true;clearTimeout(t);a.onloadedmetadata=a.oncanplay=a.onerror=null;try{a.removeAttribute('src');a.load()}catch(e){}res(v)},
+    t=setTimeout(function(){fin('slow')},10000);
+  a.preload='metadata';a.onloadedmetadata=a.oncanplay=function(){fin('ok')};a.onerror=function(){fin('bad')};a.src=url})}
+function ngName(url,id,want){let b=String(want||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,20);
+  if(!b){try{b=decodeURIComponent(url.split('/').pop()).replace(/^\d+_/,'').replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_]/g,'').slice(0,20)}catch(e){}}
+  if(!b)b='NG'+id;let nm=b,n=1;while(P.assets.images[nm]||P.assets.audio[nm])nm=b+(++n);return nm}
+function openNg(){mdl('Add Newgrounds audio',function(c,close){
+  const st='min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%;margin-bottom:6px';
+  const id=el('input'),nm=el('input'),er=el('p','note','');
+  id.placeholder='Newgrounds audio ID, e.g. 899197';id.setAttribute('aria-label','Newgrounds audio ID');
+  nm.placeholder='Name in your game (optional)';nm.maxLength=24;nm.setAttribute('aria-label','Sound name');id.style.cssText=st;nm.style.cssText=st;
+  c.append(el('p','note','Type the number at the end of a Newgrounds audio link (newgrounds.com/audio/listen/899197) or paste the whole link. You can also paste a direct audio.ngfiles.com link. Only use songs you have permission to use.'),id,nm,er);
+  let busy=false;const say=function(t,bad){er.style.color=bad?'#c2321f':'var(--muted)';er.textContent=t};
+  const b=mb('Add','',function(){go()});
+  const go=async function(){if(busy)return;const p=ngParse(id.value);
+    if(!p){say('Type a Newgrounds audio ID (numbers only) or paste its link.',1);return}
+    busy=true;b.disabled=true;b.textContent='Looking up...';
+    try{let url=p.url,t;
+      if(!url){say('Looking up song '+p.id+' on Newgrounds...');url=await ngLookup(p.id)}
+      if(url){say('Found it. Checking that it plays...');t=await ngTest(url);
+        if(t==='bad'){say('Found the file, but your browser could not play it (the song may have been removed or Newgrounds blocked it).',1);return}}
+      else{say('Trying the Newgrounds download link...');url='https://www.newgrounds.com/audio/download/'+p.id;t=await ngTest(url);
+        if(t!=='ok'){say('Could not find song '+p.id+'. Check the ID. If it is right, open the song on Newgrounds, copy the mp3 link (audio.ngfiles.com/...) and paste that here instead.',1);return}}
+      const name=ngName(url,p.id,nm.value);P.assets.audio[name]=url;save();close();selSvc='assets';sel=[];selModel=null;renderParts();
+      msg('Added Newgrounds audio "'+name+'". Use it with the play block.'+(t==='slow'?' (It was slow to load, so press the play bar in Assets to check it.)':'')+(gameId?'':' Publish the game to keep it.'))}
+    catch(e){say('Something went wrong: '+(e&&e.message||e),1)}
+    finally{busy=false;b.disabled=false;b.textContent='Add'}};
+  id.onkeydown=nm.onkeydown=function(e){if(e.key==='Enter')go()};
+  const r=el('div','tb');r.append(b,mb('Cancel','ghost',close));c.append(r);setTimeout(function(){id.focus()},0)})}
+
 /* Rename an asset (image, audio or mesh) and update everything that points at it */
 function renameAsset(col,old){const A=P.assets[col];if(!A||A[old]===undefined)return;
   mdl('Rename "'+old+'"',function(c,close){const inp=el('input'),er=el('p','note','');inp.value=old;inp.maxLength=24;
@@ -6763,14 +6813,14 @@ function svcProps(d){const s=SV.find(function(x){return x.k===selSvc});if(!s)ret
   else if(s.k==='scripts'){P.scripts.forEach(function(sc){const h=sc[0],D=BD[h.t];d.append(el('p','note',(D.hat?(KW[h.t]||h.t)+' '+h.a.join(' '):'Loose blocks')+'  —  '+(sc.length-(D.hat?1:0))+' block(s)'))});
     if(!P.scripts.length)d.append(el('p','empty','No scripts yet.'))}
   else if(s.k==='itemservice'){d.append(el('p','note','All your items live here. To make one, go to Assets, right-click a mesh and press Create item. Give it to a player with the "give item" block.'));itemRows(d)}
-  else if(s.k==='assets'){const r=el('div','tb');r.append(mb('Upload image','',function(){pickFile('image')}),mb('Upload audio','',function(){pickFile('audio')}),mb('Sound effects','',function(){sfxOpen=!sfxOpen;renderParts()}),mb('Import mesh','',pickMesh));d.append(r);if(sfxOpen)sfxPanel(d);
+  else if(s.k==='assets'){const r=el('div','tb');r.append(mb('Upload image','',function(){pickFile('image')}),mb('Upload audio','',function(){pickFile('audio')}),mb('Newgrounds audio','',openNg),mb('Sound effects','',function(){sfxOpen=!sfxOpen;renderParts()}),mb('Import mesh','',pickMesh));d.append(r);if(sfxOpen)sfxPanel(d);
     d.append(el('p','note','Meshes: pick a .obj, .fbx or .glb file together with its texture pictures (png or jpg) in one go. For an .obj also pick its .mtl file. Up to 24 MB per mesh. Big pictures are shrunk to 1024 pixels. Press Place in game to add it, then change its Texture in the part properties.'));
     d.append(el('p','note','Images: up to 2 MB each. Audio: up to 200 MB per file and about 1000 MB per game (online storage may allow less, see your Supabase storage limit). Play sounds with the blocks "play _" (loops), "play _ once until done" and "stop audio _". Name an image Sun or Moon to change the sun or moon in the sky (the clouds are fixed and cannot be replaced). Other images are stored for objects and GUIs later. Sounds are sent online with the game when it is saved so you can hear them on other computers (big sounds need the one-time Supabase storage bucket named game-audio).'));
     const rows=function(col,kind){const ks=Object.keys(P.assets[col]);if(!ks.length)d.append(el('p','empty','Nothing here yet.'));
       ks.forEach(function(n){const w=el('div','arow'),src=P.assets[col][n],top=el('div','atop'),info=el('div','ainf'),acts=el('div','acts'),sk=kind==='image'?skyParse(n):null,subs=[];
         if(kind==='image'){const im=el('img');im.src=src;im.alt=n;top.append(im)}
         info.append(el('span','nm',n));
-        if(kind==='audio'&&bigRef(src))subs.push((bigSize(src)/1048576).toFixed(1)+' MB');
+        if(kind==='audio'&&bigRef(src))subs.push((bigSize(src)/1048576).toFixed(1)+' MB');else if(kind==='audio'&&/ngfiles\.com|newgrounds\.com/i.test(src))subs.push('From Newgrounds');
         if(sk)subs.push('Skybox '+SKYNAME[sk.f]+(sk.s?' - alternate, used when a "set skybox" block picks it':' - default sky'));
         if(subs.length)info.append(el('small','asub',subs.join('  |  ')));
         top.append(info);w.append(top);
@@ -6821,6 +6871,7 @@ function addGroups(c){if(c.t==='gui'){const O2=[];[['text','Text','A text label 
     if(k==='world'||k==='shared'||k==='vault')O.push(mi('\u25A2','#3b82f6','Part','A 2x2x2 block where the camera looks',function(){addPartNear(c)}));
     if(k==='assets'){O.push(mi('\u25A7','#2f78d0','Image','Upload a picture (png, jpg, gif, webp)',function(){pickFile('image')}));
       O.push(mi('\u266A','#a3a31c','Audio','Upload a sound or music file',function(){pickFile('audio')}));
+      O.push(mi('\u266A','#d9a400','Newgrounds audio','Add a sound from newgrounds.com using its ID',openNg));
       O.push(mi('\u266B','#d9622b','Sound effects','Built-in sounds: coin, jump, laser, explosion and more',openSfx))}
     if(k==='gui')[['text','Text','A text label on the screen'],['button','Button','Click it to run "when gui clicked" scripts'],['frame','Frame','A coloured box, good as a panel'],['image','Image','Shows a picture from Assets']].forEach(function(q){const T=GTYPE[q[0]];O.push(mi(T.i,T.c,q[1],q[2],function(){addGui(q[0])}))});
     if(k==='world')O.push(mi('\u263A','#2fa95a','Humanoid rig','Torso, head, arms and legs, ready to animate',function(){newRig()}));
