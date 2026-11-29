@@ -859,7 +859,7 @@ const BD={
  playaud:{c:'au',l:'play _',a:['music'],raw:1,tip:'Plays an uploaded sound and keeps looping it until you stop it. The script moves on straight away. Upload sounds under Assets in the Explorer.'},
  playonce:{c:'au',l:'play _ once until done',a:['music'],raw:1,tip:'Plays an uploaded sound one time and waits here until it has finished before the next block runs.'},
  playonlyonce:{c:'au',l:'play _ once',a:['music'],raw:1,tip:'Plays an uploaded sound one time (it does not loop). The script moves on straight away without waiting for the sound to finish.'},
- playuntil:{c:'au',l:'play _ until',a:['music'],raw:1,tip:'Plays an uploaded sound one time and waits here until it has finished, then the next block runs. Same as "play _ once until done".'},
+ playuntil:{c:'au',l:'play _ until _',a:['music','x > 100'],raw:1,tip:'Plays an uploaded sound and keeps looping it, waiting here until the condition becomes true. Then the sound stops and the next block runs. Drop a true/false block into the condition, like in repeat until.'},
  stopaud:{c:'au',l:'stop audio _',a:['all'],raw:1,tip:'Stops one sound by name, or every sound if you type all.'},
  setvol:{c:'au',l:'set volume of _ to _',a:['music','50'],raw:1,tip:'Changes how loud a sound is while the game runs, from 0 (silent) to 100 (full). Type the sound name, or all for every sound. It takes effect straight away on a sound that is already playing and goes back to the Assets slider when the game restarts.'},
  guishow:{c:'gu',l:'show gui _',a:['Button1'],dd:{0:'guit'},tip:'Shows a GUI element you made under GUI in the Explorer.'},
@@ -1953,7 +1953,10 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
     case'addplayer':{const bn=banOf(String(a[0]).trim().slice(0,16)||'');if(bn){log(bn.name+' is banned'+(bn.reason?' ('+bn.reason+')':'')+' for '+leftText(bn)+' more, so they can not join.');break}spawnPlayer(a[0],S);break}
     case'playaud':{const au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=true;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});break}
     case'playonlyonce':{const au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=false;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});break}
-    case'playuntil':case'playonce':{const au=audioFor(a[0].trim());if(!au)break;let ended=false;au.loop=false;au.currentTime=0;au.onended=function(){ended=true};
+    case'playuntil':{const nm=audKey(a[0]),au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=true;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});
+      const ck=function(){try{return ev(a[1],S)}catch(e){log('Error: cannot read the condition \"'+a[1]+'\"');S.stop=true;return true}};
+      while(!S.stop&&!ck())await sl(30);stopAudio(nm);break}
+    case'playonce':{const au=audioFor(a[0].trim());if(!au)break;let ended=false;au.loop=false;au.currentTime=0;au.onended=function(){ended=true};
       try{await au.play()}catch(e){log('Error: the browser blocked the sound. Click the stage once, then run again.');break}
       while(!ended&&!S.stop&&!au.paused)await sl(40);au.onended=null;if(S.stop)au.pause();break}
     case'nearplayerof':{const vn=String(a[2]).trim();if(!vn){log('Error: type a variable name to store the result in.');break}
