@@ -364,6 +364,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .arow .asub{margin:0;font-size:.72rem;font-weight:600;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
 .arow .avol{display:flex;align-items:center;gap:8px;width:100%;font-size:.75rem;font-weight:700;color:var(--muted)}
 .arow .avol input[type=range]{flex:1;min-width:0;padding:0;min-height:0;width:auto}
+.arow .anr{display:flex;align-items:center;gap:8px;min-width:0}.arow .anr .nm{flex:1 1 auto}.arow .anr .afxplus{flex:none;min-width:30px;min-height:28px;padding:0 10px;font-size:1rem;line-height:1}.arow .afxpick{display:flex;flex-wrap:wrap;gap:6px;width:100%}.arow .afxpick .btn{flex:0 1 auto}.arow .afxr b{min-width:78px;text-align:right;font-weight:700;color:var(--ink)}.arow .afxr span{min-width:70px}.arow .afxr .btn{flex:none;min-width:28px;min-height:26px;padding:0 8px}
 .arow .acts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .arow .acts .btn,.arow>.btn{flex:1 1 auto;min-height:30px;padding:0 10px;font-size:.78rem;width:auto;margin:0}
 .arow .nm{flex:1 1 140px;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:.88rem}
@@ -857,6 +858,8 @@ const BD={
  oppdinv:{c:'dt',rep:1,l:'how many _ in player _ saved inventory',a:['Sword','player'],sk:'tt',f:function(x){return 'pdinv('+x[0]+', '+x[1]+')'}},
  playaud:{c:'au',l:'play _',a:['music'],raw:1,tip:'Plays an uploaded sound and keeps looping it until you stop it. The script moves on straight away. Upload sounds under Assets in the Explorer.'},
  playonce:{c:'au',l:'play _ once until done',a:['music'],raw:1,tip:'Plays an uploaded sound one time and waits here until it has finished before the next block runs.'},
+ playonlyonce:{c:'au',l:'play _ once',a:['music'],raw:1,tip:'Plays an uploaded sound one time (it does not loop). The script moves on straight away without waiting for the sound to finish.'},
+ playuntil:{c:'au',l:'play _ until',a:['music'],raw:1,tip:'Plays an uploaded sound one time and waits here until it has finished, then the next block runs. Same as "play _ once until done".'},
  stopaud:{c:'au',l:'stop audio _',a:['all'],raw:1,tip:'Stops one sound by name, or every sound if you type all.'},
  setvol:{c:'au',l:'set volume of _ to _',a:['music','50'],raw:1,tip:'Changes how loud a sound is while the game runs, from 0 (silent) to 100 (full). Type the sound name, or all for every sound. It takes effect straight away on a sound that is already playing and goes back to the Assets slider when the game restarts.'},
  guishow:{c:'gu',l:'show gui _',a:['Button1'],dd:{0:'guit'},tip:'Shows a GUI element you made under GUI in the Explorer.'},
@@ -1689,7 +1692,7 @@ function dEnd(e){removeEventListener('pointermove',dMoveRaf);dEv=null;if(dRaf){c
 
 
 /* BricBloc as text */
-const KW={endhere:'end here',rotchar:'rotate',getrot:'get rotation',freeze:'force still',unfreeze:'let move',actpart:'activate particle',animpack:'set animation pack',shiftlockforce:'force shiftlock',shiftlockimg:'set shiftlock image to',getclickpos:'get last click position into',getpitch:'get camera up/down angle into',getyaw:'get camera turn angle into',raycast:'shoot ray from camera',shootplayer:'shoot from camera',recoil:'recoil camera up',mousesens:'set mouse sensitivity to',mouseheld:'when mouse is held every',mouserel:'when mouse is released',airesponse:'AI response',unvisualize:'stop visualizing',tpgame:'teleport to game',playrig:'play animation on rig',riggear:'put item in hand of rig',rigungear:'take item out of rig hand',lighting:'set lighting',skybox:'set skybox to',spawnon:'turn on spawnpoint',spawnrep:'replace current spawnpoint with',spawnoff:'turn off spawnpoint',giveattr:'give attribute',pdset:'set player saved data',pdchange:'change player saved data',pdget:'get player saved data',pdadditem:'put in saved inventory',pdremitem:'take out of saved inventory',pdsave:'save player data',removeattr:'remove attribute',landed:'when player hits ground from higher than',tweenmove:'tween object to',tweenmoveby:'tween object by',tweenturn:'tween object turn',tweensize:'tween object size to',tweentrans:'tween transparency to',tweencolor:'tween color to',tweenset:'tween player',tweenwait:'wait for tweens to finish',fallanim:'set player fall to',holdanim:'set player hold item to',holdwalkanim:'set player hold item walk to',holdjumpanim:'set player hold item jump to',itemhold:'when player holds',itemunhold:'when player stops holding',screenclick:'when player clicks screen',giveitem:'give item',removeitem:'remove item',forplayer:'only for player',randplayer:'get random player into',setimage:'set image of',guicolor:'set gui color',pjoin:'when a player joins',pleave:'when a player leaves',getcount:'get player count into',accwear:'put accessory',putacc:'attach accessory',remacc:'detach accessory',accstrip:'take accessory',rigbeh:'set rig behavior to',setvol:'set volume of',transparency:'set transparency',guishow:'show gui',guivis:'set gui visible',guitoggle:'toggle gui',guithisclick:'when this gui clicked',guihide:'hide gui',guitext:'set gui text',guiclick:'when gui clicked',unragdoll:'unragdoll',start:'when start',key:'when key',keydrop:'when player presses the key',keyheld:'when key held',keyrel:'when key done being held',recv:'when I receive',broadcast:'broadcast',broadcastwait:'broadcast and wait',touched:'when this block touched',clicked:'when this block is clicked from',chat:'when player says',collision:'set collision',friction:'set friction',teleport:'teleport',kick:'kick player',ban:'ban player',def:'define',playanim:'play animation',pushfwd:'push force',pushtween:'push with force',walkanim:'set player walk',jumpanim:'set player jump',idleanim:'set player idle',pspeed:'set player speed',givebadge:'give badge',awardbadge:'award badge',accadd:'add accessory',accrem:'remove accessory',playercol:'set player collisions',ragdollex:'set ragdoll exaggeration',playercolon:'enable player collision',playercoloff:'disable player collision',camzoom:'set max camera zoom out',fov:'set camera fov',camset:'set camera to part',camreset:'set camera back to player',voidh:'set void reset height',addplayer:'add player',nearplayer:'get nearest player',nearrig:'get nearest rig',nearplayers:'get nearest players',nearrigs:'get nearest rigs',pushparent:'push parent rig',rigsize:'set rig size',setrig:'set player to rig',playaud:'play',playonce:'play once until done',stopaud:'stop audio',shiftlockon:'enable shiftlock',shiftlockkey:'set shiftlock key',shiftlockoff:'disable shiftlock','elseif':'else if','else':'else',serverside:'server side',clientside:'client side'};
+const KW={endhere:'end here',rotchar:'rotate',getrot:'get rotation',freeze:'force still',unfreeze:'let move',actpart:'activate particle',animpack:'set animation pack',shiftlockforce:'force shiftlock',shiftlockimg:'set shiftlock image to',getclickpos:'get last click position into',getpitch:'get camera up/down angle into',getyaw:'get camera turn angle into',raycast:'shoot ray from camera',shootplayer:'shoot from camera',recoil:'recoil camera up',mousesens:'set mouse sensitivity to',mouseheld:'when mouse is held every',mouserel:'when mouse is released',airesponse:'AI response',unvisualize:'stop visualizing',tpgame:'teleport to game',playrig:'play animation on rig',riggear:'put item in hand of rig',rigungear:'take item out of rig hand',lighting:'set lighting',skybox:'set skybox to',spawnon:'turn on spawnpoint',spawnrep:'replace current spawnpoint with',spawnoff:'turn off spawnpoint',giveattr:'give attribute',pdset:'set player saved data',pdchange:'change player saved data',pdget:'get player saved data',pdadditem:'put in saved inventory',pdremitem:'take out of saved inventory',pdsave:'save player data',removeattr:'remove attribute',landed:'when player hits ground from higher than',tweenmove:'tween object to',tweenmoveby:'tween object by',tweenturn:'tween object turn',tweensize:'tween object size to',tweentrans:'tween transparency to',tweencolor:'tween color to',tweenset:'tween player',tweenwait:'wait for tweens to finish',fallanim:'set player fall to',holdanim:'set player hold item to',holdwalkanim:'set player hold item walk to',holdjumpanim:'set player hold item jump to',itemhold:'when player holds',itemunhold:'when player stops holding',screenclick:'when player clicks screen',giveitem:'give item',removeitem:'remove item',forplayer:'only for player',randplayer:'get random player into',setimage:'set image of',guicolor:'set gui color',pjoin:'when a player joins',pleave:'when a player leaves',getcount:'get player count into',accwear:'put accessory',putacc:'attach accessory',remacc:'detach accessory',accstrip:'take accessory',rigbeh:'set rig behavior to',setvol:'set volume of',transparency:'set transparency',guishow:'show gui',guivis:'set gui visible',guitoggle:'toggle gui',guithisclick:'when this gui clicked',guihide:'hide gui',guitext:'set gui text',guiclick:'when gui clicked',unragdoll:'unragdoll',start:'when start',key:'when key',keydrop:'when player presses the key',keyheld:'when key held',keyrel:'when key done being held',recv:'when I receive',broadcast:'broadcast',broadcastwait:'broadcast and wait',touched:'when this block touched',clicked:'when this block is clicked from',chat:'when player says',collision:'set collision',friction:'set friction',teleport:'teleport',kick:'kick player',ban:'ban player',def:'define',playanim:'play animation',pushfwd:'push force',pushtween:'push with force',walkanim:'set player walk',jumpanim:'set player jump',idleanim:'set player idle',pspeed:'set player speed',givebadge:'give badge',awardbadge:'award badge',accadd:'add accessory',accrem:'remove accessory',playercol:'set player collisions',ragdollex:'set ragdoll exaggeration',playercolon:'enable player collision',playercoloff:'disable player collision',camzoom:'set max camera zoom out',fov:'set camera fov',camset:'set camera to part',camreset:'set camera back to player',voidh:'set void reset height',addplayer:'add player',nearplayer:'get nearest player',nearrig:'get nearest rig',nearplayers:'get nearest players',nearrigs:'get nearest rigs',pushparent:'push parent rig',rigsize:'set rig size',setrig:'set player to rig',playaud:'play',playonce:'play once until done',playonlyonce:'play once',playuntil:'play until',stopaud:'stop audio',shiftlockon:'enable shiftlock',shiftlockkey:'set shiftlock key',shiftlockoff:'disable shiftlock','elseif':'else if','else':'else',serverside:'server side',clientside:'client side'};
 function code(arr,d){const pad='  '.repeat(d);return arr.map(function(b){const ln=pad+((KW[b.t]||b.t)+' '+b.a.join(' ')).trim();return b.k?ln+'\n'+code(b.k,d+1)+'\n'+pad+'end':ln}).join('\n')}
 function view(){clearTimeout(view._t);view._t=setTimeout(view0,250)}
 function view0(){$('s-code').textContent=P.scripts.map(function(s){const on=s[0].o&&ownName(s[0].o),tag=on?'# on '+on+'\n':'';return tag+(BD[s[0].t].hat?code(s.slice(0,1),0)+'\n'+code(s.slice(1),1)+'\nend':'# not attached to a "when" block\n'+code(s,0))}).join('\n\n')}
@@ -1949,7 +1952,8 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
     case'playercol':{const v=String(val(a[0],S)).trim().toLowerCase();S.pcol=!(v==='false'||v==='0'||v==='off'||v==='no');break}
     case'addplayer':{const bn=banOf(String(a[0]).trim().slice(0,16)||'');if(bn){log(bn.name+' is banned'+(bn.reason?' ('+bn.reason+')':'')+' for '+leftText(bn)+' more, so they can not join.');break}spawnPlayer(a[0],S);break}
     case'playaud':{const au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=true;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});break}
-    case'playonce':{const au=audioFor(a[0].trim());if(!au)break;let ended=false;au.loop=false;au.currentTime=0;au.onended=function(){ended=true};
+    case'playonlyonce':{const au=audioFor(a[0].trim());if(!au)break;au.onended=null;au.loop=false;au.currentTime=0;au.play().catch(function(){log('Error: the browser blocked the sound. Click the stage once, then run again.')});break}
+    case'playuntil':case'playonce':{const au=audioFor(a[0].trim());if(!au)break;let ended=false;au.loop=false;au.currentTime=0;au.onended=function(){ended=true};
       try{await au.play()}catch(e){log('Error: the browser blocked the sound. Click the stage once, then run again.');break}
       while(!ended&&!S.stop&&!au.paused)await sl(40);au.onended=null;if(S.stop)au.pause();break}
     case'nearplayerof':{const vn=String(a[2]).trim();if(!vn){log('Error: type a variable name to store the result in.');break}
@@ -2256,7 +2260,7 @@ function ptUI(d){const L=P.particles||[],e=L.find(function(q){return q.id===selP
 /* ===== Parts, welds, rig editor, animator ===== */
 P.parts=P.parts||[];P.models=P.models||[];P.anims=P.anims||{};P.nid=P.nid||1;
 if(!VIEWONLY)siteColors(P);
-P.particles=Array.isArray(P.particles)?P.particles:[];P.vars=Array.isArray(P.vars)?P.vars:[];P.assets=P.assets||{};P.assets.images=P.assets.images||{};P.assets.audio=P.assets.audio||{};P.assets.meshes=P.assets.meshes||{};P.assets.avol=P.assets.avol||{};P.badges=Array.isArray(P.badges)?P.badges:[];P.guis=Array.isArray(P.guis)?P.guis:[];P.bans=Array.isArray(P.bans)?P.bans:[];P.gamepasses=Array.isArray(P.gamepasses)?P.gamepasses:[];
+P.particles=Array.isArray(P.particles)?P.particles:[];P.vars=Array.isArray(P.vars)?P.vars:[];P.assets=P.assets||{};P.assets.images=P.assets.images||{};P.assets.audio=P.assets.audio||{};P.assets.meshes=P.assets.meshes||{};P.assets.avol=P.assets.avol||{};P.assets.afx=P.assets.afx||{};P.badges=Array.isArray(P.badges)?P.badges:[];P.guis=Array.isArray(P.guis)?P.guis:[];P.bans=Array.isArray(P.bans)?P.bans:[];P.gamepasses=Array.isArray(P.gamepasses)?P.gamepasses:[];
 P.env=Object.assign({sky:'#8fd3ff',tod:14,bright:1,sun:1,fog:0},P.env||{});P.rules=Object.assign({grav:190,jump:48,speed:16,cam:14,fov:70},P.rules||{});P.audio=Object.assign({vol:.5,mute:false},P.audio||{});
 P.squads=P.squads||[{id:'q1',name:'Red Squad',color:'#e5484d'},{id:'q2',name:'Blue Squad',color:'#3b82f6'}];P.player=P.player||{name:'Player1',squad:''};
 let FRI={},GAQ=null;/* FRI: friction set by a script block (by object id). GAQ: the part groundAt found last */
@@ -3390,9 +3394,61 @@ function audNone(nm){const ks=Object.keys(P.assets.audio);return 'Error: no audi
 function audioFor(nm){nm=audKey(nm);if(!P.assets.audio[nm]){log(audNone(nm));return null}
   if(missB(P.assets.audio[nm])){log('Error: the sound "'+nm+'" was never sent online, so it can not play here. The game owner has to set up the game-audio storage and press Update.');return null}
   const src=audioSrc(nm);if(!src){log('Error: the audio "'+nm+'" is still loading from storage. Try again in a moment.');return null}
-  let a=AUD[nm];if(!a||a._src!==src){a=new Audio(src);a._src=src;AUD[nm]=a}a.volume=audVol(nm);return a}
+  let a=AUD[nm];if(!a||a._src!==src){a=new Audio(src);a._src=src;AUD[nm]=a}a.volume=audVol(nm);afxApply(a,nm);return a}
 function stopAudio(nm){for(const k in AUD)if(!nm||k===nm){AUD[k].onended=null;AUD[k].pause();try{AUD[k].currentTime=0}catch(e){}}}
 function liveVol(){for(const k in AUD)AUD[k].volume=audVol(k)}
+
+/* ===== Audio effects (press the + next to a sound under Assets): speed, pitch, reverb, echo, muffled, tinny, distortion, pan ===== */
+const AFXPV={},AFXOPEN={};
+const AFX={
+ speed:{n:'Speed',mn:.25,mx:3,st:.05,d:1,net:1,f:function(v){return v.toFixed(2)+'x'}},
+ pitch:{n:'Pitch',mn:-12,mx:12,st:1,d:0,net:1,f:function(v){return (v>0?'+':'')+v+' semitones'}},
+ reverb:{n:'Reverb',mn:0,mx:1,st:.05,d:.4,f:function(v){return Math.round(v*100)+'%'}},
+ echo:{n:'Echo',mn:0,mx:1,st:.05,d:.4,f:function(v){return Math.round(v*100)+'%'}},
+ muffled:{n:'Muffled',mn:200,mx:8000,st:50,d:1000,f:function(v){return v+' Hz'}},
+ tinny:{n:'Tinny',mn:200,mx:4000,st:50,d:800,f:function(v){return v+' Hz'}},
+ distortion:{n:'Distortion',mn:0,mx:1,st:.05,d:.4,f:function(v){return Math.round(v*100)+'%'}},
+ pan:{n:'Pan',mn:-1,mx:1,st:.1,d:0,f:function(v){return v<0?'left '+Math.round(-v*100)+'%':v>0?'right '+Math.round(v*100)+'%':'centre'}}
+};
+function afxList(nm){const l=P.assets.afx&&P.assets.afx[nm];return Array.isArray(l)?l.filter(function(e){return e&&AFX[e.t]}):[]}
+function afxRemote(nm){const s=audioSrc(nm);return !s||!/^(data:|blob:)/.test(s)}
+let afxIR=null;
+function afxImpulse(c){if(afxIR&&afxIR.sampleRate===c.sampleRate)return afxIR;const n=Math.floor(c.sampleRate*2.2),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}afxIR=b;return b}
+function afxCurve(v){const k=v*80,n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;cv[i]=k?((3+k)*x*20*(Math.PI/180))/(Math.PI+k*Math.abs(x)):x}return cv}
+/* Puts a sound's effects on an audio element. Speed and pitch use the element itself (they work on every sound); the rest go through the Web Audio graph, which needs an uploaded sound (a linked one from another website would go silent). */
+function afxApply(a,nm){try{
+  const fx=afxList(nm),g=function(t){return fx.find(function(e){return e.t===t})},sp=g('speed'),pi=g('pitch');
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=!pi;
+  a.playbackRate=Math.max(.0625,Math.min(16,(sp?+sp.v:1)*(pi?Math.pow(2,(+pi.v)/12):1)));
+  const gf=fx.filter(function(e){return !AFX[e.t].net}),need=gf.length>0&&!afxRemote(nm);
+  if(!need&&!a._ms)return;
+  const c=ac(),types=need?gf.map(function(e){return e.t}).sort().join(','):'';
+  if(!a._ms)a._ms=c.createMediaElementSource(a);
+  if(a._ft!==types){
+    (a._fnodes||[]).forEach(function(n){try{n.disconnect()}catch(e){}});try{a._ms.disconnect()}catch(e){}
+    const nodes=[],N={};let last=a._ms;const add=function(n){last.connect(n);last=n;nodes.push(n);return n};
+    if(types.indexOf('tinny')>=0){N.tinny=add(c.createBiquadFilter());N.tinny.type='highpass'}
+    if(types.indexOf('muffled')>=0){N.muffled=add(c.createBiquadFilter());N.muffled.type='lowpass'}
+    if(types.indexOf('distortion')>=0){N.distortion=add(c.createWaveShaper());N.distortion.oversample='4x'}
+    if(types.indexOf('pan')>=0&&c.createStereoPanner)N.pan=add(c.createStereoPanner());
+    last.connect(c.destination);
+    if(types.indexOf('reverb')>=0){const cv=c.createConvolver();cv.buffer=afxImpulse(c);N.reverb=c.createGain();last.connect(cv);cv.connect(N.reverb);N.reverb.connect(c.destination);nodes.push(cv,N.reverb)}
+    if(types.indexOf('echo')>=0){const d=c.createDelay(1),fb=c.createGain();d.delayTime.value=.3;fb.gain.value=.4;N.echo=c.createGain();last.connect(d);d.connect(fb);fb.connect(d);d.connect(N.echo);N.echo.connect(c.destination);nodes.push(d,fb,N.echo)}
+    a._ft=types;a._fnodes=nodes;a._fN=N}
+  const N=a._fN||{};
+  if(N.tinny)N.tinny.frequency.value=+g('tinny').v;if(N.muffled)N.muffled.frequency.value=+g('muffled').v;
+  if(N.distortion)N.distortion.curve=afxCurve(+g('distortion').v);if(N.pan)N.pan.pan.value=+g('pan').v;
+  if(N.reverb)N.reverb.gain.value=+g('reverb').v*1.6;if(N.echo)N.echo.gain.value=+g('echo').v;
+ }catch(e){}}
+function liveFx(nm){if(AUD[nm])afxApply(AUD[nm],nm);if(AFXPV[nm])afxApply(AFXPV[nm],nm)}
+function afxUI(w,n){const l=afxList(n);
+  if(AFXOPEN[n]){const pk=el('div','afxpick');Object.keys(AFX).forEach(function(t){if(l.some(function(e){return e.t===t}))return;pk.append(mb(AFX[t].n,'ghost',function(){P.assets.afx[n]=(P.assets.afx[n]||[]).concat([{t:t,v:AFX[t].d}]);AFXOPEN[n]=false;save();liveFx(n);renderParts()}))});
+    if(!pk.children.length)pk.append(el('p','asub','Every effect is already added.'));w.append(pk)}
+  l.forEach(function(e){const D=AFX[e.t],row=el('div','avol afxr'),r=el('input'),v=el('b','',D.f(+e.v)),x=mb('\u00D7','ghost',function(){P.assets.afx[n]=P.assets.afx[n].filter(function(q){return q!==e});if(!P.assets.afx[n].length)delete P.assets.afx[n];save();liveFx(n);renderParts()});
+    r.type='range';r.min=D.mn;r.max=D.mx;r.step=D.st;r.value=e.v;r.setAttribute('aria-label',D.n+' of '+n);x.title='Remove '+D.n;
+    r.oninput=function(){e.v=+r.value;v.textContent=D.f(e.v);save();liveFx(n)};
+    row.append(el('span','',D.n),r,v,x);w.append(row)});
+  if(afxRemote(n)&&(AFXOPEN[n]||l.some(function(e){return !AFX[e.t].net})))w.append(el('p','asub','This sound is a link from another website, so only Speed and Pitch work on it. Upload the sound to use the other effects.'))}
 const ASSET_FILE=2*1024*1024,ASSET_TOTAL=4.5*1024*1024,TEXPIC_FILE=8*1024*1024,TEXPIC_TOTAL=16*1024*1024;/* item and mesh texture pictures may be big, so they keep full detail */
 /* Big audio: sounds live in IndexedDB (the browser's file store). The game only remembers "idb:<id>:<bytes>", so the small game-save limit does not apply to them. */
 const AUDIO_FILE=200*1024*1024,AUDIO_TOTAL=1000*1024*1024,AURL={};let IDBP=null;
@@ -3629,10 +3685,10 @@ function renameAsset(col,old){const A=P.assets[col];if(!A||A[old]===undefined)re
       const low=nn.toLowerCase(),clash=(col==='meshes'?[A]:[P.assets.images,P.assets.audio]).some(function(o){return Object.keys(o).some(function(k){return k.toLowerCase()===low&&!(o===A&&k===old)})});
       if(clash){er.textContent='There is already an asset called "'+nn+'". Pick another name.';return}
       const O={};Object.keys(A).forEach(function(k){O[k===old?nn:k]=A[k]});P.assets[col]=O;
-      if(col==='audio'){if(P.assets.avol[old]!==undefined){P.assets.avol[nn]=P.assets.avol[old];delete P.assets.avol[old]}if(P.assets.acredit&&P.assets.acredit[old]!==undefined){P.assets.acredit[nn]=P.assets.acredit[old];delete P.assets.acredit[old]}stopAudio(old);delete AUD[old]}
+      if(col==='audio'){if(P.assets.avol[old]!==undefined){P.assets.avol[nn]=P.assets.avol[old];delete P.assets.avol[old]}if(P.assets.afx&&P.assets.afx[old]!==undefined){P.assets.afx[nn]=P.assets.afx[old];delete P.assets.afx[old]}delete AFXPV[old];if(P.assets.acredit&&P.assets.acredit[old]!==undefined){P.assets.acredit[nn]=P.assets.acredit[old];delete P.assets.acredit[old]}stopAudio(old);delete AUD[old]}
       if(col==='images'){P.parts.forEach(function(p){if(p.tex===old)p.tex=nn;if(p.mtex===old)p.mtex=nn});P.guis.forEach(function(g){if(g.img===old)g.img=nn});itemsL().forEach(function(it){if(it.tex===old)it.tex=nn})}
       if(col==='meshes'){P.parts.forEach(function(p){if(p.mesh===old)p.mesh=nn;if(p.shape==='mesh'&&p.name===old)p.name=nn});itemsL().forEach(function(it){if(it.mesh===old)it.mesh=nn})}
-      const kinds=col==='images'?{setimage:1,skybox:1}:col==='audio'?{playaud:1,playonce:1,stopaud:1,setvol:1}:{},want=old.trim().toLowerCase();
+      const kinds=col==='images'?{setimage:1,skybox:1}:col==='audio'?{playaud:1,playonce:1,playonlyonce:1,playuntil:1,stopaud:1,setvol:1}:{},want=old.trim().toLowerCase();
       const walk=function(arr){arr.forEach(function(b){if(!b||!BD[b.t])return;if(kinds[b.t]&&String(b.a[0]).trim().toLowerCase()===want)b.a[0]=nn;if(b.k)walk(b.k)})};P.scripts.forEach(walk);
       close();updSkyTex();save();rebuildParts();rend();selSvc='assets';renderParts();msg('Renamed "'+old+'" to "'+nn+'".')};
     inp.onkeydown=function(e){if(e.key==='Enter')go()};
@@ -6866,17 +6922,17 @@ function svcProps(d){const s=SV.find(function(x){return x.k===selSvc});if(!s)ret
     const rows=function(col,kind){const ks=Object.keys(P.assets[col]);if(!ks.length)d.append(el('p','empty','Nothing here yet.'));
       ks.forEach(function(n){const w=el('div','arow'),src=P.assets[col][n],top=el('div','atop'),info=el('div','ainf'),acts=el('div','acts'),sk=kind==='image'?skyParse(n):null,subs=[];
         if(kind==='image'){const im=el('img');im.src=src;im.alt=n;top.append(im)}
-        info.append(el('span','nm',n));
+        if(kind==='audio'&&!missB(src)){const nr=el('div','anr'),pb=mb('+','ghost',function(){AFXOPEN[n]=!AFXOPEN[n];renderParts()});pb.className='btn ghost small afxplus';pb.title='Add an effect: speed, pitch, reverb, echo...';pb.setAttribute('aria-label','Add an effect to '+n);nr.append(el('span','nm',n),pb);info.append(nr)}else info.append(el('span','nm',n));
         if(kind==='audio'&&bigRef(src))subs.push((bigSize(src)/1048576).toFixed(1)+' MB');else if(kind==='audio'&&/ngfiles\.com|newgrounds\.com/i.test(src))subs.push('From Newgrounds');else if(kind==='audio'&&/freesound\.org/i.test(src))subs.push('From Freesound');
         if(sk)subs.push('Skybox '+SKYNAME[sk.f]+(sk.s?' - alternate, used when a "set skybox" block picks it':' - default sky'));
         if(subs.length)info.append(el('small','asub',subs.join('  |  ')));
         top.append(info);w.append(top);if(kind==='audio'&&P.assets.acredit&&P.assets.acredit[n])w.append(el('p','asub',P.assets.acredit[n]));
         if(kind==='audio'&&missB(src)){w.append(el('p','asub','Not sent online: the owner has to set up the game-audio storage and press Update.'))}
-        else if(kind==='audio'){const au=el('audio'),as=audioSrc(n);au.controls=true;au.preload='none';if(as)au.src=as;else w.append(el('p','asub','loading...'));w.append(au)}
-        if(kind==='audio'&&!missB(src)){const vr=el('input'),vl=el('div','avol');vr.type='range';vr.min=0;vr.max=1;vr.step=.05;vr.value=P.assets.avol[n]!==undefined?P.assets.avol[n]:1;vr.title='Volume of this sound';vr.setAttribute('aria-label','Volume of '+n);vr.oninput=function(){P.assets.avol[n]=+vr.value;save();liveVol()};vl.append(el('span','','Volume'),vr);w.append(vl)}
+        else if(kind==='audio'){const au=el('audio'),as=audioSrc(n);au.controls=true;au.preload='none';if(as)au.src=as;else w.append(el('p','asub','loading...'));w.append(au);AFXPV[n]=au;if(as)afxApply(au,n)}
+        if(kind==='audio'&&!missB(src)){const vr=el('input'),vl=el('div','avol');vr.type='range';vr.min=0;vr.max=1;vr.step=.05;vr.value=P.assets.avol[n]!==undefined?P.assets.avol[n]:1;vr.title='Volume of this sound';vr.setAttribute('aria-label','Volume of '+n);vr.oninput=function(){P.assets.avol[n]=+vr.value;save();liveVol()};vl.append(el('span','','Volume'),vr);w.append(vl);afxUI(w,n)}
         if(kind==='image')acts.append(mb('Put on selected part','ghost',function(){const t=lastPS.map(byId).filter(Boolean);if(!t.length){msg('Click a part first, then come back and press this.');return}applyTex(t,n)}));
         acts.append(mb('Rename','ghost',function(){renameAsset(col,n)}));
-        acts.append(mb('Delete','ghost',function(){delete P.assets[col][n];if(kind==='audio'){delete P.assets.avol[n];if(P.assets.acredit)delete P.assets.acredit[n];stopAudio(n);delete AUD[n];dropBig(src)}updSkyTex();save();msg('Deleted '+n+'.');renderParts()}));
+        acts.append(mb('Delete','ghost',function(){delete P.assets[col][n];if(kind==='audio'){delete P.assets.avol[n];if(P.assets.afx)delete P.assets.afx[n];delete AFXPV[n];if(P.assets.acredit)delete P.assets.acredit[n];stopAudio(n);delete AUD[n];dropBig(src)}updSkyTex();save();msg('Deleted '+n+'.');renderParts()}));
         w.append(acts);d.append(w)})};
     d.append(el('p','note','Images'));rows('images','image');d.append(el('p','note','Audio'));rows('audio','audio');d.append(el('p','note','Meshes'));meshRows(d);d.append(el('p','note','Items (give them with the "give item" block)'));itemRows(d);d.append(el('p','note','Badges (give them with the "give badge" block)'));badgeUI(d)}
   else if(s.k==='gui'){const r=el('div','tb');[['text','Text'],['button','Button'],['frame','Frame'],['image','Image']].forEach(function(q){r.append(mb('+ '+q[1],'',function(){addGui(q[0])}))});d.append(r);
@@ -7882,7 +7938,7 @@ const coSid=function(){return COP.id+Math.random().toString(36).slice(2,6)+(coSi
 const coWait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 const coHue=function(n){let h=0;String(n).toLowerCase().split('').forEach(function(ch){h=(h*31+ch.charCodeAt(0))%360});return 'hsl('+h+',75%,55%)'};
 function coNorm(){P.particles=Array.isArray(P.particles)?P.particles:[];P.parts=P.parts||[];P.models=P.models||[];P.anims=P.anims||{};P.scripts=P.scripts||[];P.vars=Array.isArray(P.vars)?P.vars:[];P.assets=P.assets||{};
-  ['images','audio','meshes','avol'].forEach(function(c){P.assets[c]=P.assets[c]||{}});['badges','guis','bans','gamepasses'].forEach(function(k){P[k]=Array.isArray(P[k])?P[k]:[]});
+  ['images','audio','meshes','avol','afx'].forEach(function(c){P.assets[c]=P.assets[c]||{}});['badges','guis','bans','gamepasses'].forEach(function(k){P[k]=Array.isArray(P[k])?P[k]:[]});
   P.env=Object.assign({sky:'#8fd3ff',tod:14,bright:1,sun:1,fog:0},P.env||{});P.rules=Object.assign({grav:190,jump:48,speed:16,cam:14,fov:70},P.rules||{});P.audio=Object.assign({vol:.5,mute:false},P.audio||{});
   P.squads=P.squads||[{id:'q1',name:'Red Squad',color:'#e5484d'},{id:'q2',name:'Blue Squad',color:'#3b82f6'}];P.player=P.player||{name:'Player1',squad:''}}
 /* the game as a flat list of pieces: key -> text */
@@ -7891,7 +7947,7 @@ function coMap(){const m={},seen={};
   Object.keys(P.anims).forEach(function(k){m['anim:'+k]=JSON.stringify(P.anims[k])});
   P.scripts.forEach(function(sc){if(!sc||!sc.length||!sc[0]||typeof sc[0]!=='object')return;const h=sc[0];if(!h.sid||seen[h.sid])h.sid=coSid();seen[h.sid]=1;m['script:'+h.sid]=JSON.stringify(sc)});
   ['images','audio','meshes'].forEach(function(c){const o=P.assets[c]||{};Object.keys(o).forEach(function(n){const v=o[n];if(typeof v==='string'&&!bigRef(v))m['asset:'+c+':'+n]=v})});
-  const av=P.assets.avol||{};Object.keys(av).forEach(function(n){m['asset:avol:'+n]=String(av[n])});
+  const av=P.assets.avol||{};Object.keys(av).forEach(function(n){m['asset:avol:'+n]=String(av[n])});const af=P.assets.afx||{};Object.keys(af).forEach(function(n){m['asset:afx:'+n]=JSON.stringify(af[n])});
   Object.keys(P).forEach(function(k){if(!COSKIP.test(k)&&P[k]!==undefined)m['meta:'+k]=JSON.stringify(P[k])});return m}
 function coApply(k,v){const i=k.indexOf(':'),kd=k.slice(0,i),id=k.slice(i+1);
   if(kd==='part'||kd==='model'){const a=kd==='part'?P.parts:P.models,ix=a.findIndex(function(x){return x&&x.id===id});
@@ -7900,8 +7956,8 @@ function coApply(k,v){const i=k.indexOf(':'),kd=k.slice(0,i),id=k.slice(i+1);
   if(kd==='anim'){if(!id||coBad(id))return null;if(v===null)delete P.anims[id];else P.anims[id]=JSON.parse(v);return 'a'}
   if(kd==='script'){const ix=P.scripts.findIndex(function(s){return s&&s.length&&s[0]&&s[0].sid===id});if(v===null){if(ix>=0)P.scripts.splice(ix,1);return 's'}
     const o=JSON.parse(v);if(!Array.isArray(o)||!o.length)return null;if(ix>=0){const t=P.scripts[ix];t.length=0;o.forEach(function(b){t.push(b)})}else P.scripts.push(o);return 's'}
-  if(kd==='asset'){const j=id.indexOf(':'),c=id.slice(0,j),n=id.slice(j+1);if(!/^(images|audio|meshes|avol)$/.test(c)||!n||coBad(n))return null;
-    const o=P.assets[c]=P.assets[c]||{};if(v===null)delete o[n];else o[n]=c==='avol'?(+v||0):v;return 'i'}
+  if(kd==='asset'){const j=id.indexOf(':'),c=id.slice(0,j),n=id.slice(j+1);if(!/^(images|audio|meshes|avol|afx)$/.test(c)||!n||coBad(n))return null;
+    const o=P.assets[c]=P.assets[c]||{};if(v===null)delete o[n];else if(c==='afx'){let z=[];try{z=JSON.parse(v)}catch(e){}o[n]=Array.isArray(z)?z.filter(function(e){return e&&AFX[e.t]&&isFinite(+e.v)}).map(function(e){return {t:e.t,v:+e.v}}):[]}else o[n]=c==='avol'?(+v||0):v;try{liveFx(n)}catch(e){}return 'i'}
   if(kd==='meta'){if(COSKIP.test(id)||coBad(id)||!id)return null;if(v===null)delete P[id];else P[id]=JSON.parse(v);COP.mk[id]=1;return 'm'}return null}
 function coRefresh(f){
   try{if(f.p||f.a){sel=sel.filter(function(id){return byId(id)});if(selModel&&!byModel(selModel))selModel=null;if(selJ&&!byId(selJ))selJ=null;fixA();aJFix()}}catch(e){}
@@ -7946,7 +8002,7 @@ function coFlush(){coT=0;if(!COP.on||COP.joining||!COP.inq.length)return;const a
 function coTryCommit(){const s=COP.stg;if(!s||!s.total||Object.keys(s.m).length<s.total)return;const K=Object.keys(s.m),np=K.filter(function(k){return k.indexOf('part:')===0}).length,nm=K.filter(function(k){return k.indexOf('model:')===0}).length;
   if(!np&&!nm){COP.fail='The game that arrived had no parts in it, so it was not used. Your own game was not touched.';return}COP.stg=null;
   COP.hostName=String(s.hn||'').slice(0,24);if(COP.prevGid===null)COP.prevGid=gameId||'';gameId=null;gameVis=null;/* a guest copy is never saved over the guest's own games */
-  P.parts=[];P.models=[];P.anims={};P.scripts=[];P.assets.images={};P.assets.audio={};P.assets.meshes={};P.assets.avol={};P.assets.acredit={};['avId','init','avCustom'].forEach(function(k){delete P[k]});sel=[];selModel=null;selJ=null;
+  P.parts=[];P.models=[];P.anims={};P.scripts=[];P.assets.images={};P.assets.audio={};P.assets.meshes={};P.assets.avol={};P.assets.afx={};P.assets.acredit={};['avId','init','avCustom'].forEach(function(k){delete P[k]});sel=[];selModel=null;selJ=null;
   const h=document.getElementById('shome');if(h)h.remove();
   Object.keys(s.m).forEach(function(k){const x=s.m[k];try{coApply(x.k,x.v)}catch(e){}COP.stamp[x.k]={c:x.c,by:x.by}});
   coNorm();P.nid=COP.base;COP.pre.splice(0).forEach(function(x){if(coOlder(x))return;try{coApply(x.k,x.v)}catch(e){}COP.stamp[x.k]={c:x.c,by:x.by}});
