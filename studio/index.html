@@ -678,7 +678,7 @@ html.mob #hotbar button{width:48px!important;height:48px!important;font-size:.6r
     <section id="s-ws" class="ws" aria-label="Scripts"></section>
     <aside class="side">
       <div class="cvw"><canvas id="s-cv" width="480" height="360" aria-label="Stage"></canvas><span id="rz-l" class="rz l" title="Right-click and drag to resize"></span><span id="rz-r" class="rz r" title="Right-click and drag to resize"></span><div id="chat" hidden=""><button id="chat-tg" type="button" title="Show or hide chat" aria-label="Show or hide chat">💬</button><div id="chat-log"></div><input id="chat-in" maxlength="120" placeholder="Press / to chat" autocomplete="off" aria-label="Chat"></div></div>
-      <details class="xhelp"><summary>Camera &amp; tool controls</summary><div class="kl"><kbd>Right mouse + drag</kbd><span>Look around</span><kbd>W A S D</kbd><span>Fly (Q down, E up)</span><kbd>Scroll</kbd><span>Zoom</span><kbd>Click + drag</kbd><span>Move a part or model (R turns it 90&deg; while dragging, T tilts it)</span><kbd>Click a part</kbd><span>Show its move arrows</span><kbd>Hold Tab</kbd><span>With the move tool, the selected part follows your mouse so you can place it where you want (let go to drop it)</span><kbd>R / Shift+R</kbd><span>Next / previous tool (move, resize, rotate)</span><kbd>2 / 3 / 4</kbd><span>Jump to move / resize / rotate</span><kbd>Rotate ring</kbd><span>Drag a ring (hold Shift to snap)</span><kbd>Right-drag a bottom corner</kbd><span>Resize the stage</span><kbd>Play</kbd><span>Walk around with WASD and Space</span></div></details>
+      <details class="xhelp"><summary>Camera &amp; tool controls</summary><div class="kl"><kbd>Right mouse + drag</kbd><span>Look around</span><kbd>W A S D</kbd><span>Fly (Q down, E up)</span><kbd>Scroll</kbd><span>Zoom</span><kbd>Click + drag</kbd><span>Move a part or model (R turns it 90&deg; while dragging, T tilts it)</span><kbd>Click a part</kbd><span>Show its move arrows</span><kbd>Hold Tab</kbd><span>With the move tool, the move arrows jump to your mouse so you can grab them where you want (let go and they return)</span><kbd>R / Shift+R</kbd><span>Next / previous tool (move, resize, rotate)</span><kbd>2 / 3 / 4</kbd><span>Jump to move / resize / rotate</span><kbd>Rotate ring</kbd><span>Drag a ring (hold Shift to snap)</span><kbd>Right-drag a bottom corner</kbd><span>Resize the stage</span><kbd>Play</kbd><span>Walk around with WASD and Space</span></div></details>
       <div class="tabs"><button id="t-out" type="button" class="on">Output</button><button id="t-code" type="button">Code</button><button id="t-parts" type="button">Explorer</button><button id="t-anim" type="button">Animator</button><button id="t-tool" type="button">Toolbox</button></div>
       <pre id="s-out" class="pre"></pre><pre id="s-code" class="pre" hidden=""></pre>
       <div id="s-parts" class="pnl" hidden="">
@@ -2261,7 +2261,7 @@ const piv=function(p){return p.parent?p.pivot:p.pos};
 const kids=function(p){return P.parts.filter(function(c){return c.parent===p.id})};
 let selFold=null,openF={},lastPS=[];
 let selSvc=null,openS={},curTab='out',fsOn=false,animT=null,animTs=[],PG=null,J={},M={},sel=[],selModel=null,openM={},rigOn=false,rig0={},aGM='move',agT=null,selJ=null,balls=[],gizmo=[],curA='',aT=0,aPlay=false,live={},RO={},playing=false,hov=null,gz=[],cd=14,cdT=14,zq=0,camD=null,avHid=false,fpPrev=false,CAMM=[],CAMX=[],CAMN=0;
-let tool='move';const editG=new THREE.Group();scene.add(editG);const ray=new THREE.Raycaster(),CRAY=new THREE.Raycaster();
+const TABS={on:false,c:null,sg:''};let tool='move';const editG=new THREE.Group();scene.add(editG);const ray=new THREE.Raycaster(),CRAY=new THREE.Raycaster();
 function msg(t){$('p-msg').textContent=t}
 /* Cylinder with smoothly rounded top and bottom edges (b = edge rounding) */
 function cylGeo(w,h,d,b){b=Math.min(b,h/2*.99,w/2*.99,d/2*.99);const bx=b/(w/2),pts=[new THREE.Vector2(0,-h/2)],N=18;
@@ -2944,6 +2944,7 @@ function buildEdit(){try{updTool()}catch(e){}while(editG.children.length){const 
         hd=new THREE.Mesh(GZG.ball,new THREE.MeshBasicMaterial({color:a[3],depthTest:false,transparent:true}));
       hd.position.set(c[0]+d.x*off,c[1]+d.y*off,c[2]+d.z*off);hd.renderOrder=10;hd.userData.axis=d;if(rq)hd.userData.lax=ld;hd.userData.scale=true;hd.userData.fx={b:new THREE.Vector3(c[0]+d.x*half[ax],c[1]+d.y*half[ax],c[2]+d.z*half[ax]),d:d,off:.45};editG.add(hd);gizmo.push(hd)});
     return}
+  if(TABS.on&&TABS.c&&!rigOn){c=[TABS.c.x,TABS.c.y,TABS.c.z];half=[0,0,0]}
   [[1,0,0,'#ff4444'],[-1,0,0,'#ff4444'],[0,1,0,'#44dd44'],[0,-1,0,'#44dd44'],[0,0,1,'#4488ff'],[0,0,-1,'#4488ff']].forEach(function(a){
     const d=new THREE.Vector3(a[0],a[1],a[2]),mt=new THREE.MeshBasicMaterial({color:a[3],depthTest:false,transparent:true}),g=new THREE.Group(),
       sh=new THREE.Mesh(GZG.sh,mt),co=new THREE.Mesh(GZG.co,mt),
@@ -4694,16 +4695,22 @@ addEventListener('keydown',function(e){if(!(gd&&gd.mv)||e.ctrlKey||e.metaKey||e.
 /* Move arrows: the part follows where the mouse ray meets the arrow's line, so it keeps following when you fly the camera (WASD) or turn it while dragging. */
 const TABM={x:0,y:0,in:false};
 function arrowT(e,g){ray.setFromCamera(ndc(e),camera);const r0=ray.ray.origin,rd=ray.ray.direction,a=g.a,w=g.ax0.clone().sub(r0),b=a.dot(rd),d=a.dot(w),ee=rd.dot(w),den=1-b*b;if(den<1e-4)return null;return (b*ee-d)/den}
-function arrowInit(g,e){const bx=selBox(),p=g.p,c=bx?bx.c:p.pos;g.ax0=new THREE.Vector3(c[0],c[1],c[2]);const t=arrowT(e,g);if(t===null){g.ax0=null;return}g.t0=t;g.done=0}
-function arrowDrag(e){const g=gd;if(!g||!g.ax0)return;const t=arrowT(e,g);if(t===null)return;const tg=snapV(t-g.t0,e.altKey),k=tg-g.done;if(!k)return;g.done=tg;moveSel([g.a.x*k,g.a.y*k,g.a.z*k]);quickSync()}
-/* Hold Tab with the move tool: the selected parts jump to where the mouse points (sliding over surfaces like a normal drag) and the move arrows come with them. Let go of Tab to drop them. */
+function arrowInit(g,e){const bx=selBox(),p=g.p,c=(TABS.on&&TABS.c)?[TABS.c.x,TABS.c.y,TABS.c.z]:bx?bx.c:p.pos;g.ax0=new THREE.Vector3(c[0],c[1],c[2]);const t=arrowT(e,g);if(t===null){g.ax0=null;return}g.t0=t;g.done=0}
+function arrowDrag(e){const g=gd;if(!g||!g.ax0)return;const t=arrowT(e,g);if(t===null)return;const tg=snapV(t-g.t0,e.altKey),k=tg-g.done;if(!k)return;g.done=tg;moveSel([g.a.x*k,g.a.y*k,g.a.z*k]);if(TABS.on&&TABS.c)TABS.c.addScaledVector(g.a,k);quickSync()}
+/* Handle summoning (like Roblox): hold Tab with the move tool and the move arrows jump to the point under your mouse (the part does not move).
+   Drag them from there; let go of Tab and they go back to the part. The move is the same wherever the arrows sit, so nothing snaps. */
+function tabPoint(){ray.setFromCamera(ndc({clientX:TABM.x,clientY:TABM.y}),camera);const hit=ray.intersectObjects(pickable(),false)[0];
+  if(hit&&hit.distance<800)return hit.point.clone();const bx=selBox(),cp=camera.position,c=bx?new THREE.Vector3(bx.c[0],bx.c[1],bx.c[2]):cp.clone().add(ray.ray.direction.clone().multiplyScalar(30));
+  return ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(Math.max(4,Math.min(400,c.distanceTo(cp)))))}
+function tabFollow(){if(!TABS.on||!TABS.c||gd)return;const sg=TABM.x+'|'+TABM.y+'|'+cam.x+'|'+cam.y+'|'+cam.z+'|'+cam.yaw+'|'+cam.pit;if(sg===TABS.sg)return;TABS.sg=sg;
+  const p=tabPoint(),d=p.clone().sub(TABS.c);if(d.lengthSq()<1e-8)return;TABS.c.copy(p);
+  editG.children.forEach(function(o){const f=o.userData.fx;if(f)f.b.add(d);else o.position.add(d)})}
+function tabOff(){if(!TABS.on)return;TABS.on=false;TABS.c=null;TABS.sg='';try{buildEdit()}catch(x){}}
 addEventListener('keydown',function(e){if(e.code!=='Tab'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const t=document.activeElement&&document.activeElement.tagName||'';if(/INPUT|TEXTAREA|SELECT/.test(t))return;
-  if(VIEWONLY||playing||running||rigOn||animOn()||gd||tool!=='move'||!sel.length||!TABM.in||document.getElementById('shome'))return;
+  if(VIEWONLY||playing||running||rigOn||animOn()||tool!=='move'||!sel.length||!TABM.in||document.getElementById('shome'))return;
   if(!sel.some(function(id){const q=byId(id);return q&&!q.locked&&!q.stab&&!rootOf(q).av}))return;
-  e.preventDefault();e.stopImmediatePropagation();snapSel();const b=dragBox();if(!b)return;
-  gd={rm:1,mv:1,sx:TABM.x,sy:TABM.y,on:true,y:b.lo[1],tab:1,le:{clientX:TABM.x,clientY:TABM.y,altKey:false}}},true);
-function tabDrop(){if(!(gd&&gd.tab))return;gd=null;save();rebuildParts();props()}
-addEventListener('keyup',function(e){if(e.code==='Tab')tabDrop()},true);addEventListener('blur',tabDrop);
+  e.preventDefault();e.stopImmediatePropagation();TABS.on=true;TABS.c=tabPoint();TABS.sg='';buildEdit()},true);
+addEventListener('keyup',function(e){if(e.code==='Tab')tabOff()},true);addEventListener('blur',tabOff);
 /* Dragging snaps to whatever is under the mouse: the part slides along the top of blocks and the ground, and sticks to the sides of walls. The dragged parts are ignored by the
    ray, so you hit the things behind them. Over the sky it slides along the height it was grabbed at. */
 function dragBox(){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];let n=0;
@@ -7208,7 +7215,7 @@ function frameRun(now){ROOTC.clear();now=now||lt;const dt=Math.min(.1,(now-lt)/1
     cam.x=fx-f[0]*camD+Math.cos(cam.yaw)*so;cam.y=fy-f[1]*camD;cam.z=fz-f[2]*camD+Math.sin(cam.yaw)*so;camScript(dt,f);accCamClip(true)}}else{accCamClip(false);camF=null;camD=null;fpPrev=false;slPrev=false;{const xh=document.getElementById('fp-x');if(xh)xh.style.display='none'}if(avHid){avHid=false;avVis(true)}}
   });
   if(aPlay&&!playing&&!rigOn){const A=P.anims[curA];if(A){aT+=dt;if(aT>=aLen(A)){if(aLoop)aT%=aLen(A);else{aT=aLen(A);aPlay=false;animPlayBtn()}}animTick();applyPose(evalPose(A,aT))}}
-  if(gd&&gd.mv&&gd.le&&!playing)rmoveDrag(gd.le);else if(gd&&gd.p&&!gd.rig&&gd.ax0&&gd.le&&!playing)arrowDrag(gd.le);
+  if(gd&&gd.mv&&gd.le&&!playing)rmoveDrag(gd.le);else if(gd&&gd.p&&!gd.rig&&gd.ax0&&gd.le&&!playing)arrowDrag(gd.le);if(TABS.on&&!playing)tabFollow();
   sf('stage',function(){stageTick(dt);animBox();animGizUpdate();gizmoFit()});
   const w=cv.clientWidth,h=(fsOn||VIEWONLY)?cv.clientHeight:Math.round(w*(window.__phr||.5625)),pr=gfxPR()*QS;
   if(w&&h&&(cv.width!==Math.floor(w*pr)||cv.height!==Math.floor(h*pr))){renderer.setPixelRatio(pr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
