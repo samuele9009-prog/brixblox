@@ -4739,7 +4739,7 @@ cv.onpointermove=function(e){if(gd&&gd.mv){gd.le={clientX:e.clientX,clientY:e.cl
 cv.onpointerleave=function(){setHover(null);animHover(null);cv.style.cursor=''};
 document.addEventListener('pointerlockchange',function(){lockPend=false;if(document.pointerLockElement!==cv){look=false;cv.style.cursor=''}});
 cv.onpointerup=cv.onpointercancel=function(e){if(e&&e.type==='pointercancel'&&(lockPend||document.pointerLockElement===cv))return;look=false;cv.style.cursor='';if(document.pointerLockElement===cv&&!lockMode())document.exitPointerLock();if(gd){const g0=gd;gd=null;if(g0.an&&(g0.mode==='rot'||g0.pos))animRotEnd(g0);save();if(!g0.an){rebuildParts();props()}else if(!g0.pos&&g0.mode==='move')rebuildParts()}};
-cv.onwheel=function(e){e.preventDefault();if(playing&&!FC){if(cdT<=.01&&e.deltaY>0)cdT=2.5;else{cdT*=Math.exp(e.deltaY*.0015);if(e.deltaY<0&&cdT<1.4)cdT=0}cdT=Math.max(0,Math.min(camMaxV(),cdT));return}zq+=-e.deltaY*.02};
+cv.onwheel=function(e){e.preventDefault();if(playing&&!FC){if(cdT<=.01&&e.deltaY>0)cdT=3.2;else{cdT*=Math.exp(e.deltaY*.0015);if(e.deltaY<0&&cdT<2.6)cdT=0}cdT=Math.max(0,Math.min(camMaxV(),cdT));return}zq+=-e.deltaY*.02};
 addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(playing&&e.code==='Space')e.preventDefault();if(e.ctrlKey||e.metaKey){keys[e.code]=false;return}if(menuEl)return;/* the game menu is open: no movement keys */keys[e.code]=true});
 addEventListener('keyup',function(e){keys[e.code]=false});
 /* Admin freecam: Shift+P while playing turns the camera into the free Studio camera (WASD, Q/E, Shift = fast, right-drag to look, scroll to zoom). Press Shift+P again to go back to your character. */
@@ -8783,7 +8783,7 @@ setInterval(function(){const w=document.getElementById('bb-who');if(w)w.textCont
       if(pinch0>0&&d>0){
         if(playing&&!FC){
           const ratio=pinch0/d;
-          if(ratio<1&&cdT<1.4)cdT=0;else if(cdT<=.01&&ratio>1)cdT=2.5;else cdT*=ratio;
+          if(ratio<1&&cdT<2.6)cdT=0;else if(cdT<=.01&&ratio>1)cdT=3.2;else cdT*=ratio;
           cdT=Math.max(0,Math.min(camMaxV(),cdT));
         }else if(!playing){zq+=(d-pinch0)*.06}
       }
