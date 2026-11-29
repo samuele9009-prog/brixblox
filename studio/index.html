@@ -3522,6 +3522,47 @@ function sfxPanel(d){d.append(el('p','note','Sound effects ('+SFX.length+'): pre
   q.oninput=function(){const t=q.value.trim().toLowerCase();rows.forEach(function(w){w.hidden=!!t&&w._t.indexOf(t)<0})}}
 function openSfx(){sfxOpen=true;selSvc='assets';sel=[];selModel=null;renderParts()}
 
+/* ===== Freesound audio: type a Freesound sound ID (or paste its link) and the sound is added to Assets > Audio =====
+   Freesound has an official API. It needs a free API key (https://freesound.org/apiv2/apply/), which is kept only in this browser, never inside the game.
+   The API gives the sound's name, author, licence and a playable preview link; the short link is stored in the game, and the credit is kept so you can attribute it. */
+function fsParse(t){t=String(t||'').trim();const m=t.match(/freesound\.org\/(?:apiv2\/)?(?:people\/[^\/]+\/)?sounds\/(\d+)/i)||t.match(/^#?(\d{1,10})$/);return m?m[1]:null}
+function fsKey(){try{return String(store.get('brixblox-fskey')||'')}catch(e){return ''}}
+async function fsLookup(id,key){const c=new AbortController(),t=setTimeout(function(){c.abort()},15000);
+  try{const r=await fetch('https://freesound.org/apiv2/sounds/'+id+'/?fields=id,name,username,license,previews,duration&token='+encodeURIComponent(key),{signal:c.signal});
+    if(r.status===401||r.status===403)throw new Error('KEY');if(r.status===404)throw new Error('NOTFOUND');if(!r.ok)throw new Error('Freesound said '+r.status);
+    return await r.json()}finally{clearTimeout(t)}}
+function fsLicName(u){u=String(u||'');return /publicdomain\/zero/i.test(u)?'CC0 (free to use)':/by-nc/i.test(u)?'CC BY-NC (non-commercial only, credit needed)':/\/by\//i.test(u)?'CC BY (credit needed)':/sampling/i.test(u)?'Sampling+':u||'unknown licence'}
+function openFs(){mdl('Add Freesound audio',function(c,close){
+  const st='min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%;margin-bottom:6px';
+  const key=el('input'),id=el('input'),nm=el('input'),er=el('p','note','');
+  key.placeholder='Freesound API key (free, saved in this browser only)';key.setAttribute('aria-label','Freesound API key');key.value=fsKey();
+  id.placeholder='Freesound sound ID, e.g. 415362';id.setAttribute('aria-label','Freesound sound ID');
+  nm.placeholder='Name in your game (optional)';nm.maxLength=24;nm.setAttribute('aria-label','Sound name');key.style.cssText=st;id.style.cssText=st;nm.style.cssText=st;
+  const help=el('p','note','');help.append('Get a free API key at ');const a=el('a','','freesound.org/apiv2/apply');a.href='https://freesound.org/apiv2/apply/';a.target='_blank';a.rel='noopener';help.append(a,'. Then type the number from a sound link (freesound.org/people/someone/sounds/415362/) or paste the whole link. The preview version of the sound is used. Check the licence: CC BY and CC BY-NC need credit, and the credit line is saved under the sound in Assets.');
+  c.append(help,key,id,nm,er);
+  let busy=false;const say=function(t,bad){er.style.color=bad?'#c2321f':'var(--muted)';er.textContent=t};
+  const b=mb('Add','',function(){go()});
+  const go=async function(){if(busy)return;const k=key.value.trim(),sid=fsParse(id.value);
+    if(!k){say('Paste your Freesound API key first (it is free, see the link above).',1);return}
+    if(!sid){say('Type a Freesound sound ID (numbers only) or paste its link.',1);return}
+    busy=true;b.disabled=true;b.textContent='Looking up...';
+    try{say('Looking up sound '+sid+' on Freesound...');
+      const s=await fsLookup(sid,k),url=s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']||s.previews['preview-hq-ogg']||s.previews['preview-lq-ogg']);
+      if(!url){say('Freesound did not give a playable preview for that sound.',1);return}
+      try{store.set('brixblox-fskey',k)}catch(e){}
+      say('Found "'+s.name+'". Checking that it plays...');const t=await ngTest(url);
+      if(t==='bad'){say('Found the sound, but your browser could not play it.',1);return}
+      const name=ngName(url,sid,nm.value||String(s.name||'').replace(/\.[^.]+$/,'')||('FS'+sid));
+      P.assets.audio[name]=url;P.assets.acredit=P.assets.acredit||{};
+      P.assets.acredit[name]='"'+String(s.name||'').slice(0,80)+'" by '+String(s.username||'?').slice(0,40)+' on Freesound, '+fsLicName(s.license)+' - freesound.org/s/'+sid;
+      save();close();selSvc='assets';sel=[];selModel=null;renderParts();
+      msg('Added Freesound audio "'+name+'" ('+fsLicName(s.license)+'). Use it with the play block.'+(gameId?'':' Publish the game to keep it.'))}
+    catch(e){const m=e&&e.message;say(m==='KEY'?'Freesound did not accept that API key. Check that you copied the whole key.':m==='NOTFOUND'?'Freesound has no sound with ID '+sid+'.':e&&e.name==='AbortError'?'Freesound took too long to answer. Try again.':m==='Failed to fetch'?'Could not reach Freesound. Check your internet connection, or try again later.':'Something went wrong: '+(m||e),1)}
+    finally{busy=false;b.disabled=false;b.textContent='Add'}};
+  id.onkeydown=nm.onkeydown=key.onkeydown=function(e){if(e.key==='Enter')go()};
+  const r=el('div','tb');r.append(b,mb('Cancel','ghost',close));c.append(r);setTimeout(function(){(key.value?id:key).focus()},0)})}
+
+
 /* ===== Newgrounds audio: type a Newgrounds song ID (or paste its link) and the sound is added to Assets > Audio =====
    Newgrounds file links contain the song title (audio.ngfiles.com/899000/899197_Aqua-Regia.mp3), so the ID alone is not enough.
    We read the song page through a public CORS helper to find the real file link, test that it plays, then store the plain link in the game
@@ -3583,7 +3624,7 @@ function renameAsset(col,old){const A=P.assets[col];if(!A||A[old]===undefined)re
       const low=nn.toLowerCase(),clash=(col==='meshes'?[A]:[P.assets.images,P.assets.audio]).some(function(o){return Object.keys(o).some(function(k){return k.toLowerCase()===low&&!(o===A&&k===old)})});
       if(clash){er.textContent='There is already an asset called "'+nn+'". Pick another name.';return}
       const O={};Object.keys(A).forEach(function(k){O[k===old?nn:k]=A[k]});P.assets[col]=O;
-      if(col==='audio'){if(P.assets.avol[old]!==undefined){P.assets.avol[nn]=P.assets.avol[old];delete P.assets.avol[old]}stopAudio(old);delete AUD[old]}
+      if(col==='audio'){if(P.assets.avol[old]!==undefined){P.assets.avol[nn]=P.assets.avol[old];delete P.assets.avol[old]}if(P.assets.acredit&&P.assets.acredit[old]!==undefined){P.assets.acredit[nn]=P.assets.acredit[old];delete P.assets.acredit[old]}stopAudio(old);delete AUD[old]}
       if(col==='images'){P.parts.forEach(function(p){if(p.tex===old)p.tex=nn;if(p.mtex===old)p.mtex=nn});P.guis.forEach(function(g){if(g.img===old)g.img=nn});itemsL().forEach(function(it){if(it.tex===old)it.tex=nn})}
       if(col==='meshes'){P.parts.forEach(function(p){if(p.mesh===old)p.mesh=nn;if(p.shape==='mesh'&&p.name===old)p.name=nn});itemsL().forEach(function(it){if(it.mesh===old)it.mesh=nn})}
       const kinds=col==='images'?{setimage:1,skybox:1}:col==='audio'?{playaud:1,playonce:1,stopaud:1,setvol:1}:{},want=old.trim().toLowerCase();
@@ -6813,23 +6854,23 @@ function svcProps(d){const s=SV.find(function(x){return x.k===selSvc});if(!s)ret
   else if(s.k==='scripts'){P.scripts.forEach(function(sc){const h=sc[0],D=BD[h.t];d.append(el('p','note',(D.hat?(KW[h.t]||h.t)+' '+h.a.join(' '):'Loose blocks')+'  —  '+(sc.length-(D.hat?1:0))+' block(s)'))});
     if(!P.scripts.length)d.append(el('p','empty','No scripts yet.'))}
   else if(s.k==='itemservice'){d.append(el('p','note','All your items live here. To make one, go to Assets, right-click a mesh and press Create item. Give it to a player with the "give item" block.'));itemRows(d)}
-  else if(s.k==='assets'){const r=el('div','tb');r.append(mb('Upload image','',function(){pickFile('image')}),mb('Upload audio','',function(){pickFile('audio')}),mb('Newgrounds audio','',openNg),mb('Sound effects','',function(){sfxOpen=!sfxOpen;renderParts()}),mb('Import mesh','',pickMesh));d.append(r);if(sfxOpen)sfxPanel(d);
+  else if(s.k==='assets'){const r=el('div','tb');r.append(mb('Upload image','',function(){pickFile('image')}),mb('Upload audio','',function(){pickFile('audio')}),mb('Newgrounds audio','',openNg),mb('Freesound audio','',openFs),mb('Sound effects','',function(){sfxOpen=!sfxOpen;renderParts()}),mb('Import mesh','',pickMesh));d.append(r);if(sfxOpen)sfxPanel(d);
     d.append(el('p','note','Meshes: pick a .obj, .fbx or .glb file together with its texture pictures (png or jpg) in one go. For an .obj also pick its .mtl file. Up to 24 MB per mesh. Big pictures are shrunk to 1024 pixels. Press Place in game to add it, then change its Texture in the part properties.'));
     d.append(el('p','note','Images: up to 2 MB each. Audio: up to 200 MB per file and about 1000 MB per game (online storage may allow less, see your Supabase storage limit). Play sounds with the blocks "play _" (loops), "play _ once until done" and "stop audio _". Name an image Sun or Moon to change the sun or moon in the sky (the clouds are fixed and cannot be replaced). Other images are stored for objects and GUIs later. Sounds are sent online with the game when it is saved so you can hear them on other computers (big sounds need the one-time Supabase storage bucket named game-audio).'));
     const rows=function(col,kind){const ks=Object.keys(P.assets[col]);if(!ks.length)d.append(el('p','empty','Nothing here yet.'));
       ks.forEach(function(n){const w=el('div','arow'),src=P.assets[col][n],top=el('div','atop'),info=el('div','ainf'),acts=el('div','acts'),sk=kind==='image'?skyParse(n):null,subs=[];
         if(kind==='image'){const im=el('img');im.src=src;im.alt=n;top.append(im)}
         info.append(el('span','nm',n));
-        if(kind==='audio'&&bigRef(src))subs.push((bigSize(src)/1048576).toFixed(1)+' MB');else if(kind==='audio'&&/ngfiles\.com|newgrounds\.com/i.test(src))subs.push('From Newgrounds');
+        if(kind==='audio'&&bigRef(src))subs.push((bigSize(src)/1048576).toFixed(1)+' MB');else if(kind==='audio'&&/ngfiles\.com|newgrounds\.com/i.test(src))subs.push('From Newgrounds');else if(kind==='audio'&&/freesound\.org/i.test(src))subs.push('From Freesound');
         if(sk)subs.push('Skybox '+SKYNAME[sk.f]+(sk.s?' - alternate, used when a "set skybox" block picks it':' - default sky'));
         if(subs.length)info.append(el('small','asub',subs.join('  |  ')));
-        top.append(info);w.append(top);
+        top.append(info);w.append(top);if(kind==='audio'&&P.assets.acredit&&P.assets.acredit[n])w.append(el('p','asub',P.assets.acredit[n]));
         if(kind==='audio'&&missB(src)){w.append(el('p','asub','Not sent online: the owner has to set up the game-audio storage and press Update.'))}
         else if(kind==='audio'){const au=el('audio'),as=audioSrc(n);au.controls=true;au.preload='none';if(as)au.src=as;else w.append(el('p','asub','loading...'));w.append(au)}
         if(kind==='audio'&&!missB(src)){const vr=el('input'),vl=el('div','avol');vr.type='range';vr.min=0;vr.max=1;vr.step=.05;vr.value=P.assets.avol[n]!==undefined?P.assets.avol[n]:1;vr.title='Volume of this sound';vr.setAttribute('aria-label','Volume of '+n);vr.oninput=function(){P.assets.avol[n]=+vr.value;save();liveVol()};vl.append(el('span','','Volume'),vr);w.append(vl)}
         if(kind==='image')acts.append(mb('Put on selected part','ghost',function(){const t=lastPS.map(byId).filter(Boolean);if(!t.length){msg('Click a part first, then come back and press this.');return}applyTex(t,n)}));
         acts.append(mb('Rename','ghost',function(){renameAsset(col,n)}));
-        acts.append(mb('Delete','ghost',function(){delete P.assets[col][n];if(kind==='audio'){delete P.assets.avol[n];stopAudio(n);delete AUD[n];dropBig(src)}updSkyTex();save();msg('Deleted '+n+'.');renderParts()}));
+        acts.append(mb('Delete','ghost',function(){delete P.assets[col][n];if(kind==='audio'){delete P.assets.avol[n];if(P.assets.acredit)delete P.assets.acredit[n];stopAudio(n);delete AUD[n];dropBig(src)}updSkyTex();save();msg('Deleted '+n+'.');renderParts()}));
         w.append(acts);d.append(w)})};
     d.append(el('p','note','Images'));rows('images','image');d.append(el('p','note','Audio'));rows('audio','audio');d.append(el('p','note','Meshes'));meshRows(d);d.append(el('p','note','Items (give them with the "give item" block)'));itemRows(d);d.append(el('p','note','Badges (give them with the "give badge" block)'));badgeUI(d)}
   else if(s.k==='gui'){const r=el('div','tb');[['text','Text'],['button','Button'],['frame','Frame'],['image','Image']].forEach(function(q){r.append(mb('+ '+q[1],'',function(){addGui(q[0])}))});d.append(r);
@@ -6872,6 +6913,7 @@ function addGroups(c){if(c.t==='gui'){const O2=[];[['text','Text','A text label 
     if(k==='assets'){O.push(mi('\u25A7','#2f78d0','Image','Upload a picture (png, jpg, gif, webp)',function(){pickFile('image')}));
       O.push(mi('\u266A','#a3a31c','Audio','Upload a sound or music file',function(){pickFile('audio')}));
       O.push(mi('\u266A','#d9a400','Newgrounds audio','Add a sound from newgrounds.com using its ID',openNg));
+      O.push(mi('\u266A','#3a9d5d','Freesound audio','Add a sound from freesound.org using its ID',openFs));
       O.push(mi('\u266B','#d9622b','Sound effects','Built-in sounds: coin, jump, laser, explosion and more',openSfx))}
     if(k==='gui')[['text','Text','A text label on the screen'],['button','Button','Click it to run "when gui clicked" scripts'],['frame','Frame','A coloured box, good as a panel'],['image','Image','Shows a picture from Assets']].forEach(function(q){const T=GTYPE[q[0]];O.push(mi(T.i,T.c,q[1],q[2],function(){addGui(q[0])}))});
     if(k==='world')O.push(mi('\u263A','#2fa95a','Humanoid rig','Torso, head, arms and legs, ready to animate',function(){newRig()}));
@@ -7898,7 +7940,7 @@ function coFlush(){coT=0;if(!COP.on||COP.joining||!COP.inq.length)return;const a
 function coTryCommit(){const s=COP.stg;if(!s||!s.total||Object.keys(s.m).length<s.total)return;const K=Object.keys(s.m),np=K.filter(function(k){return k.indexOf('part:')===0}).length,nm=K.filter(function(k){return k.indexOf('model:')===0}).length;
   if(!np&&!nm){COP.fail='The game that arrived had no parts in it, so it was not used. Your own game was not touched.';return}COP.stg=null;
   COP.hostName=String(s.hn||'').slice(0,24);if(COP.prevGid===null)COP.prevGid=gameId||'';gameId=null;gameVis=null;/* a guest copy is never saved over the guest's own games */
-  P.parts=[];P.models=[];P.anims={};P.scripts=[];P.assets.images={};P.assets.audio={};P.assets.meshes={};P.assets.avol={};['avId','init','avCustom'].forEach(function(k){delete P[k]});sel=[];selModel=null;selJ=null;
+  P.parts=[];P.models=[];P.anims={};P.scripts=[];P.assets.images={};P.assets.audio={};P.assets.meshes={};P.assets.avol={};P.assets.acredit={};['avId','init','avCustom'].forEach(function(k){delete P[k]});sel=[];selModel=null;selJ=null;
   const h=document.getElementById('shome');if(h)h.remove();
   Object.keys(s.m).forEach(function(k){const x=s.m[k];try{coApply(x.k,x.v)}catch(e){}COP.stamp[x.k]={c:x.c,by:x.by}});
   coNorm();P.nid=COP.base;COP.pre.splice(0).forEach(function(x){if(coOlder(x))return;try{coApply(x.k,x.v)}catch(e){}COP.stamp[x.k]={c:x.c,by:x.by}});
