@@ -3523,33 +3523,32 @@ function sfxPanel(d){d.append(el('p','note','Sound effects ('+SFX.length+'): pre
 function openSfx(){sfxOpen=true;selSvc='assets';sel=[];selModel=null;renderParts()}
 
 /* ===== Freesound audio: type a Freesound sound ID (or paste its link) and the sound is added to Assets > Audio =====
-   Freesound has an official API. It needs a free API key (https://freesound.org/apiv2/apply/), which is kept only in this browser, never inside the game.
-   The API gives the sound's name, author, licence and a playable preview link; the short link is stored in the game, and the credit is kept so you can attribute it. */
+   The Freesound API key is a Supabase secret (FREESOUND_API_KEY) used by the "freesound" edge function, so nobody types a key into the game.
+   The function returns the sound's name, author, licence and a playable preview link; the short link is stored in the game, and the credit is kept so you can attribute it. */
 function fsParse(t){t=String(t||'').trim();const m=t.match(/freesound\.org\/(?:apiv2\/)?(?:people\/[^\/]+\/)?sounds\/(\d+)/i)||t.match(/^#?(\d{1,10})$/);return m?m[1]:null}
-function fsKey(){try{return String(store.get('brixblox-fskey')||'')}catch(e){return ''}}
-async function fsLookup(id,key){const c=new AbortController(),t=setTimeout(function(){c.abort()},15000);
-  try{const r=await fetch('https://freesound.org/apiv2/sounds/'+id+'/?fields=id,name,username,license,previews,duration&token='+encodeURIComponent(key),{signal:c.signal});
-    if(r.status===401||r.status===403)throw new Error('KEY');if(r.status===404)throw new Error('NOTFOUND');if(!r.ok)throw new Error('Freesound said '+r.status);
-    return await r.json()}finally{clearTimeout(t)}}
+async function fsLookup(id){
+  let ses=null;try{const g=await sb.auth.getSession();ses=g&&g.data&&g.data.session}catch(e){}
+  if(!ses||!ses.access_token)throw new Error('SIGNIN');
+  const r=await sb.functions.invoke('freesound',{body:{id:id},headers:{Authorization:'Bearer '+ses.access_token}});
+  if(r.error){let j=null,st=0;try{st=+(r.error.context&&r.error.context.status)||0}catch(e){}try{j=await r.error.context.json()}catch(e){}
+    const c=j&&j.error;if(c==='notfound')throw new Error('NOTFOUND');if(c==='nokey'||c==='badkey')throw new Error('SETUP');if(st===401)throw new Error('SIGNIN');if(st===404&&!c)throw new Error('SETUP');
+    throw new Error(c==='freesound'?'Freesound said '+(j.status||'an error'):c==='unreachable'?'Freesound could not be reached':'Freesound lookup failed'+(st?' (HTTP '+st+')':''))}
+  if(!r.data||r.data.error)throw new Error('Freesound lookup failed');return r.data}
 function fsLicName(u){u=String(u||'');return /publicdomain\/zero/i.test(u)?'CC0 (free to use)':/by-nc/i.test(u)?'CC BY-NC (non-commercial only, credit needed)':/\/by\//i.test(u)?'CC BY (credit needed)':/sampling/i.test(u)?'Sampling+':u||'unknown licence'}
 function openFs(){mdl('Add Freesound audio',function(c,close){
   const st='min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%;margin-bottom:6px';
-  const key=el('input'),id=el('input'),nm=el('input'),er=el('p','note','');
-  key.placeholder='Freesound API key (free, saved in this browser only)';key.setAttribute('aria-label','Freesound API key');key.value=fsKey();
+  const id=el('input'),nm=el('input'),er=el('p','note','');
   id.placeholder='Freesound sound ID, e.g. 415362';id.setAttribute('aria-label','Freesound sound ID');
-  nm.placeholder='Name in your game (optional)';nm.maxLength=24;nm.setAttribute('aria-label','Sound name');key.style.cssText=st;id.style.cssText=st;nm.style.cssText=st;
-  const help=el('p','note','');help.append('Get a free API key at ');const a=el('a','','freesound.org/apiv2/apply');a.href='https://freesound.org/apiv2/apply/';a.target='_blank';a.rel='noopener';help.append(a,'. Then type the number from a sound link (freesound.org/people/someone/sounds/415362/) or paste the whole link. The preview version of the sound is used. Check the licence: CC BY and CC BY-NC need credit, and the credit line is saved under the sound in Assets.');
-  c.append(help,key,id,nm,er);
+  nm.placeholder='Name in your game (optional)';nm.maxLength=24;nm.setAttribute('aria-label','Sound name');id.style.cssText=st;nm.style.cssText=st;
+  c.append(el('p','note','Type the number from a Freesound link (freesound.org/people/someone/sounds/415362/) or paste the whole link. The preview version of the sound is used. Check the licence: CC BY and CC BY-NC need credit, and the credit line is saved under the sound in Assets.'),id,nm,er);
   let busy=false;const say=function(t,bad){er.style.color=bad?'#c2321f':'var(--muted)';er.textContent=t};
   const b=mb('Add','',function(){go()});
-  const go=async function(){if(busy)return;const k=key.value.trim(),sid=fsParse(id.value);
-    if(!k){say('Paste your Freesound API key first (it is free, see the link above).',1);return}
+  const go=async function(){if(busy)return;const sid=fsParse(id.value);
     if(!sid){say('Type a Freesound sound ID (numbers only) or paste its link.',1);return}
     busy=true;b.disabled=true;b.textContent='Looking up...';
     try{say('Looking up sound '+sid+' on Freesound...');
-      const s=await fsLookup(sid,k),url=s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']||s.previews['preview-hq-ogg']||s.previews['preview-lq-ogg']);
+      const s=await fsLookup(sid),url=s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']||s.previews['preview-hq-ogg']||s.previews['preview-lq-ogg']);
       if(!url){say('Freesound did not give a playable preview for that sound.',1);return}
-      try{store.set('brixblox-fskey',k)}catch(e){}
       say('Found "'+s.name+'". Checking that it plays...');const t=await ngTest(url);
       if(t==='bad'){say('Found the sound, but your browser could not play it.',1);return}
       const name=ngName(url,sid,nm.value||String(s.name||'').replace(/\.[^.]+$/,'')||('FS'+sid));
@@ -3557,12 +3556,10 @@ function openFs(){mdl('Add Freesound audio',function(c,close){
       P.assets.acredit[name]='"'+String(s.name||'').slice(0,80)+'" by '+String(s.username||'?').slice(0,40)+' on Freesound, '+fsLicName(s.license)+' - freesound.org/s/'+sid;
       save();close();selSvc='assets';sel=[];selModel=null;renderParts();
       msg('Added Freesound audio "'+name+'" ('+fsLicName(s.license)+'). Use it with the play block.'+(gameId?'':' Publish the game to keep it.'))}
-    catch(e){const m=e&&e.message;say(m==='KEY'?'Freesound did not accept that API key. Check that you copied the whole key.':m==='NOTFOUND'?'Freesound has no sound with ID '+sid+'.':e&&e.name==='AbortError'?'Freesound took too long to answer. Try again.':m==='Failed to fetch'?'Could not reach Freesound. Check your internet connection, or try again later.':'Something went wrong: '+(m||e),1)}
+    catch(e){const m=e&&e.message;say(m==='SIGNIN'?'You need to be signed in to BrixBlox to add Freesound audio (demo mode will not work). Sign in and try again.':m==='NOTFOUND'?'Freesound has no sound with ID '+sid+'.':m==='SETUP'?'Freesound is not set up yet: the "freesound" function and its FREESOUND_API_KEY secret must be added in Supabase.':m==='Failed to fetch'?'Could not reach the server. Check your internet connection, or try again later.':'Something went wrong: '+(m||e),1)}
     finally{busy=false;b.disabled=false;b.textContent='Add'}};
-  id.onkeydown=nm.onkeydown=key.onkeydown=function(e){if(e.key==='Enter')go()};
-  const r=el('div','tb');r.append(b,mb('Cancel','ghost',close));c.append(r);setTimeout(function(){(key.value?id:key).focus()},0)})}
-
-
+  id.onkeydown=nm.onkeydown=function(e){if(e.key==='Enter')go()};
+  const r=el('div','tb');r.append(b,mb('Cancel','ghost',close));c.append(r);setTimeout(function(){id.focus()},0)})}
 /* ===== Newgrounds audio: type a Newgrounds song ID (or paste its link) and the sound is added to Assets > Audio =====
    Newgrounds file links contain the song title (audio.ngfiles.com/899000/899197_Aqua-Regia.mp3), so the ID alone is not enough.
    We read the song page through a public CORS helper to find the real file link, test that it plays, then store the plain link in the game
