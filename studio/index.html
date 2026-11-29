@@ -6977,14 +6977,19 @@ function camLimit0(fx,fy,fz,f,want){
       for(let c=0;c<L.length;c++){const cl=L[c];if(!cl.mc)continue;const lo=m4pt(cl.inv,CLg.x-o2[0],CLg.y-rv,CLg.z-o2[1]),dd=m4dir(cl.inv,d.x,d.y,d.z),t=meshRay(cl.mc,lo,dd,CRAY.far);if(t!==null)best=Math.min(best,Math.max(0,t-.45))}}}
   return best}
 /* Hides your own character (but keeps its shadow) while the camera is inside it */
-/* Camera inside a big accessory (like a box worn over the whole head): hide your own accessory while the camera is inside it.
-   Otherwise the camera sees the inside walls of the box and the whole game looks invisible. */
-const ACP=new THREE.Vector3(),ACB=new THREE.Box3();
-function accCamClip(on){const T=byId(P.avId),g=T&&J[T.id];if(!g)return;const cp=ACP.set(cam.x,cam.y,cam.z),bx=ACB;
+/* Your own accessories fade out smoothly as the camera zooms in toward first person (like Roblox), and are fully solid at normal zoom.
+   They no longer pop in and out when the camera gets near one: the fade only depends on how far the camera is from your character.
+   Fully visible at 4.5 studs or more, fully invisible at 1.5 or less (where the whole avatar is hidden anyway). */
+function accFadeSet(o,f){const fk=Math.round(f*100);if(o.userData.fk===fk)return;o.userData.fk=fk;
+  o.traverse(function(m){if(!m.isMesh||!m.material)return;[].concat(m.material).forEach(function(mt){if(!mt)return;const u=mt.userData||(mt.userData={});
+    if(u.fo===undefined){u.fo=mt.opacity;u.ft=mt.transparent;u.fd=mt.depthWrite}
+    if(f>=.995){if(mt.opacity!==u.fo||mt.transparent!==u.ft||mt.depthWrite!==u.fd){mt.opacity=u.fo;mt.transparent=u.ft;mt.depthWrite=u.fd;mt.needsUpdate=true}}
+    else{const tr=mt.transparent;mt.transparent=true;mt.opacity=u.fo*f;mt.depthWrite=false;if(!tr)mt.needsUpdate=true}})})}
+function accCamClip(on){const T=byId(P.avId),g=T&&J[T.id];if(!g)return;
+  let f=1;if(on&&camD!==null&&camD!==undefined&&!(S.cm&&S.cm.mode==='part')){const t=Math.max(0,Math.min(1,(camD-1.5)/3));f=t*t*(3-2*t)}
   g.traverse(function(o){if(!o.userData||!o.userData.acc)return;
-    if(!on){if(o.userData.clip){o.userData.clip=false;if(!avHid)o.visible=true}return}
-    if(avHid)return;
-    try{const was=!!o.userData.clip;bx.setFromObject(o);if(bx.isEmpty())return;bx.expandByScalar(was?.9:.5);const inside=bx.containsPoint(cp);o.userData.clip=inside;o.visible=!inside}catch(e){}})}
+    if(o.userData.clip){o.userData.clip=false;if(!avHid)o.visible=true}
+    accFadeSet(o,f)})}
 function avVis(v){const T=byId(P.avId),g=T&&J[T.id];if(!g)return;g.traverse(function(o){if(o.userData&&o.userData.acc)o.visible=v;if(o.isMesh&&o.material&&!Array.isArray(o.material)){o.material.colorWrite=v;o.material.depthWrite=v}})}
 let lt=performance.now(),camF=null;
 let QS=1,QE=16.7,QC=0;/* play-mode quality: drops the render resolution a little when frames get slow, and brings it back when they are fast again */
