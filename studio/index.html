@@ -2549,12 +2549,16 @@ function outlinePass(){if(playing||running)return;
   if(sig===olSig){renderer.autoClear=false;olComp.uniforms.tC.value=outRT.texture;renderer.render(olScene2,olCam);renderer.autoClear=true;return}
   olSig=sig;
   const old=[];
-  Object.keys(M).forEach(function(id){const m=M[id];old.push([m,m.material]);m.material=OLMASK[S1[id]?0:H1[id]?1:2]});
+  const oldL=[];
+  Object.keys(M).forEach(function(id){const m=M[id],mk=OLMASK[S1[id]?0:H1[id]?1:2];old.push([m,m.material]);m.material=mk;
+    /* imported meshes: the invisible box proxy must not be drawn into the mask, the real mesh pieces are drawn instead so the outline follows the mesh shape */
+    const mi=m.userData.mi;if(mi){oldL.push([m,m.layers.mask]);m.layers.disable(1);
+      mi.traverse(function(o){if(o.isMesh){old.push([o,o.material]);oldL.push([o,o.layers.mask]);o.material=mk;o.layers.enable(1)}})}});
   const bg=scene.background,fg=scene.fog,cl=camera.layers.mask,ca=renderer.getClearAlpha(),cc=new THREE.Color(),au=renderer.shadowMap.autoUpdate;renderer.getClearColor(cc);
   scene.background=null;scene.fog=null;camera.layers.set(1);renderer.shadowMap.autoUpdate=false;
   try{renderer.setRenderTarget(olRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camera)}
   finally{renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);renderer.shadowMap.autoUpdate=au;camera.layers.mask=cl;scene.background=bg;scene.fog=fg;
-    old.forEach(function(q){q[0].material=q[1]})}
+    old.forEach(function(q){q[0].material=q[1]});oldL.forEach(function(q){q[0].layers.mask=q[1]})}
   olMat.uniforms.tM.value=olRT.texture;olMat.uniforms.tD.value=olRT.depthTexture;olMat.uniforms.uNear.value=camera.near;olMat.uniforms.uFar.value=camera.far;olMat.uniforms.uTex.value.set(sz.x,sz.y);olMat.uniforms.uK.value=olK;
   {const cc2=new THREE.Color(),ca2=renderer.getClearAlpha();renderer.getClearColor(cc2);try{renderer.setRenderTarget(outRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.autoClear=false;renderer.render(olScene,olCam)}finally{renderer.setRenderTarget(null);renderer.setClearColor(cc2,ca2)}}
   renderer.autoClear=false;olComp.uniforms.tC.value=outRT.texture;renderer.render(olScene2,olCam);renderer.autoClear=true}
@@ -3003,7 +3007,8 @@ function buildEdit(){try{updTool()}catch(e){}while(editG.children.length){const 
     const r1=rotOne(),rq=r1?rotQ(r1):null,ss=scaleSet().filter(function(p){return !p.stab}),sm=ss.length===1?M[ss[0].id]:null;
     /* one mesh selected: the white outline follows the mesh's own shape instead of a plain box around it */
     let ln;
-    if(sm&&sm.geometry&&ss[0].shape!=='box'){sm.updateWorldMatrix(true,false);
+    if(sm&&ss[0].shape==='mesh'){ln=null}/* the blue outline already follows the mesh, so no box is drawn */
+    else if(sm&&sm.geometry&&ss[0].shape!=='box'){sm.updateWorldMatrix(true,false);
       ln=new THREE.LineSegments(new THREE.EdgesGeometry(sm.geometry,25),new THREE.LineBasicMaterial({color:'#ffffff',depthTest:false,transparent:true,opacity:.9}));
       ln.matrixAutoUpdate=false;ln.matrix.copy(sm.matrixWorld);ln.renderOrder=9;editG.add(ln)}
     else{ln=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(half[0]*2,half[1]*2,half[2]*2)),new THREE.LineBasicMaterial({color:'#ffffff',depthTest:false,transparent:true,opacity:.9}));
@@ -3116,7 +3121,7 @@ function scaleDrag(e,dx,dy){const g=gd,ax=g.ax,pt=new THREE.Vector3(g.c0[0],g.c0
   g.acc+=(dx*d.x+dy*d.y)/L;
   const us=(e.altKey&&e.shiftKey)||!!g.rotU,sym=us||e.ctrlKey||e.metaKey;let L1=g.L0+g.acc*(sym?2:1);
   if(e.altKey&&!e.shiftKey)L1=Math.round(L1*2)/2;
-  L1=Math.max(L1,g.L0*.2/(us?g.mnA:g.mn));
+  L1=Math.max(L1,g.L0*Math.min(.2,.2/(us?g.mnA:g.mn)));/* the smallest piece may not shrink below .2, but a mesh that already has tiny pieces (like freckles) must not be forced bigger the moment you grab a handle */
   /* Alt+Shift: scale. Every side grows or shrinks by the same factor around the middle, so the shape keeps its proportions (and a group's parts spread out with it) */
   if(us){const f=L1/g.L0,r3=function(v){return Math.round(v*1000)/1000};
     g.ps.forEach(function(q){const p=q.p;[0,1,2].forEach(function(i){p.size[i]=r3(q.size[i]*f);if(!g.loc){p.pos[i]=r3(g.c0[i]+(q.pos[i]-g.c0[i])*f);if(q.pv&&p.pivot)p.pivot[i]=r3(g.c0[i]+(q.pv[i]-g.c0[i])*f)}});
@@ -9498,14 +9503,14 @@ function spot(){const f=fwd(),o=new THREE.Vector3(cam.x,cam.y,cam.z);ray.set(o,n
 /* Place in game for a multi-piece mesh: one model, one mesh part per piece, laid out the way it was saved */
 function placeModel(nm,E,pc){
   const L=lay(nm,E),k=L.k,info=[];
-  pc.forEach(function(q,i){const e=L.p[i];if(e.h)return;const sz=q.nz.map(function(x){return Math.max(.02,r2(x*k))});info.push({i:i,e:e,sz:sz,hx:halfExt(sz,e.rx,e.ry,e.rz),c:[e.x*k,e.y*k,e.z*k]})});
+  pc.forEach(function(q,i){const e=L.p[i];if(e.h)return;const sz=q.nz.map(function(x){return Math.max(.0005,r4(x*k))});/* was rounded to .01 with a .02 minimum, which blew small pieces (freckles, thin discs) up to many times their real size */info.push({i:i,e:e,sz:sz,hx:halfExt(sz,e.rx,e.ry,e.rz),c:[e.x*k,e.y*k,e.z*k]})});
   if(!info.length){msg('Every piece of "'+nm+'" is hidden. Press Edit pieces and show at least one.');return}
   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];info.forEach(function(a){for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],a.c[j]-a.hx[j]);hi[j]=Math.max(hi[j],a.c[j]+a.hx[j])}});
   const sp=spot(),sx=sp[0]-(lo[0]+hi[0])/2,sz2=sp[2]-(lo[2]+hi[2])/2,sy=Math.max(sp[1],(hi[1]-lo[1])/2)-(lo[1]+hi[1])/2;
   let mn=nm,n=1;while(P.models.some(function(m){return m.name===mn}))mn=nm+(++n);
   const m={id:'m'+P.nid++,name:mn};P.models.push(m);const used={},ids=[];
   info.forEach(function(a){const b=pname(pc,L,a.i);let nn=b,j=1;while(used[nn])nn=b+(++j);used[nn]=1;
-    const p=mkPart(nn,[r2(a.c[0]+sx),r2(a.c[1]+sy),r2(a.c[2]+sz2)],a.sz,'#b8c0c8');p.shape='mesh';p.mesh=nm;p.mpc=a.i;p.model=m.id;
+    const p=mkPart(nn,[r4(a.c[0]+sx),r4(a.c[1]+sy),r4(a.c[2]+sz2)],a.sz,'#b8c0c8');p.shape='mesh';p.mesh=nm;p.mpc=a.i;p.model=m.id;
     if(a.e.rx||a.e.ry||a.e.rz)p.rot=[a.e.rx,a.e.ry,a.e.rz].map(r2);ids.push(p.id)});
   sel=ids;selModel=m.id;msg('Placed "'+mn+'" in front of you as one model of '+info.length+' separate mesh piece'+(info.length>1?'s':'')+'. Click the model to move all of it, or double-click to pick a single piece.');all()}
 window.meshPlace=function(nm,one){if(animOn())return;if(!(P.assets.meshes||{})[nm])return;
