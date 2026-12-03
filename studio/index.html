@@ -3931,7 +3931,11 @@ function meshInst(E0,p){const E=meshSub(E0,p),w=E.obj.clone(true),nz=E.obj.userD
     m.material=Array.isArray(m.material)?m.material.map(f):f(m.material)});
   g.add(w);g.scale.set(nz[0]>1e-6?sz[0]/nz[0]:1,nz[1]>1e-6?sz[1]/nz[1]:1,nz[2]>1e-6?sz[2]/nz[2]:1);g.userData.mesh=1;return g}
 function meshHook(m,p){if(m.userData.mi)return;const v=p.mesh&&(P.assets.meshes||{})[p.mesh];if(!v)return;const E=MESHI[meshKey(v)];
-  if(E&&E.obj){const g=meshInst(E,p);m.add(g);m.userData.mi=g}else if(!E)meshLoad(p.mesh)}
+  if(E&&E.obj){const g=meshInst(E,p);m.add(g);m.userData.mi=g;
+    /* Clicking / hovering hits the real mesh, not the invisible box around it: the box is only a quick first check, then the mesh's own triangles decide. */
+    m.raycast=function(rc,hits){const tmp=[];THREE.Mesh.prototype.raycast.call(this,rc,tmp);if(!tmp.length)return;
+      const hs=[];this.updateWorldMatrix(true,true);g.traverse(function(o){if(o.isMesh&&o.geometry)o.raycast(rc,hs)});
+      if(!hs.length)return;hs.sort(function(a,b){return a.distance-b.distance});const h=hs[0];h.object=this;hits.push(h)}}else if(!E)meshLoad(p.mesh)}
 function fileURL(f){return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error('Could not read '+f.name))};r.readAsDataURL(f)})}
 function fileText(f){return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(String(r.result))};r.onerror=function(){rej(new Error('Could not read '+f.name))};r.readAsText(f)})}
 /* Big pictures are shrunk to 1024 pixels so a mesh stays small enough to save and send online */
