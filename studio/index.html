@@ -726,7 +726,7 @@ html.mob #hotbar button{width:48px!important;height:48px!important;font-size:.6r
       <div class="tabs"><button id="t-out" type="button" class="on">Output</button><button id="t-code" type="button">Code</button><button id="t-parts" type="button">Explorer</button><button id="t-anim" type="button">Animator</button><button id="t-tool" type="button">Toolbox</button><button id="t-mkt" type="button">Marketplace</button></div>
       <pre id="s-out" class="pre"></pre><pre id="s-code" class="pre" hidden=""></pre>
       <div id="s-parts" class="pnl" hidden="">
-        <div class="tb"><div class="tgrp"><span class="tgl">Add</span><button id="p-add" class="btn small" type="button">+ Part</button><select id="p-shape" class="btn ghost small" aria-label="Add a shape"><option value="">+ Shape</option><option value="cyl">Cylinder</option><option value="sphere">Sphere</option><option value="wedge">Triangle</option></select><select id="p-gui" class="btn ghost small" aria-label="Add a GUI element"><option value="">+ GUI</option><option value="text">Text</option><option value="button">Button</option><option value="frame">Frame</option><option value="image">Image</option></select></div><div class="tgrp"><span class="tgl">Models</span><button id="p-group" class="btn small" type="button">Group</button><button id="p-ungroup" class="btn ghost small" type="button">Ungroup</button><button id="p-union" class="btn small" type="button" title="Ctrl+Shift+G">Union</button><button id="p-split" class="btn ghost small" type="button" title="Ctrl+Alt+U">Split</button></div><div class="tgrp"><span class="tgl">Edit</span><button id="p-copy" class="btn ghost small" type="button">Copy</button><button id="p-paste" class="btn ghost small" type="button">Paste</button><button id="p-dup" class="btn ghost small" type="button">Duplicate</button><button id="p-del" class="btn ghost small" type="button">Delete</button></div><div class="tgrp"><span class="tgl">Rig</span><button id="p-weld" class="btn small" type="button">Weld</button><button id="p-unweld" class="btn ghost small" type="button">Unweld</button><button id="p-rig" class="btn ghost small" type="button" aria-pressed="false">Rig editor</button></div></div>
+        <div class="tb"><div class="tgrp"><span class="tgl">Add</span><button id="p-add" class="btn small" type="button">+ Part</button><select id="p-shape" class="btn ghost small" aria-label="Add a shape"><option value="">+ Shape</option><option value="cyl">Cylinder</option><option value="sphere">Sphere</option><option value="wedge">Triangle</option></select><select id="p-gui" class="btn ghost small" aria-label="Add a GUI element"><option value="">+ GUI</option><option value="text">Text</option><option value="button">Button</option><option value="frame">Frame</option><option value="image">Image</option></select></div><div class="tgrp"><span class="tgl">Models</span><button id="p-group" class="btn small" type="button">Group</button><button id="p-ungroup" class="btn ghost small" type="button">Ungroup</button><button id="p-union" class="btn small" type="button" title="Ctrl+Shift+G">Union</button><button id="p-split" class="btn ghost small" type="button" title="Ctrl+Alt+U">Split</button></div><div class="tgrp"><span class="tgl">Edit</span><button id="p-copy" class="btn ghost small" type="button">Copy</button><button id="p-paste" class="btn ghost small" type="button">Paste</button><button id="p-dup" class="btn ghost small" type="button">Duplicate</button><button id="p-del" class="btn ghost small" type="button">Delete</button></div><div class="tgrp"><span class="tgl">Rig</span><button id="p-weld" class="btn small" type="button">Weld</button><button id="p-unweld" class="btn ghost small" type="button">Unweld</button><button id="p-airig" class="btn small" type="button" title="Groq looks at the parts of the selected model, names them and welds them into a rig that animates">✨ AI rig</button><button id="p-rig" class="btn ghost small" type="button" aria-pressed="false">Rig editor</button></div></div>
         <p id="p-msg" class="hint">Weld: select the Torso first, then ctrl-click the parts to weld to it.</p>
         <details class="xhelp"><summary>Building shortcuts</summary><div class="kl"><kbd>P</kbd><span>Add a part in front of you</span><kbd>Ctrl+G</kbd><span>Group into a model</span><kbd>Ctrl+Alt+G</kbd><span>Ungroup</span><kbd>Ctrl+Shift+G</kbd><span>Union into one single part</span><kbd>Ctrl+Alt+U</kbd><span>Split a union back apart</span><kbd>Ctrl+R</kbd><span>Turn the selection 90&deg; (Ctrl+Shift+R the other way)</span><kbd>Ctrl+C / V / D</kbd><span>Copy / paste / duplicate</span><kbd>Backspace</kbd><span>Delete</span><kbd>Ctrl / Shift + click</kbd><span>Add or remove a part or model from the selection (in the 3D view or the Explorer)</span><kbd>Alt+click</kbd><span>Select just one piece of a model</span><kbd>Double-click / Enter</kbd><span>Go inside a model or rig: now every click picks just ONE part (an arm, the head...). Esc comes out</span><kbd>L</kbd><span>Lock or unlock the selection</span><kbd>Arrow keys</kbd><span>Nudge by the snap size (Shift = 4&times;)</span><kbd>PageUp / PageDown</kbd><span>Move up / down</span><kbd>End</kbd><span>Drop onto whatever is under it</span><kbd>Ctrl+A</kbd><span>Select everything</span></div></details><div class="xbar"><input id="p-find" type="search" placeholder="Search the explorer..." aria-label="Search the explorer" autocomplete="off"><button id="p-exp" class="btn ghost small" type="button" title="Open every folder and model">Expand</button><button id="p-col" class="btn ghost small" type="button" title="Close every folder and model">Collapse</button></div><div id="p-list"></div><div id="p-props"></div>
       </div>
@@ -3426,6 +3426,82 @@ $('p-weld').onclick=function(){if(sel.length<2){msg('Select the Torso first, the
   sel.slice(1).forEach(function(id){const c=byId(id);let a=t;while(a&&a!==c)a=a.parent?byId(a.parent):null;if(a===c)return;c.parent=t.id;c.pivot=defPivot(c);n++});
   if(n){ensureRigModel(rootOf(t));cleanModels()}msg(n?'Welded '+n+' part(s) to '+t.name+'. The rig now lives in a model. Open the Rig editor to move anchor points.':'Nothing to weld.');all()};
 $('p-unweld').onclick=function(){sel.forEach(function(id){const c=byId(id);if(c){c.parent=null;c.pivot=null}});msg('Unwelded.');all()};
+/* ===== AI rig (Groq) =====
+   NOTE FOR FUTURE AIs: "AI rig" sends the numbers of the selected model's parts (size, position, colour, shape) to the Supabase edge function "groq-rig"
+   (supabase/functions/groq-rig/index.ts). Groq cannot see pictures, so it reads the layout: it decides which part is the Torso, names the rest (Head, Rarm, Larm, Rleg, Lleg
+   for a person; descriptive names for anything else), who is welded to whom, and where each joint bends. Nothing it says is trusted: aiRigApply() checks every index, name and parent
+   before the parts are touched. The result is the normal rig shape (Stabilizer > Torso > limbs) so the Animator, default animations and Shift+Y all keep working. */
+const AIRIG_MAX=60,AIRIG_PIV={top:[0,1,0],bottom:[0,-1,0],left:[-1,0,0],right:[1,0,0],center:[0,0,0]},AIRIG_STD={head:'Head',rarm:'Rarm',larm:'Larm',rleg:'Rleg',lleg:'Lleg'};
+function aiRigSource(){let ps=[];if(selModel)ps=partsOf(selModel).slice();else ps=sel.map(function(id){return byId(id)}).filter(Boolean);
+  const seen={};return ps.filter(function(p){if(!p||seen[p.id]||p.av||p.acc)return false;seen[p.id]=1;return true})}
+function aiRigAsk(){return new Promise(function(done){
+  const ov=el('div');ov.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  const bx=el('div');bx.style.cssText='width:min(460px,100%);background:#232527;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px';
+  const h=el('div','','\u2728 AI rig');h.style.cssText='font-weight:800;font-size:1.1rem';
+  const p=el('p','','Groq reads the parts of your model (sizes, positions, colours), names them and welds them into a rig with joints. Tell it what the model is so it can guess better. Parts get renamed, so scripts that used the old names need updating.');p.style.cssText='margin:0;line-height:1.4;opacity:.85;font-size:.9rem';
+  const inp=el('input');inp.type='text';inp.maxLength=80;inp.placeholder='What is it? e.g. robot, dog, dragon, person (optional)';inp.style.cssText='width:100%;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #555;background:#191b1d;color:#fff;font:inherit';
+  const row=el('div','tb'),go=el('button','btn small','Make the rig'),cl=el('button','btn ghost small','Cancel');go.type=cl.type='button';
+  const fin=function(v){ov.remove();done(v)};cl.onclick=function(){fin(null)};ov.onpointerdown=function(e){if(e.target===ov)fin(null)};go.onclick=function(){fin({hint:inp.value.trim()})};inp.onkeydown=function(e){e.stopPropagation();if(e.key==='Enter')go.onclick();if(e.key==='Escape')cl.onclick()};
+  row.append(go,cl);bx.append(h,p,inp,row);ov.append(bx);document.body.append(ov);setTimeout(function(){inp.focus()},50)})}
+async function aiRigCall(body){
+  let ses=null;try{const g=await sb.auth.getSession();ses=g&&g.data&&g.data.session}catch(e){}
+  if(ses&&ses.expires_at&&ses.expires_at*1000-Date.now()<60000){try{const rf=await sb.auth.refreshSession();if(rf&&rf.data&&rf.data.session)ses=rf.data.session}catch(e){}}
+  if(!ses||!ses.access_token)throw new Error('No active BrixBlox login session in this browser (you may be in demo mode or your login expired). Sign out, sign back in, then try again.');
+  const r=await sb.functions.invoke('groq-rig',{body:body,headers:{Authorization:'Bearer '+ses.access_token}});
+  if(r.error){let j=null,st=0;try{st=+(r.error.context&&r.error.context.status)||0}catch(e){}try{j=await r.error.context.json()}catch(e){}const c=j&&(j.error||j.message),dt=j&&j.detail;
+    if(c==='premium'){const e=new Error('Making a rig with AI needs BrixBlox Premium.');e.prem=true;throw e}
+    if(c==='signin'||st===401)throw new Error('Not signed in, or your login was rejected. Sign out and back in, then try again.');
+    if(st===404)throw new Error('The groq-rig function is not deployed on Supabase yet (HTTP 404). Deploy it, then try again.');
+    throw new Error((c?String(c):(st?'The AI service failed':'Could not reach the AI service ('+(r.error.message||'network error')+')'))+(st?' (HTTP '+st+')':'')+(dt?' ['+dt+']':''))}
+  return r.data}
+function aiRigApply(ps,res,ST0){
+  const n=ps.length;let data=res;if(typeof data==='string'){try{data=JSON.parse(data)}catch(e){data=null}}if(data&&data.rig)data=data.rig;
+  if(!data||!Array.isArray(data.parts))throw new Error('The AI sent an answer that is not a rig. Try again.');
+  const info=ps.map(function(){return {name:'',parent:undefined,pivot:'center'}});
+  data.parts.forEach(function(a){const i=a&&a.i!=null&&a.i!==''?Number(a.i):-1;if(!Number.isInteger(i)||i<0||i>=n)return;const f=info[i];
+    f.name=String(a.name==null?'':a.name).replace(/[^A-Za-z0-9_]/g,'').slice(0,20);
+    if(a.parent===null||a.parent===''||a.parent==='none')f.parent=null;else{const pp=Number(a.parent);f.parent=(Number.isInteger(pp)&&pp>=0&&pp<n&&pp!==i)?pp:undefined}
+    f.pivot=AIRIG_PIV[a.pivot]?a.pivot:'center'});
+  /* the torso: what the AI picked, else the part with no parent, else the biggest part */
+  let t=data.torso!=null&&data.torso!==''?Number(data.torso):-1;if(!Number.isInteger(t)||t<0||t>=n)t=info.findIndex(function(f){return f.parent===null});
+  if(t<0){let bv=-1;ps.forEach(function(p,i){const v=p.size[0]*p.size[1]*p.size[2];if(v>bv){bv=v;t=i}})}
+  info.forEach(function(f,i){if(i===t)f.parent=null;else if(f.parent===null||f.parent===undefined)f.parent=t});
+  /* no loops: every chain of parents has to end at the torso */
+  info.forEach(function(f,i){if(i===t)return;let k=i,c=0;while(k!==t&&c++<=n){k=info[k].parent;if(k==null||k===undefined){k=-1;break}}if(k!==t)f.parent=t});
+  /* names: the five names the default animations look for are kept exactly (once each); everything else is made unique */
+  const used={Torso:1,Stabilizer:1};info[t].name='Torso';
+  info.forEach(function(f,i){if(i===t)return;const std=AIRIG_STD[String(f.name).toLowerCase()];if(std&&!used[std]){f.name=std;used[std]=1}else f.name=''});
+  info.forEach(function(f,i){if(i!==t&&AIRIG_STD[String(f.name).toLowerCase()])f.parent=t});/* a person's head, arms and legs always hang from the torso */
+  info.forEach(function(f,i){if(i===t||f.name)return;let b=String(ps[i].name||'Part').replace(/[^A-Za-z0-9_]/g,'').slice(0,18)||'Part';if(AIRIG_STD[b.toLowerCase()]||b==='Torso'||b==='Stabilizer')b='Part';let nm=b,k=1;while(used[nm])nm=b+(++k);f.name=nm;used[nm]=1});
+  /* build the rig the normal way: Stabilizer > Torso > everything else */
+  const tp=ps[t];let ST=ST0;
+  if(!ST){ST=mkPart('Stabilizer',tp.pos.slice(),[.6,.6,.6],'#9aa4ae');ST.stab=true;const ms={};ps.forEach(function(p){ms[p.model||'']=1});const ks=Object.keys(ms);if(ks.length===1&&ks[0])ST.model=ks[0]}
+  else{ST.parent=null;ST.pivot=null}
+  ps.forEach(function(p,i){p.name=info[i].name;p.parent=null;p.pivot=null});
+  tp.parent=ST.id;tp.pivot=defPivot(tp);
+  ps.forEach(function(p,i){if(i===t)return;p.parent=ps[info[i].parent].id;
+    if(p.name==='Head'||/^[RL](arm|leg)$/.test(p.name))p.pivot=defPivot(p);
+    else{const d=AIRIG_PIV[info[i].pivot]||AIRIG_PIV.center;p.pivot=[p.pos[0]+d[0]*p.size[0]/2,p.pos[1]+d[1]*p.size[1]/2,p.pos[2]+d[2]*p.size[2]/2]}});
+  if(ps.some(function(p){return p.name==='Head'}))ps.forEach(function(p){if(p.name==='Head')p.face=true});
+  delete rig0[ST.id];const mid=ensureRigModel(ST);cleanModels();snapRig(ST);
+  const nDef=rigDefaultAnims(ST);sel=partsOf(mid).map(function(q){return q.id});selModel=mid;
+  return {mid:mid,count:n,anims:nDef,names:info.map(function(f){return f.name})}}
+async function aiRigRun(){
+  if(animOn())return;
+  if(!ME||!sb||ME.demo){msg('Sign in to BrixBlox to make a rig with AI.');return}
+  const src=aiRigSource(),ST0=src.find(function(p){return p.stab})||null,ps=src.filter(function(p){return !p.stab});
+  if(ps.length<2){msg('Select the model you want to rig (click it in the Explorer), or ctrl-click at least 2 parts. It needs 2 or more parts.');return}
+  if(ps.length>AIRIG_MAX){msg('That model has '+ps.length+' parts. The AI can rig up to '+AIRIG_MAX+'. Union the small details together first.');return}
+  const ask=await aiRigAsk();if(!ask)return;
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];ps.forEach(function(p){for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p.pos[k]-p.size[k]/2);hi[k]=Math.max(hi[k],p.pos[k]+p.size[k]/2)}});
+  const c=[0,1,2].map(function(k){return (lo[k]+hi[k])/2}),r2=function(v){return Math.round(v*100)/100};
+  const body={hint:ask.hint.slice(0,80),size:[0,1,2].map(function(k){return r2(hi[k]-lo[k])}),parts:ps.map(function(p,i){return {i:i,name:String(p.name||'Part').slice(0,30),size:p.size.map(r2),pos:p.pos.map(function(v,k){return r2(v-c[k])}),color:p.color,shape:p.shape||'box'}})};
+  msg('Asking Groq to rig '+ps.length+' parts...');
+  try{const res=await aiRigCall(body),r=aiRigApply(ps,res,ST0);
+    msg('Rigged '+r.count+' parts: '+r.names.slice(0,8).join(', ')+(r.names.length>8?'...':'')+'. '+(r.anims?'It has the default animations (walk, idle, jump, fall). ':'')+'Open the Rig editor to move joints, or press Ctrl+Z to undo.');all()}
+  catch(e){msg(String((e&&e.message)||e)||'Could not make the rig.')}}
+$('p-airig').onclick=aiRigRun;
+
 $('p-del').onclick=function(){delSel(true)};
 function makeAvatar(){const ST=mkPart('Stabilizer',[0,3,0],[.6,.6,.6],'#9aa4ae'),T=mkPart('Torso',[0,3,0],[2,2,1],'#ff6b57'),H=mkPart('Head',[0,4.56,0],[1.53,1.12,1.53],'#f5cd30'),
   RA=mkPart('Rarm',[1.5,3,0],[1,2,1],'#f5cd30'),LA=mkPart('Larm',[-1.5,3,0],[1,2,1],'#f5cd30'),RL=mkPart('Rleg',[.5,1,0],[1,2,1],'#a4bd47'),LL=mkPart('Lleg',[-.5,1,0],[1,2,1],'#a4bd47');
@@ -9323,7 +9399,27 @@ setInterval(function(){document.body.classList.toggle('bbplay',!!(playing||runni
 /* ===== Building panel, tidied: the floating toolbar on the stage is gone and everything it did now lives in this panel, in clear sections. ===== */
 (function(){
   const st=document.createElement('style');
-  st.textContent='#bb-bar{display:none!important}#s-parts .tb{display:flex;flex-direction:column;gap:6px}#s-parts .tb>.tgrp,#s-parts #st-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}#s-parts .tb>.tgrp:last-child{border-bottom:0}#s-parts .tgl{flex:0 0 64px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65}';
+  st.textContent='#bb-bar{display:none!important}'+
+  '#s-parts .tb{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}'+
+  '#s-parts .tb>.tgrp{display:block;padding:0;border:0}#s-parts .tgl{display:none}'+
+  '#s-parts .tb>.tgrp.tools{display:flex;gap:6px;align-items:center}'+
+  '#s-parts .tseg{flex:1;display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(127,127,127,.18)}'+
+  '#s-parts .tseg .btn{flex:1;min-height:30px;padding:0 6px;border:0;border-radius:8px;background:transparent!important;color:var(--ink)!important;font-size:.82rem}'+
+  '#s-parts .tseg .btn[aria-pressed=true]{background:#00b06f!important;color:#fff!important}'+
+  '#s-parts .tund{flex:none;min-width:36px;min-height:36px;padding:0 8px!important;font-size:1.05rem!important}'+
+  '#s-parts .ttabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}#s-parts .ttabs::-webkit-scrollbar{display:none}'+
+  '#s-parts .ttabs button{flex:1 0 auto;padding:7px 9px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);font:inherit;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.55;cursor:pointer}'+
+  '#s-parts .ttabs button:hover{opacity:.85}#s-parts .ttabs button.on{opacity:1;border-bottom-color:#00b06f}'+
+  '#s-parts .tb>.tgrp.tpane{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:2px 0}'+
+  '#s-parts .tpane[hidden]{display:none!important}'+
+  '#s-parts .tpane .btn,#s-parts .tpane select{width:100%;min-height:34px;padding:0 8px;font-size:.82rem;white-space:nowrap;text-overflow:ellipsis}'+
+  '#s-parts .tpane .btn.ghost,#s-parts .tpane select{background:rgba(127,127,127,.16)!important;color:var(--ink)!important;border:1px solid var(--line)}'+
+  '#s-parts .tpane .btn:disabled{opacity:.4}'+
+  '#s-parts #st-bar.tpane>*{min-width:0}'+
+  '#s-parts #p-msg{margin:2px 0 6px;font-size:.76rem;line-height:1.35;padding:6px 8px;border-radius:8px;background:rgba(127,127,127,.1)}'+
+  '#s-parts .xbar{gap:6px;margin-top:8px}#s-parts .xbar .btn{min-height:32px;padding:0 10px;font-size:.78rem;background:rgba(127,127,127,.16)!important;color:var(--ink)!important;border:1px solid var(--line)}'+
+  '#s-parts .xbar input{min-height:32px;border-radius:8px}'+
+  '#s-parts #p-list{max-height:50vh;padding:4px;gap:2px}#s-parts .pr{padding:6px 9px;border-radius:7px}#s-parts .pr:hover{background:rgba(127,127,127,.16)}#s-parts .pr.on{background:rgba(0,176,111,.3)}';
   document.head.append(st);
   const tb=document.querySelector('#s-parts .tb');if(!tb)return;
   const grp=function(name){return Array.from(tb.querySelectorAll('.tgrp')).find(function(g){const l=g.querySelector('.tgl');return l&&l.textContent.trim()===name})};
@@ -9343,7 +9439,16 @@ setInterval(function(){document.body.classList.toggle('bbplay',!!(playing||runni
   const add=grp('Add'),models=grp('Models'),edit=grp('Edit'),rig=grp('Rig'),snap=document.getElementById('st-bar');
   if(snap){const l=snap.querySelector('.tgl');if(l)l.textContent='Align'}
   /* order: Tools, Add, Edit, Models, Align, Camera, Rig */
-  [tools,add,edit,models,snap,cam,rig].forEach(function(g){if(g)tb.append(g)});
+  /* Tools: one segmented control + small undo / redo; everything else sits behind tabs so only one group is open at a time */
+  {const seg=document.createElement('div');seg.className='tseg';['move','scale','rotate'].forEach(function(k){seg.append(tbn[k])});
+   ub.textContent='\u21B6';rb.textContent='\u21B7';ub.classList.add('tund');rb.classList.add('tund');tools.replaceChildren(seg,ub,rb);tools.classList.add('tools')}
+  const panes=[['Add',add],['Edit',edit],['Models',models],['Align',snap],['Camera',cam],['Rig',rig]].filter(function(x){return x[1]});
+  const tabs=document.createElement('div');tabs.className='ttabs';tabs.setAttribute('role','tablist');
+  let curT='';try{curT=localStorage.getItem('bbTbTab')||''}catch(x){}if(!panes.some(function(x){return x[0]===curT}))curT=panes[0][0];
+  const tbtn={};
+  const showT=function(n){curT=n;try{localStorage.setItem('bbTbTab',n)}catch(x){}panes.forEach(function(x){x[1].hidden=x[0]!==n});Object.keys(tbtn).forEach(function(k){tbtn[k].classList.toggle('on',k===n);tbtn[k].setAttribute('aria-selected',k===n?'true':'false')})};
+  panes.forEach(function(x){x[1].classList.add('tpane');const b=document.createElement('button');b.type='button';b.textContent=x[0];b.setAttribute('role','tab');b.onclick=function(){showT(x[0]);this.blur()};tbtn[x[0]]=b;tabs.append(b)});
+  tb.append(tools,tabs);panes.forEach(function(x){tb.append(x[1])});showT(curT);
   const msg=document.getElementById('p-msg');
   setInterval(function(){
     try{Object.keys(tbn).forEach(function(k){tbn[k].setAttribute('aria-pressed',tool===k?'true':'false')});
