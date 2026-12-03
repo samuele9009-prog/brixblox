@@ -4169,7 +4169,7 @@ function meshProps(d,p){
   ts.value=p.mtex&&P.assets.images[p.mtex]?p.mtex:'';ts.onchange=function(){if(ts.value)p.mtex=ts.value;else delete p.mtex;save();rebuildParts()};
   d.append(lab('Texture (the mesh\'s own, or any image from Assets)',ts));
   const up=el('button','btn ghost small','Upload a texture picture for this mesh');up.type='button';
-  up.onclick=function(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){meshTexFile(p,i.files&&i.files[0])};i.click()};
+  up.onclick=function(){const i=document.createElement('input');i.type='file';i.accept='image/*';let bk=null;i.onchange=function(){meshTexFile(p,i.files&&i.files[0]);if(bk)bk()};i.oncancel=function(){if(bk)bk()};bk=fsKeep(function(){i.click()})||null};
   d.append(up);
   const rb=el('button','btn ghost small','Reset size to the mesh\'s own shape');rb.type='button';
   rb.onclick=function(){const E=MESHI[meshKey((P.assets.meshes||{})[p.mesh]||'')];if(!E||!E.obj){msg('The mesh is still loading.');return}const nz=meshSub(E,p).obj.userData.nz,k=Math.max(p.size[0],p.size[1],p.size[2])/(Math.max(nz[0],nz[1],nz[2])||1);p.size=nz.map(function(x){return Math.max(.2,Math.round(x*k*20)/20)});all();props()};
@@ -7913,7 +7913,13 @@ async function tbPublish(cl,name,descr,thumb){const id='t'+Date.now().toString(3
 function setFs(on,fromApi){fsOn=on;$('studio').classList.toggle('fs',on);$('s-fs').textContent=on?'Exit fullscreen':'⛶ Fullscreen';
   if(!fromApi){try{if(on){const r=document.documentElement.requestFullscreen;if(r)r.call(document.documentElement).catch(function(){})}else if(document.fullscreenElement)document.exitFullscreen()}catch(x){}}
   setTab(curTab)}
-document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&fsOn&&!VIEWONLY)setFs(false,true)});
+let fsHold=false;
+/* A file picker can knock the browser out of fullscreen. While one is open we keep the Studio's fullscreen layout and ask for fullscreen again once it closes. */
+function fsKeep(open){const was=fsOn&&!!document.fullscreenElement;if(!was){open();return}fsHold=true;let done=false;
+  const back=function(){if(done)return;done=true;removeEventListener('focus',back);setTimeout(function(){fsHold=false;
+    if(fsOn&&!document.fullscreenElement){try{document.documentElement.requestFullscreen().catch(function(){setFs(false,true)})}catch(e){setFs(false,true)}}},150)};
+  addEventListener('focus',back);open();return back}
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&fsOn&&!VIEWONLY&&!fsHold)setFs(false,true)});
 addEventListener('keydown',function(e){if(e.code==='Escape'&&fsOn&&!VIEWONLY&&!document.fullscreenElement&&!document.pointerLockElement)setFs(false,true)});
 $('s-fs').onclick=function(){setFs(!fsOn)};
 /* ===== On-stage building bar: tools, undo/redo, snap, duplicate, focus, drop, and how fast the editor camera flies. Only shows while building. ===== */
