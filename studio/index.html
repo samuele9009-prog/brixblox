@@ -3837,7 +3837,7 @@ function renameAsset(col,old){const A=P.assets[col];if(!A||A[old]===undefined)re
       const O={};Object.keys(A).forEach(function(k){O[k===old?nn:k]=A[k]});P.assets[col]=O;
       if(col==='audio'){if(P.assets.avol[old]!==undefined){P.assets.avol[nn]=P.assets.avol[old];delete P.assets.avol[old]}if(P.assets.afx&&P.assets.afx[old]!==undefined){P.assets.afx[nn]=P.assets.afx[old];delete P.assets.afx[old]}delete AFXPV[old];if(P.assets.acredit&&P.assets.acredit[old]!==undefined){P.assets.acredit[nn]=P.assets.acredit[old];delete P.assets.acredit[old]}stopAudio(old);delete AUD[old]}
       if(col==='images'){P.parts.forEach(function(p){if(p.tex===old)p.tex=nn;if(p.mtex===old)p.mtex=nn});P.guis.forEach(function(g){if(g.img===old)g.img=nn});itemsL().forEach(function(it){if(it.tex===old)it.tex=nn})}
-      if(col==='meshes'){P.parts.forEach(function(p){if(p.mesh===old)p.mesh=nn;if(p.shape==='mesh'&&p.name===old)p.name=nn});itemsL().forEach(function(it){if(it.mesh===old)it.mesh=nn})}
+      if(col==='meshes'){['mlay','mcid'].forEach(function(k){const o=P.assets[k];if(o&&o[old]!==undefined){o[nn]=o[old];delete o[old]}});P.parts.forEach(function(p){if(p.mesh===old)p.mesh=nn;if(p.shape==='mesh'&&p.name===old)p.name=nn});itemsL().forEach(function(it){if(it.mesh===old)it.mesh=nn})}
       const kinds=col==='images'?{setimage:1,skybox:1}:col==='audio'?{playaud:1,playonce:1,playonlyonce:1,playuntil:1,stopaud:1,setvol:1}:{},want=old.trim().toLowerCase();
       const walk=function(arr){arr.forEach(function(b){if(!b||!BD[b.t])return;if(kinds[b.t]&&String(b.a[0]).trim().toLowerCase()===want)b.a[0]=nn;if(b.k)walk(b.k)})};P.scripts.forEach(walk);
       close();updSkyTex();save();rebuildParts();rend();selSvc='assets';renderParts();msg('Renamed "'+old+'" to "'+nn+'".')};
@@ -3900,7 +3900,22 @@ function meshLoad(nm){const v=(P.assets.meshes||{})[nm];if(!v)return Promise.res
   return E.p}
 function meshAll(){P.parts.forEach(function(q){const m=q.shape==='mesh'&&M[q.id];if(m)meshHook(m,q)})}
 /* A copy of the mesh scaled to the part's size. Own copies of the materials, so a texture picked for one part does not change another. */
-function meshInst(E,p){const w=E.obj.clone(true),nz=E.obj.userData.nz||[1,1,1],sz=p.size,g=new THREE.Group(),src=p.mtex&&P.assets.images[p.mtex];
+/* ===== Mesh pieces =====
+   NOTE FOR FUTURE AIs: an imported file (fbx / obj / glb) with several separate objects inside is "multi-piece". meshPieces(E) lists them: each piece is one mesh baked into the file's
+   (centred) space, then re-centred on its own box, with userData.nz = its size and .c = where its centre sits in the whole mesh. A part with p.mpc = i shows ONLY piece i of mesh p.mesh
+   (meshSub gives that piece the same shape an E has, so drawing, hitboxes and "reset size" work unchanged). P.assets.mlay[meshName] = {n,k,p:[{x,y,z,rx,ry,rz,h,nm}]} is the arrangement the
+   person made in the piece editor (centres in the file's own units, rotations in degrees, h = hidden, nm = new name); Place in game builds a model of one mesh part per piece from it. */
+const PIECE_MAX=200;
+function meshPieces(E){if(E.pcs!==undefined)return E.pcs;const out=[];
+  try{E.obj.updateMatrixWorld(true);E.obj.traverse(function(m){if(!m.isMesh||!m.geometry||!m.geometry.attributes||!m.geometry.attributes.position)return;
+    const g=m.geometry.clone();g.applyMatrix4(m.matrixWorld);g.computeBoundingBox();const bb=g.boundingBox;if(!bb||bb.isEmpty())return;
+    const c=bb.getCenter(new THREE.Vector3()),z=bb.getSize(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);g.userData.keep=true;
+    const m2=new THREE.Mesh(g,m.material);m2.name=m.name||'';m2.castShadow=m.castShadow;m2.receiveShadow=m.receiveShadow;
+    const w=new THREE.Group();w.add(m2);w.userData.nz=[z.x,z.y,z.z];
+    out.push({name:m.name||'',obj:w,c:[c.x,c.y,c.z],nz:[z.x,z.y,z.z],E:{obj:w,fmt:E.fmt,fail:'',p:null}})})}catch(e){}
+  E.pcs=(out.length>1&&out.length<=PIECE_MAX)?out:null;return E.pcs}
+function meshSub(E,p){if(!E||p.mpc==null)return E;const pc=meshPieces(E);return pc&&pc[p.mpc]?pc[p.mpc].E:E}
+function meshInst(E0,p){const E=meshSub(E0,p),w=E.obj.clone(true),nz=E.obj.userData.nz||[1,1,1],sz=p.size,g=new THREE.Group(),src=p.mtex&&P.assets.images[p.mtex];
   w.traverse(function(m){if(!m.isMesh)return;m.castShadow=!p.stab;m.receiveShadow=true;m.frustumCulled=true;
     const f=function(mt){const n=mt.clone();n.side=THREE.DoubleSide;if(n.map)texSharp(n.map);if(src){n.map=accTex(src,E.fmt==='glb');if(n.color)n.color.set(0xffffff)}n.needsUpdate=true;return p.shine!=null?meshShineMat(n,p.shine):n};
     m.material=Array.isArray(m.material)?m.material.map(f):f(m.material)});
@@ -4038,7 +4053,7 @@ async function genMesh(){
       throw new Error((c?String(c):(st?'The AI service failed':'Could not reach the AI service ('+(r.error.message||'network error')+'). Check your connection, then try again.'))+(st?' (HTTP '+st+')':'')+(dt?' ['+dt+']':''))}
     const parts=genClean(r.data&&r.data.parts!=null?r.data.parts:r.data),o=genObj(parts);
     const base=(d.trim().replace(/[^A-Za-z0-9]/g,'').slice(0,14)||'AiMesh');
-    await importMesh([new File([o.obj],base+'.obj',{type:'text/plain'}),new File([o.mtl],base+'.mtl',{type:'text/plain'})]);
+    await importMesh([new File([o.obj],base+'.obj',{type:'text/plain'}),new File([o.mtl],base+'.mtl',{type:'text/plain'})],true);
     ld.done();fin=true;
   }catch(e){const t=String((e&&e.message)||e);if(!fin)ld.fail(t);msg('Could not generate that mesh: '+t)}}
 /* TRELLIS version (costs money per run via fal.ai). Not used right now: to switch back, rename it to genMesh and the Groq one below to genMeshGroq. */
@@ -4079,7 +4094,7 @@ async function genMeshTrellis(){
     const t=String((e&&e.message)||e);if(!fin)ld.fail(t);msg('Could not generate that mesh: '+t)}}
 function pickMesh(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.obj,.mtl,.fbx,.glb,.png,.jpg,.jpeg,.webp,.gif,.bmp,image/*';
   i.onchange=function(){if(i.files&&i.files.length)importMesh(Array.from(i.files))};i.click()}
-async function importMesh(fs){
+async function importMesh(fs,noEdit){
   const mod=fs.filter(function(f){return /\.(obj|fbx|glb)$/i.test(f.name)}),imgs=fs.filter(function(f){return /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)}),mtl=fs.find(function(f){return /\.mtl$/i.test(f.name)});
   if(!mod.length&&fs.some(function(f){return /\.gltf$/i.test(f.name)})){msg('A .gltf file points at other files. Save or convert it as a .glb (one file) and import that instead.');return}
   if(mod.length!==1){msg(mod.length?'Import one mesh at a time. You picked '+mod.length+' mesh files.':'Choose a mesh file (.obj, .fbx or .glb) together with its texture pictures (and the .mtl file for an .obj). Hold Ctrl or Shift to pick several files at once.');return}
@@ -4102,7 +4117,7 @@ async function importMesh(fs){
     P.assets.meshes[nm]=ref;MESHI[meshKey(ref)]={obj:r.obj,fmt:r.fmt,fail:'',p:null};
     save();selSvc='assets';sel=[];selModel=null;renderParts();
     msg('Imported mesh "'+nm+'"'+(imgs.length?' with '+imgs.length+' texture picture'+(imgs.length>1?'s':''):' (no texture pictures, so it uses the colours in the file)')+'. Press Place in game to put it in the world.'+(gameId?'':' Publish the game to keep it.'))
-  }catch(e){msg('Could not import that mesh: '+((e&&e.message)||e))}}
+  ;if(!noEdit)meshPostImport(nm)}catch(e){msg('Could not import that mesh: '+((e&&e.message)||e))}}
 /* Put a mesh in the world in front of the camera, sized so its longest side is 4 studs */
 function newMeshPart(nm){if(animOn()||!(P.assets.meshes||{})[nm])return;const p=newPart('box');if(!p)return;p.shape='mesh';p.mesh=nm;p.name=nm;save();
   meshLoad(nm).then(function(E){if(!E||!E.obj){P.parts=P.parts.filter(function(q){return q!==p});sel=[];all();return}
@@ -4130,14 +4145,14 @@ function meshProps(d,p){
   up.onclick=function(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){meshTexFile(p,i.files&&i.files[0])};i.click()};
   d.append(up);
   const rb=el('button','btn ghost small','Reset size to the mesh\'s own shape');rb.type='button';
-  rb.onclick=function(){const E=MESHI[meshKey((P.assets.meshes||{})[p.mesh]||'')];if(!E||!E.obj){msg('The mesh is still loading.');return}const nz=E.obj.userData.nz,k=Math.max(p.size[0],p.size[1],p.size[2])/(Math.max(nz[0],nz[1],nz[2])||1);p.size=nz.map(function(x){return Math.max(.2,Math.round(x*k*20)/20)});all();props()};
+  rb.onclick=function(){const E=MESHI[meshKey((P.assets.meshes||{})[p.mesh]||'')];if(!E||!E.obj){msg('The mesh is still loading.');return}const nz=meshSub(E,p).obj.userData.nz,k=Math.max(p.size[0],p.size[1],p.size[2])/(Math.max(nz[0],nz[1],nz[2])||1);p.size=nz.map(function(x){return Math.max(.2,Math.round(x*k*20)/20)});all();props()};
   d.append(rb)}
 function meshRows(d){const ks=Object.keys(P.assets.meshes||{});if(!ks.length){d.append(el('p','empty','Nothing here yet.'));return}
-  ks.forEach(function(n){const v=P.assets.meshes[n],w=el('div','arow'),top=el('div','atop'),info=el('div','ainf'),acts=el('div','acts');w.oncontextmenu=function(e){e.preventDefault();bmenu(e,[['Create item',function(){itemRoom(n)}]])};
+  ks.forEach(function(n){const v=P.assets.meshes[n],w=el('div','arow'),top=el('div','atop'),info=el('div','ainf'),acts=el('div','acts');w.oncontextmenu=function(e){e.preventDefault();bmenu(e,[['Place in game',function(){meshPlace(n)}],['Place as one piece',function(){meshPlace(n,true)}],['Edit pieces',function(){meshEdit(n)}],['Create item',function(){itemRoom(n)}]])};
     info.append(el('span','nm',n));if(bigRef(v))info.append(el('small','asub',(bigSize(v)/1048576).toFixed(1)+' MB'));top.append(info);w.append(top);
-    acts.append(mb('Place in game','',function(){newMeshPart(n)}));acts.append(mb('Create item','ghost',function(){itemRoom(n)}));
+    acts.append(mb('Place in game','',function(){meshPlace(n)}));acts.append(mb('Edit pieces','ghost',function(){meshEdit(n)}));acts.append(mb('Create item','ghost',function(){itemRoom(n)}));
     acts.append(mb('Rename','ghost',function(){renameAsset('meshes',n)}));
-    acts.append(mb('Delete','ghost',function(){const used=P.parts.filter(function(q){return q.shape==='mesh'&&q.mesh===n});P.parts=P.parts.filter(function(q){return !(q.shape==='mesh'&&q.mesh===n)});delete P.assets.meshes[n];try{cleanModels()}catch(e){}sel=[];selModel=null;msg('Deleted '+n+(used.length?' and the '+used.length+' part'+(used.length>1?'s':'')+' that used it':'')+'.');all()}));
+    acts.append(mb('Delete','ghost',function(){const used=P.parts.filter(function(q){return q.shape==='mesh'&&q.mesh===n});P.parts=P.parts.filter(function(q){return !(q.shape==='mesh'&&q.mesh===n)});delete P.assets.meshes[n];if(P.assets.mlay)delete P.assets.mlay[n];if(P.assets.mcid)delete P.assets.mcid[n];try{cleanModels()}catch(e){}sel=[];selModel=null;msg('Deleted '+n+(used.length?' and the '+used.length+' part'+(used.length>1?'s':'')+' that used it':'')+'.');all()}));
     w.append(acts);d.append(w)})}
 /* Meshes go online with the game the same way big sounds do */
 async function meshCloud(d,room){const me=d.assets&&d.assets.meshes;if(!me)return room;const bad=[];
@@ -5359,9 +5374,9 @@ function meshTris(E){if(E.tris!==undefined)return E.tris;const out=[];
     for(let i=0;i+2<n;i+=3){const a=gv(ix?ix.getX(i):i),b=gv(ix?ix.getX(i+1):i+1),c=gv(ix?ix.getX(i+2):i+2);out.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2])}})}catch(e){}
   E.tris=(out.length&&out.length/9<=100000)?new Float32Array(out):null;return E.tris}
 let MCID=0;const MCC={};
-function meshColOf(q){const v=q.mesh&&(P.assets.meshes||{})[q.mesh];if(!v)return null;const sk=q.size[0]+','+q.size[1]+','+q.size[2];let c=MCC[q.id];if(c&&c.v===v&&c.sk===sk)return c.m;
+function meshColOf(q){const v=q.mesh&&(P.assets.meshes||{})[q.mesh];if(!v)return null;const sk=q.size[0]+','+q.size[1]+','+q.size[2]+','+(q.mpc==null?'':q.mpc);let c=MCC[q.id];if(c&&c.v===v&&c.sk===sk)return c.m;
   const E=MESHI[meshKey(v)];if(!E||!E.obj)return null;
-  let m=null;try{m=meshColBuild(E,q.size)}catch(e){m=null}MCC[q.id]={v:v,sk:sk,m:m};return m}
+  let m=null;try{m=meshColBuild(meshSub(E,q),q.size)}catch(e){m=null}MCC[q.id]={v:v,sk:sk,m:m};return m}
 function meshColBuild(E,sz){const T=meshTris(E);if(!T)return null;const nz=E.obj.userData.nz||[1,1,1],k=[nz[0]>1e-6?sz[0]/nz[0]:1,nz[1]>1e-6?sz[1]/nz[1]:1,nz[2]>1e-6?sz[2]/nz[2]:1],V=new Float32Array(T.length),n=T.length/9;
   for(let i=0;i<T.length;i+=3){V[i]=T[i]*k[0];V[i+1]=T[i+1]*k[1];V[i+2]=T[i+2]*k[2]}
   const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<V.length;i+=3)for(let j=0;j<3;j++){if(V[i+j]<mn[j])mn[j]=V[i+j];if(V[i+j]>mx[j])mx[j]=V[i+j]}
@@ -7629,7 +7644,7 @@ async function caAddMesh(r){
     if(r.owner_id!==ME.id){try{sb.rpc('creator_asset_use',{p_id:r.id}).then(function(){},function(){})}catch(e){}}
     save();selSvc='assets';sel=[];selModel=null;renderParts();
     caSay('Added mesh "'+nm+'" (asset '+r.id+'). Find it under Assets in the Explorer and press Place in game: the whole model is placed as one model.'+(gameId?'':' Publish the game to keep it.'),false);
-    msg('Added mesh "'+nm+'" from the marketplace. Press Place in game to put it in the world.')
+    msg('Added mesh "'+nm+'" from the marketplace. Press Place in game to put it in the world.');try{meshPostImport(nm)}catch(e){}
   }catch(e){caSay('Could not add that mesh: '+((e&&e.message)||e),true)}}
 /* Copies a marketplace picture into this game's images. */
 async function caAdd(idv){const id=caId(idv);if(!id){caSay('Type the asset ID (a number like 1000001).',true);return}
@@ -9454,6 +9469,132 @@ setInterval(function(){document.body.classList.toggle('bbplay',!!(playing||runni
     try{Object.keys(tbn).forEach(function(k){tbn[k].setAttribute('aria-pressed',tool===k?'true':'false')});
       ub.disabled=!hist.length;rb.disabled=!redoS.length;
       if(document.activeElement!==cs&&cs.value!==String(CAMSP)){if(!Array.from(cs.options).some(function(o){return o.value===String(CAMSP)})){const op=document.createElement('option');op.value=String(CAMSP);op.textContent='Fly: '+CAMSP;cs.append(op)}cs.value=String(CAMSP)}}catch(e){}},250);
+})();
+</script>
+<script>
+/* ===== Mesh piece editor: arrange the separate objects of an imported mesh, then place them as one model of mesh parts (like Roblox's 3D importer) ===== */
+(function(){
+'use strict';
+const D=Math.PI/180,r4=function(v){return Math.round(v*10000)/10000},r2=function(v){return Math.round(v*100)/100};
+function libs(){const B='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/',L=['controls/OrbitControls.js','controls/TransformControls.js'];
+  return new Promise(function(ok,no){let i=0;(function nx(){if(THREE.OrbitControls&&THREE.TransformControls)return ok();if(i>=L.length){no(new Error('Could not load the 3D controls. Check your internet connection.'));return}const sc=document.createElement('script');sc.src=B+L[i++];sc.onload=nx;sc.onerror=nx;document.head.append(sc)})()})}
+/* the saved arrangement of a mesh (made fresh from the file when there is none yet) */
+function lay(nm,E){const pc=meshPieces(E);if(!pc)return null;P.assets.mlay=P.assets.mlay||{};let L=P.assets.mlay[nm];
+  if(!L||L.n!==pc.length||!Array.isArray(L.p)||L.p.length!==pc.length){const nz=E.obj.userData.nz||[1,1,1];
+    L={n:pc.length,k:4/(Math.max(nz[0],nz[1],nz[2])||1),p:pc.map(function(q){return {x:q.c[0],y:q.c[1],z:q.c[2],rx:0,ry:0,rz:0,h:0}})};P.assets.mlay[nm]=L}
+  return L}
+function pname(pc,L,i){const e=L.p[i];const b=String(e.nm!=null&&e.nm!==''?e.nm:pc[i].name||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,20);return b||('Piece'+(i+1))}
+function halfExt(sz,rx,ry,rz){const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx*D,ry*D,rz*D,'XYZ')).elements;
+  return [0,1,2].map(function(r){return Math.abs(m[r])*sz[0]/2+Math.abs(m[4+r])*sz[1]/2+Math.abs(m[8+r])*sz[2]/2})}
+function spot(){const f=fwd(),o=new THREE.Vector3(cam.x,cam.y,cam.z);ray.set(o,new THREE.Vector3(f[0],f[1],f[2]));
+  const h=ray.intersectObjects(pickable(),false)[0];let pos;
+  if(h&&h.distance<60){const n=h.face.normal;pos=[h.point.x+n.x,h.point.y+n.y,h.point.z+n.z]}else pos=[o.x+f[0]*10,o.y+f[1]*10,o.z+f[2]*10];
+  return pos.map(function(v){return Math.round(v*2)/2})}
+/* Place in game for a multi-piece mesh: one model, one mesh part per piece, laid out the way it was saved */
+function placeModel(nm,E,pc){
+  const L=lay(nm,E),k=L.k,info=[];
+  pc.forEach(function(q,i){const e=L.p[i];if(e.h)return;const sz=q.nz.map(function(x){return Math.max(.02,r2(x*k))});info.push({i:i,e:e,sz:sz,hx:halfExt(sz,e.rx,e.ry,e.rz),c:[e.x*k,e.y*k,e.z*k]})});
+  if(!info.length){msg('Every piece of "'+nm+'" is hidden. Press Edit pieces and show at least one.');return}
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];info.forEach(function(a){for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],a.c[j]-a.hx[j]);hi[j]=Math.max(hi[j],a.c[j]+a.hx[j])}});
+  const sp=spot(),sx=sp[0]-(lo[0]+hi[0])/2,sz2=sp[2]-(lo[2]+hi[2])/2,sy=Math.max(sp[1],(hi[1]-lo[1])/2)-(lo[1]+hi[1])/2;
+  let mn=nm,n=1;while(P.models.some(function(m){return m.name===mn}))mn=nm+(++n);
+  const m={id:'m'+P.nid++,name:mn};P.models.push(m);const used={},ids=[];
+  info.forEach(function(a){const b=pname(pc,L,a.i);let nn=b,j=1;while(used[nn])nn=b+(++j);used[nn]=1;
+    const p=mkPart(nn,[r2(a.c[0]+sx),r2(a.c[1]+sy),r2(a.c[2]+sz2)],a.sz,'#b8c0c8');p.shape='mesh';p.mesh=nm;p.mpc=a.i;p.model=m.id;
+    if(a.e.rx||a.e.ry||a.e.rz)p.rot=[a.e.rx,a.e.ry,a.e.rz].map(r2);ids.push(p.id)});
+  sel=ids;selModel=m.id;msg('Placed "'+mn+'" in front of you as one model of '+info.length+' separate mesh piece'+(info.length>1?'s':'')+'. Click the model to move all of it, or double-click to pick a single piece.');all()}
+window.meshPlace=function(nm,one){if(animOn())return;if(!(P.assets.meshes||{})[nm])return;
+  meshLoad(nm).then(function(E){if(!E||!E.obj)return;const pc=one?null:meshPieces(E);if(!pc){newMeshPart(nm);return}placeModel(nm,E,pc)})};
+window.meshPostImport=async function(nm){try{const E=await meshLoad(nm);if(!E||!E.obj)return;const pc=meshPieces(E);if(!pc)return;
+  msg('"'+nm+'" has '+pc.length+' separate pieces. Arrange them in the window, then press Save. They will be placed like that every time.');window.meshEdit(nm)}catch(e){}};
+window.meshEdit=async function(nm){
+  if(document.getElementById('mpe-ov'))return;
+  if(!(P.assets.meshes||{})[nm]){msg('There is no mesh called "'+nm+'".');return}
+  let E=null;try{E=await meshLoad(nm)}catch(e){}
+  if(!E||!E.obj){msg('Could not load the mesh "'+nm+'"'+(E&&E.fail?' ('+E.fail+')':'')+'.');return}
+  const pc=meshPieces(E);
+  if(!pc){msg('"'+nm+'" is one single piece (one object inside the file), so there is nothing to arrange. Place in game puts it down as one mesh.');return}
+  try{await libs()}catch(e){msg(String((e&&e.message)||e));return}
+  const L=JSON.parse(JSON.stringify(lay(nm,E))),k=L.k,n=pc.length;let cur=-1,dirty=false,dead=false,raf=0;
+  /* ----- window ----- */
+  const ov=el('div');ov.id='mpe-ov';ov.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px';
+  const narrow=window.innerWidth<760;
+  const bx=el('div');bx.style.cssText='width:min(1120px,100%);height:min(740px,100%);background:#232527;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;display:flex;flex-direction:'+(narrow?'column':'row')+';overflow:hidden';
+  const vw=el('div');vw.style.cssText='position:relative;flex:1 1 auto;min-width:0;min-height:0;background:#2e3236';
+  const side=el('div');side.style.cssText='flex:0 0 '+(narrow?'48%':'310px')+';display:flex;flex-direction:column;gap:8px;padding:12px;min-height:0;min-width:0;border-'+(narrow?'top':'left')+':1px solid rgba(255,255,255,.15)';
+  const tbar=el('div');tbar.style.cssText='position:absolute;left:10px;top:10px;display:flex;gap:6px;align-items:center;z-index:2;flex-wrap:wrap';
+  const hint=el('div','','Drag to turn the view \u00B7 scroll to zoom \u00B7 right-drag to pan \u00B7 click a piece to select it \u00B7 W move \u00B7 E rotate');hint.style.cssText='position:absolute;left:10px;bottom:8px;right:10px;font-size:.74rem;opacity:.7;pointer-events:none';
+  const mk=function(t,fn,title){const b=el('button','btn small',t);b.type='button';if(title)b.title=title;b.onclick=function(){fn();b.blur()};return b};
+  const bMove=mk('Move',function(){mode('translate')},'Move the selected piece (W)'),bRot=mk('Rotate',function(){mode('rotate')},'Rotate the selected piece (E)');
+  const snapL=el('label');snapL.style.cssText='display:flex;gap:5px;align-items:center;font-size:.8rem;background:rgba(0,0,0,.35);padding:5px 9px;border-radius:8px';const snapC=el('input');snapC.type='checkbox';snapL.append(snapC,document.createTextNode('Snap'));
+  tbar.append(bMove,bRot,snapL);
+  const ttl=el('div','','Arrange pieces');ttl.style.cssText='font-weight:800;font-size:1.05rem';
+  const sub=el('div','',nm+' \u00B7 '+n+' pieces');sub.style.cssText='opacity:.7;font-size:.82rem;margin-top:-6px';
+  const list=el('div');list.style.cssText='flex:1 1 auto;min-height:60px;overflow:auto;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:3px;background:rgba(0,0,0,.18)';
+  const selBox=el('div');selBox.style.cssText='display:flex;flex-direction:column;gap:6px';
+  const nmI=el('input');nmI.type='text';nmI.maxLength=20;nmI.placeholder='Piece name';nmI.style.cssText='width:100%;min-height:34px;padding:0 9px;border-radius:8px;border:1px solid #555;background:#191b1d;color:#fff;font:inherit';
+  const selRow=el('div','tb');const bRes=mk('Reset piece',function(){resetOne(cur)},'Put this piece back where it was in the file');selRow.append(bRes);
+  selBox.append(nmI,selRow);
+  const foot=el('div','tb');const bSave=mk('Save',function(){commit(false)},'Keep this arrangement'),bPlace=mk('Save & place',function(){commit(true)},'Keep it and put the model in the game'),bAll=mk('Reset all',function(){resetAll()}),bCan=mk('Cancel',function(){cancel()});bAll.classList.add('ghost');bCan.classList.add('ghost');foot.append(bSave,bPlace,bAll,bCan);
+  const note=el('div','','Saved with the game. Every time you press Place in game the pieces come down arranged like this.');note.style.cssText='font-size:.74rem;opacity:.65;line-height:1.35';
+  side.append(ttl,sub,list,selBox,foot,note);vw.append(tbar,hint);bx.append(vw,side);ov.append(bx);document.body.append(ov);
+  /* ----- 3D ----- */
+  const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setClearColor(0x2e3236);R.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';vw.insertBefore(R.domElement,vw.firstChild);
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x565b66,1.15));const dl=new THREE.DirectionalLight(0xffffff,.85);dl.position.set(4,8,5);sc.add(dl);
+  const cam3=new THREE.PerspectiveCamera(40,1,.01,2000),oc=new THREE.OrbitControls(cam3,R.domElement),tc=new THREE.TransformControls(cam3,R.domElement);
+  sc.add(tc);tc.setSize(.9);tc.addEventListener('dragging-changed',function(e){oc.enabled=!e.value});
+  const root=new THREE.Group();sc.add(root);const H=[],bh=new THREE.BoxHelper(new THREE.Object3D(),0x00e08a);bh.visible=false;sc.add(bh);
+  const ngrid=new THREE.GridHelper(16,16,0x667,0x445);sc.add(ngrid);
+  const place=function(i){const e=L.p[i],h=H[i];h.position.set(e.x*k,e.y*k,e.z*k);h.rotation.set(e.rx*D,e.ry*D,e.rz*D,'XYZ');h.visible=!e.h};
+  pc.forEach(function(q,i){const h=new THREE.Group();h.userData.pi=i;const b=q.obj.clone(true);
+    b.traverse(function(m){if(!m.isMesh)return;m.material=Array.isArray(m.material)?m.material.map(function(x){const c=x.clone();c.side=THREE.DoubleSide;return c}):(function(x){const c=x.clone();c.side=THREE.DoubleSide;return c})(m.material)});
+    b.scale.setScalar(k);h.add(b);root.add(h);H.push(h);place(i)});
+  const fit=function(){const bb=new THREE.Box3().setFromObject(root);if(bb.isEmpty())return;const c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3()),r=Math.max(s.x,s.y,s.z,.5);
+    oc.target.copy(c);cam3.position.set(c.x+r*1.1,c.y+r*.8,c.z+r*1.7);cam3.near=r/200;cam3.far=r*60;cam3.updateProjectionMatrix();ngrid.position.y=bb.min.y;oc.update()};
+  fit();
+  const size=function(){const w=Math.max(50,vw.clientWidth),h=Math.max(50,vw.clientHeight);R.setSize(w,h,false);cam3.aspect=w/h;cam3.updateProjectionMatrix()};
+  const ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(vw);size();setTimeout(size,60);
+  const loop=function(){if(dead)return;raf=requestAnimationFrame(loop);if(cur>=0&&bh.visible)bh.update();R.render(sc,cam3)};loop();
+  /* ----- state ----- */
+  function mode(m){tc.setMode(m);bMove.style.outline=m==='translate'?'2px solid #fff':'none';bRot.style.outline=m==='rotate'?'2px solid #fff':'none'}
+  mode('translate');
+  snapC.onchange=function(){if(snapC.checked){tc.setTranslationSnap(.25);tc.setRotationSnap(15*D)}else{tc.setTranslationSnap(null);tc.setRotationSnap(null)}};
+  const sync=function(i){const e=L.p[i],h=H[i];e.x=r4(h.position.x/k);e.y=r4(h.position.y/k);e.z=r4(h.position.z/k);e.rx=r4(h.rotation.x/D);e.ry=r4(h.rotation.y/D);e.rz=r4(h.rotation.z/D);dirty=true};
+  tc.addEventListener('objectChange',function(){if(cur>=0){sync(cur);bh.setFromObject(H[cur])}});
+  function drawList(){list.replaceChildren();
+    pc.forEach(function(q,i){const row=el('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:6px;cursor:pointer;'+(i===cur?'background:rgba(0,176,111,.32)':'');
+      const c=el('input');c.type='checkbox';c.checked=!L.p[i].h;c.title='Show this piece (hidden pieces are not placed)';c.onclick=function(ev){ev.stopPropagation()};c.onchange=function(){L.p[i].h=c.checked?0:1;dirty=true;place(i);if(!c.checked&&cur===i)pick(-1)};
+      const t=el('span','',pname(pc,L,i));t.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:.88rem';
+      const nn=el('small','',String(i+1));nn.style.opacity='.5';row.append(c,t,nn);row.onclick=function(){pick(i)};list.append(row)})}
+  function pick(i){cur=i;if(i>=0&&L.p[i].h){cur=-1}
+    if(cur>=0){tc.attach(H[cur]);bh.setFromObject(H[cur]);bh.visible=true;nmI.value=L.p[cur].nm!=null?L.p[cur].nm:(pname(pc,L,cur));nmI.disabled=false;bRes.disabled=false}
+    else{tc.detach();bh.visible=false;nmI.value='';nmI.disabled=true;bRes.disabled=true}
+    drawList()}
+  nmI.oninput=function(){if(cur<0)return;L.p[cur].nm=nmI.value.replace(/[^A-Za-z0-9_]/g,'').slice(0,20);dirty=true;const rows=list.children;if(rows[cur]&&rows[cur].children[1])rows[cur].children[1].textContent=pname(pc,L,cur)};
+  function resetOne(i){if(i<0)return;const q=pc[i],e=L.p[i];e.x=q.c[0];e.y=q.c[1];e.z=q.c[2];e.rx=e.ry=e.rz=0;e.h=0;dirty=true;place(i);if(cur===i)bh.setFromObject(H[i]);drawList()}
+  function resetAll(){if(!confirm('Put every piece back where it was in the file?'))return;pc.forEach(function(q,i){const e=L.p[i];e.x=q.c[0];e.y=q.c[1];e.z=q.c[2];e.rx=e.ry=e.rz=0;e.h=0;delete e.nm;place(i)});dirty=true;pick(-1)}
+  /* click a piece in the view to select it (a click on the arrows does not count) */
+  const rc=new THREE.Raycaster();let dn=null;
+  R.domElement.addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY,ax:tc.axis,b:e.button}});
+  R.domElement.addEventListener('pointerup',function(e){const d=dn;dn=null;if(!d||d.b!==0||d.ax||tc.dragging)return;if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>6)return;
+    const r=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam3);
+    const hit=rc.intersectObjects(H.filter(function(h){return h.visible}),true)[0];if(!hit){pick(-1);return}
+    let o=hit.object;while(o&&o.userData.pi===undefined)o=o.parent;pick(o?o.userData.pi:-1)});
+  /* keys: the editor owns the keyboard while it is open, so Studio shortcuts (Backspace deletes!) cannot fire behind it */
+  const kd=function(e){const t=e.target&&e.target.tagName;e.stopPropagation();if(e.type!=='keydown')return;
+    if(e.key==='Escape'){e.preventDefault();cancel();return}
+    if(/INPUT|TEXTAREA|SELECT/.test(t||''))return;
+    if(e.key==='w'||e.key==='W')mode('translate');else if(e.key==='e'||e.key==='E')mode('rotate')};
+  window.addEventListener('keydown',kd,true);window.addEventListener('keyup',kd,true);window.addEventListener('keypress',kd,true);
+  function close(){if(dead)return;dead=true;cancelAnimationFrame(raf);window.removeEventListener('keydown',kd,true);window.removeEventListener('keyup',kd,true);window.removeEventListener('keypress',kd,true);
+    try{if(ro)ro.disconnect()}catch(e){}try{tc.detach();tc.dispose();oc.dispose()}catch(e){}
+    try{root.traverse(function(m){if(m.isMesh){[].concat(m.material).forEach(function(x){if(x&&x.dispose)x.dispose()})}})}catch(e){}
+    try{R.dispose();R.forceContextLoss()}catch(e){}ov.remove()}
+  function cancel(){if(dirty&&!confirm('Throw away your changes to the arrangement?'))return;close()}
+  function commit(andPlace){P.assets.mlay=P.assets.mlay||{};P.assets.mlay[nm]=JSON.parse(JSON.stringify(L));save();close();
+    if(andPlace)placeModel(nm,E,pc);else msg('Saved the piece arrangement for "'+nm+'". Press Place in game: the pieces come down arranged like this every time.')}
+  ov.onpointerdown=function(e){e.stopPropagation()};
+  pick(-1)};
 })();
 </script>
 <script>
