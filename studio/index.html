@@ -1913,7 +1913,7 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
     case'move':{const mr=movOwn(o);if(mr){await movRigStep(mr,n(0),S);break}const r=S.dir*Math.PI/180;S.x=cl(S.x+Math.cos(r)*n(0),250);S.y=cl(S.y+Math.sin(r)*n(0),250);break}
     case'turn':{const mr=movOwn(o);if(mr){movRigTurn(mr,n(0));break}S.dir=(S.dir-n(0))%360;break}
     case'goto':S.x=cl(n(0),250);S.y=cl(n(1),250);break;
-    case'animate':await playAnim(a[0].trim(),S);break;
+    case'animate':{try{const rs0=roots(o,true);if(rs0.length)retargetAnim(a[0].trim(),rs0)}catch(e){}}await playAnim(a[0].trim(),S);break;
     case'jump':{const mr=movOwn(o);if(mr){await movRigJump(mr,Math.max(0,n(0)),S);break}const H=Math.max(0,n(0)),JA=P.anims[S.jumpA||'jump'];if(S.gr&&H>0){S.vy=Math.sqrt(2*P.rules.grav*H);S.gr=false;jumpSound();let t=0;while(!S.stop&&!S.gr&&t<6){t+=.016;if(JA)applyPose(evalPose(JA,Math.min(t,JA.len)));await sl(16)}if(JA)applyPose({})}break}
     case'say':sayBubble(String(val(a[0],S)));break;
     case'luacode':await runLua(a[0],S,o);break;
@@ -1934,7 +1934,7 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
     case'if':{let c;try{c=ev(a[0],S)}catch(e){log('Error: cannot read the condition "'+a[0]+'"');break}if(c)await ex(b.k,S,o);break}
     case'call':{const f=S.fn[a[0].trim()];if(!f){log('Error: no function named "'+a[0].trim()+'"');break}
       if(S.d>40){log('Error: calls nested too deep');S.stop=true;break}S.d++;try{await ex(f,S,o)}finally{S.d--}break}
-    case'playanim':{const nm=a[0].trim(),A=P.anims[nm],rs=roots(o,true);
+    case'playanim':{const nm=a[0].trim(),A=P.anims[nm],rs=roots(o,true);if(A&&rs.length){try{retargetAnim(nm,rs)}catch(e){}}
       if(A&&rs.length){const ids={};rs.forEach(function(r){rigParts(r).forEach(function(q){ids[q.id]=1})});if(!Object.keys(A.keys).some(function(k){return ids[k]}))log('Warning: "'+nm+'" has no keyframes for '+ownName(o)+', so nothing will move.')}
       await playAnim(nm,S);break}
     case'pushfwd':{const rs=roots(o);if(!rs.length){log(o&&roots(o,true).length?'Error: the player character cannot be pushed.':'Error: "push forward" must be in a script that belongs to an object. Use the + next to an object in the Explorer.');break}
@@ -2086,7 +2086,7 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
     case'playrig':{const nm=a[0].trim(),rn=String(val(a[1]===undefined?'':a[1],S)).trim(),A0=P.anims[nm],rr=skinFind(rn);
       if(!A0){log('Error: no animation named \"'+nm+'\".');break}
       if(!rr){log('Error: there is no rig named \"'+rn+'\". A rig is named after its model (parts welded together).');break}
-      const ids={};rigParts(rr).forEach(function(q){ids[q.id]=1});
+      try{retargetAnim(nm,[rr])}catch(e){}const ids={};rigParts(rr).forEach(function(q){ids[q.id]=1});
       if(!Object.keys(A0.keys).some(function(k){return ids[k]}))log('Warning: \"'+nm+'\" has no keyframes for '+rn+', so nothing will move.');
       await playAnim(nm,S,ids);break}
     case'riggear':case'rigungear':{const rn=String(val(a[b.t==='riggear'?1:0],S)).trim(),rr=skinFind(rn);if(!rr){log('Error: there is no rig named \"'+rn+'\". A rig is named after its model (parts welded together).');break}
@@ -4510,7 +4510,7 @@ function animSelect(r,add){const was=animT;snapRig(r);
   animTs=animTs.filter(function(id){const q=byId(id);return q&&kids(q).length});
   let grew=false;
   if(!r){animT=null;animTs=[];sel=[];selModel=null}
-  else{ensureRigModel(r);
+  else{ensureRigModel(r);try{if(curA)retargetAnim(curA,[r])}catch(e){}
     if(animTs.indexOf(r.id)<0){if(add){if(animTs.length>=MAXRIGS){const h=$('a-hint');if(h)h.textContent='You can animate up to '+MAXRIGS+' rigs at once. Remove one first.';return}animTs.push(r.id)}else animTs=[r.id];grew=true}
     else if(!add&&animTs.length===1)animTs=[r.id];
     animT=r.id;sel=[];animTs.forEach(function(id){const q=byId(id);if(q)partsOf(ensureRigModel(q)).forEach(function(z){sel.push(z.id)})});selModel=r.model}
@@ -4623,6 +4623,24 @@ function newRig(){const an=animOn();
 /* Default animations for a rig you made (walk, idle, jump, fall, hold item, hold item walk, hold item jump), found by part NAME: Head, Rarm, Larm, Rleg, Lleg.
    An animation that has no keyframes yet is replaced by the default one, so its length is reset to the right value (walk 1s, idle 4s, jump 0.5s, fall 1s, hold item 1s).
    An animation that already has keyframes keeps its own length and the new rig's keyframes are stretched to fit it, so the new rig never runs out too early. */
+/* Animations are stored by part, so an animation made for one rig has no keyframes for another rig and "plays" without moving anything.
+   retargetAnim copies the keyframes of the rig that has them onto a rig that has none, matching parts by NAME (Rarm to Rarm, Forearm to Forearm...).
+   The rig it copies from is not changed, and a rig that already has keyframes in that animation is left alone. */
+function retargetAnim(nm,rs){const A=P.anims[nm];if(!A||!A.keys||!rs||!rs.length)return false;
+  const bare=function(k){return k.replace(/^p:/,'')},hasK=function(k){return Array.isArray(A.keys[k])&&A.keys[k].length>0};
+  const rigOf={};Object.keys(A.keys).forEach(function(k){if(!hasK(k))return;const q=byId(bare(k));if(!q)return;const r=rootOf(q);(rigOf[r.id]=rigOf[r.id]||{})[q.id]=1});
+  let changed=false;
+  rs.forEach(function(t){if(!t)return;const tp=rigParts(t),tids={};tp.forEach(function(q){tids[q.id]=1});
+    if(Object.keys(A.keys).some(function(k){return tids[bare(k)]&&hasK(k)}))return;
+    let best=null,bn=0;
+    Object.keys(rigOf).forEach(function(rid){if(rid===t.id)return;const sr=byId(rid);if(!sr)return;
+      const nm2={};rigParts(sr).forEach(function(q){if(rigOf[rid][q.id]&&!nm2[q.name])nm2[q.name]=q});
+      const c=tp.filter(function(q){return nm2[q.name]}).length;if(c>bn){bn=c;best=sr}});
+    if(!best)return;
+    const sm={};rigParts(best).forEach(function(q){if(!sm[q.name])sm[q.name]=q});
+    tp.forEach(function(q){const sq=sm[q.name];if(!sq)return;['','p:'].forEach(function(pre){const src=A.keys[pre+sq.id];
+      if(Array.isArray(src)&&src.length&&!A.keys[pre+q.id]){A.keys[pre+q.id]=JSON.parse(JSON.stringify(src));changed=true}})})});
+  if(changed)save();return changed}
 function rigDefaultAnims(ST){
   const ps=rigParts(ST).filter(function(p){return !p.acc}),by=function(n){const q=ps.find(function(p){return p.name===n});return q&&q.id};
   const R=by('Rarm'),L=by('Larm'),RL=by('Rleg'),LL=by('Lleg'),H=by('Head');
