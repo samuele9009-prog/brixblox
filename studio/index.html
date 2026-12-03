@@ -3499,9 +3499,9 @@ function aiRigApply(ps,res,ST0){
   info.forEach(function(f,i){if(i===t)return;let k=i,c=0;while(k!==t&&c++<=n){k=info[k].parent;if(k==null||k===undefined){k=-1;break}}if(k!==t)f.parent=t});
   /* names: the five names the default animations look for are kept exactly (once each); everything else is made unique */
   const used={Torso:1,Stabilizer:1};info[t].name='Torso';
-  info.forEach(function(f,i){if(i===t)return;const std=AIRIG_STD[String(f.name).toLowerCase()];if(std&&!used[std]){f.name=std;used[std]=1}else f.name=''});
+  info.forEach(function(f,i){if(i===t)return;const std=AIRIG_STD[String(f.name).toLowerCase()];if(std&&!used[std]){f.name=std;used[std]=1}else{f.ai=f.name;f.name=''}});/* every other part keeps the name the AI gave it (f.ai) */
   info.forEach(function(f,i){if(i!==t&&AIRIG_STD[String(f.name).toLowerCase()]&&!(hp>=0&&f.parent===hp&&/^[rl]leg$/i.test(f.name)))f.parent=t});/* a person's head, arms and legs always hang from the torso */
-  info.forEach(function(f,i){if(i===t||f.name)return;let b=String(ps[i].name||'Part').replace(/[^A-Za-z0-9_]/g,'').slice(0,18)||'Part';if(AIRIG_STD[b.toLowerCase()]||b==='Torso'||b==='Stabilizer')b='Part';let nm=b,k=1;while(used[nm])nm=b+(++k);f.name=nm;used[nm]=1});
+  info.forEach(function(f,i){if(i===t||f.name)return;let b=String(f.ai||ps[i].name||'Part').replace(/[^A-Za-z0-9_]/g,'').slice(0,18)||'Part';if(AIRIG_STD[b.toLowerCase()]||b==='Torso'||b==='Stabilizer')b='Part';let nm=b,k=1;while(used[nm])nm=b+(++k);f.name=nm;used[nm]=1});
   /* build the rig the normal way: Stabilizer > Torso > everything else */
   const tp=ps[t];let ST=ST0;
   if(!ST){ST=mkPart('Stabilizer',tp.pos.slice(),[.6,.6,.6],'#9aa4ae');ST.stab=true;const ms={};ps.forEach(function(p){ms[p.model||'']=1});const ks=Object.keys(ms);if(ks.length===1&&ks[0])ST.model=ks[0]}
