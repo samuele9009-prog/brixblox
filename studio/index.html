@@ -3000,9 +3000,14 @@ function buildEdit(){try{updTool()}catch(e){}while(editG.children.length){const 
       g.position.set(rc[0],rc[1],rc[2]);editG.add(g);gizmo.push(m)});return}
   if(tool==='scale'&&!rigOn){
     const sb=scaleBox();if(!canScale()||!sb)return;c=sb.c;half=sb.h;
-    const ln=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(half[0]*2,half[1]*2,half[2]*2)),new THREE.LineBasicMaterial({color:'#ffffff',depthTest:false,transparent:true,opacity:.9}));
-    ln.position.set(c[0],c[1],c[2]);ln.renderOrder=9;editG.add(ln);
-    const r1=rotOne(),rq=r1?rotQ(r1):null;if(rq)ln.quaternion.copy(rq);
+    const r1=rotOne(),rq=r1?rotQ(r1):null,ss=scaleSet().filter(function(p){return !p.stab}),sm=ss.length===1?M[ss[0].id]:null;
+    /* one mesh selected: the white outline follows the mesh's own shape instead of a plain box around it */
+    let ln;
+    if(sm&&sm.geometry&&ss[0].shape!=='box'){sm.updateWorldMatrix(true,false);
+      ln=new THREE.LineSegments(new THREE.EdgesGeometry(sm.geometry,25),new THREE.LineBasicMaterial({color:'#ffffff',depthTest:false,transparent:true,opacity:.9}));
+      ln.matrixAutoUpdate=false;ln.matrix.copy(sm.matrixWorld);ln.renderOrder=9;editG.add(ln)}
+    else{ln=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(half[0]*2,half[1]*2,half[2]*2)),new THREE.LineBasicMaterial({color:'#ffffff',depthTest:false,transparent:true,opacity:.9}));
+      ln.position.set(c[0],c[1],c[2]);ln.renderOrder=9;editG.add(ln);if(rq)ln.quaternion.copy(rq)}
     [[1,0,0,'#ff4444'],[-1,0,0,'#ff4444'],[0,1,0,'#44dd44'],[0,-1,0,'#44dd44'],[0,0,1,'#4488ff'],[0,0,-1,'#4488ff']].forEach(function(a){
       const ld=new THREE.Vector3(a[0],a[1],a[2]),d=rq?ld.clone().applyQuaternion(rq):ld,ax=a[0]?0:a[1]?1:2,off=half[ax]+.45,
         hd=new THREE.Mesh(GZG.ball,new THREE.MeshBasicMaterial({color:a[3],depthTest:false,transparent:true}));
