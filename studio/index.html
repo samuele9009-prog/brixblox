@@ -7505,6 +7505,7 @@ $('s-view').onchange=function(){setTab(this.value)};
    automatically as PRIVATE (src 'studio') by caAuto(), so it shows in the owner's Creator inventory. "Add to game" copies the picture into the game's images
    (P.assets.images), so every existing block / texture feature works with it and the game keeps working even if the asset is later deleted or made private.
    P.assets.cid[imageName] remembers which marketplace id an image came from. */
+const CREATOR_URL='https://brixblox.pages.dev/creator';
 const CA_T='creator_assets',CA_LIST='id,owner_id,owner_name,name,tag,descr,vis,src,thumb,uses,created_at',CA_SENT='brixblox-ca-sent';
 let caView='mine',caQ='',caRows=[],caBusy=false,caAt=0,caSetup=false,caNote='',caBad=false;
 function caOn(){return !!(sb&&ME&&!ME.demo)}
@@ -7521,9 +7522,9 @@ async function caLoad(){if(!caOn()){caRows=[];caAt=Date.now();caDraw();return}
   caBusy=false;caAt=Date.now();caDraw()}
 function caShow(){caDraw();if(!caAt||Date.now()-caAt>30000)caLoad()}
 function caCard(r){const c=el('div','cac'),th=el('div','cath');
-  if(r.thumb){const i=el('img');i.src=r.thumb;i.alt='';th.append(i)}else th.append(el('span','','\u25A3'));
+  if(r.thumb){const i=el('img');i.src=r.thumb;i.alt='';th.append(i)}else th.append(el('span','',r.tag==='mesh'?'\u2B22':'\u25A3'));
   if(caMine(r))th.append(el('span','cabd '+(r.vis==='public'?'pub':'priv'),r.vis==='public'?'Public':'Private'));
-  const nm=el('b','',r.name),sm=el('small','','ID '+r.id+(caMine(r)?'':' \u00B7 '+r.owner_name)),acts=el('div','caa');
+  const nm=el('b','',r.name),sm=el('small','','ID '+r.id+(r.tag==='mesh'?' \u00B7 Mesh':'')+(caMine(r)?'':' \u00B7 '+r.owner_name)),acts=el('div','caa');
   acts.append(mb('Add to game','',function(){caAdd(r.id)}),mb('Copy ID','ghost',function(){caCopy(r.id,'Copied ID '+r.id)}));
   if(caMine(r))acts.append(mb(r.vis==='public'?'Make private':'Make public','ghost',function(){caVis(r)}));
   c.append(th,el('div','cai'),acts);c.querySelector('.cai').append(nm,sm);return c}
@@ -7531,15 +7532,39 @@ async function caVis(r){const to=r.vis==='public'?'private':'public';
   if(to==='public'&&!confirm('Make "'+r.name+'" public? Anyone will be able to find it and use its ID.'))return;
   const q=await sb.from(CA_T).update({vis:to}).eq('id',r.id);if(q.error){caSay('Could not change that: '+q.error.message,true);return}
   r.vis=to;caSay(to==='public'?'It is public now. Anyone can use ID '+r.id+'.':'It is private now. Only you can use it.',false);caDraw()}
+/* Copies a marketplace mesh (an FBX / OBJ / GLB with its textures, packed as JSON) into this game's meshes. In the world it is ONE part (shape "mesh"): the whole model moves, scales and collides together. */
+async function caAddMesh(r){
+  let pk;try{pk=JSON.parse(r.data)}catch(e){caSay('That mesh asset is damaged.',true);return}
+  if(!pk||!pk.main||!/^(obj|fbx|glb)$/.test(pk.fmt)){caSay('That mesh asset is damaged.',true);return}
+  P.assets.meshes=P.assets.meshes||{};const have=P.assets.mcid||(P.assets.mcid={});
+  const old=Object.keys(have).find(function(k){return String(have[k])===String(r.id)&&P.assets.meshes[k]});
+  if(old){caSay('"'+old+'" in this game is already asset '+r.id+'. Press Place in game under Assets to put it in the world.',false);selSvc='assets';sel=[];selModel=null;renderParts();return}
+  caSay('Loading the model...',false);
+  try{
+    const b=await meshBuild(pk);/* makes sure the file really loads before anything is saved */
+    const blob=new Blob([r.data],{type:'application/json'});
+    if(blob.size>MESH_FILE){caSay('That mesh is over '+Math.round(MESH_FILE/1048576)+' MB.',true);return}
+    if(meshBytes()+blob.size>MESH_TOTAL){caSay('The meshes in this game are full (about '+Math.round(MESH_TOTAL/1048576)+' MB). Delete one first.',true);return}
+    const id='m'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);let ref;
+    try{await idbDo('readwrite',function(st){return st.put({blob:blob,at:Date.now(),name:r.name},id)});ref='idb:'+id+':'+blob.size}
+    catch(e){if(blob.size>1.5*1048576){caSay('Browser file storage is not available here, so a mesh can only be up to 1.5 MB.',true);return}ref=await blobUrl(blob);if(!ref){caSay('Could not save that mesh.',true);return}}
+    const base=String(r.name).replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||'Mesh';let nm=base,n=1;while(P.assets.meshes[nm])nm=base+(++n);
+    P.assets.meshes[nm]=ref;have[nm]=r.id;MESHI[meshKey(ref)]={obj:b.obj,fmt:b.fmt,fail:'',p:null};
+    if(r.owner_id!==ME.id){try{sb.rpc('creator_asset_use',{p_id:r.id}).then(function(){},function(){})}catch(e){}}
+    save();selSvc='assets';sel=[];selModel=null;renderParts();
+    caSay('Added mesh "'+nm+'" (asset '+r.id+'). Find it under Assets in the Explorer and press Place in game: the whole model is placed as one model.'+(gameId?'':' Publish the game to keep it.'),false);
+    msg('Added mesh "'+nm+'" from the marketplace. Press Place in game to put it in the world.')
+  }catch(e){caSay('Could not add that mesh: '+((e&&e.message)||e),true)}}
 /* Copies a marketplace picture into this game's images. */
 async function caAdd(idv){const id=caId(idv);if(!id){caSay('Type the asset ID (a number like 1000001).',true);return}
   if(!caOn()){caSay('Sign in with an online account to use the marketplace.',true);return}
   caSay('Getting asset '+id+'...',false);
-  let r;try{const q=await withTimeout(sb.from(CA_T).select('id,owner_id,owner_name,name,vis,data').eq('id',id).maybeSingle(),20000,'The marketplace did not answer in time.');if(q.error)throw q.error;r=q.data}
+  let r;try{const q=await withTimeout(sb.from(CA_T).select('id,owner_id,owner_name,name,tag,vis,data').eq('id',id).maybeSingle(),20000,'The marketplace did not answer in time.');if(q.error)throw q.error;r=q.data}
   catch(e){caSay(tbMissing(e)?'The marketplace is not set up yet. The site owner needs to run brixblox-creator.sql in Supabase.':'Could not get it: '+((e&&e.message)||e),true);return}
   if(!r||!r.data){caSay('No asset with ID '+id+'. It may be private (only its owner can use it) or it was deleted.',true);return}
   if(r.vis!=='public'&&r.owner_id!==ME.id){caSay('That asset is private.',true);return}
-  if(!/^data:image\//i.test(r.data)){caSay('That asset is not a picture.',true);return}
+  if(r.tag==='mesh'||/^\{"v":1/.test(String(r.data).slice(0,12))){await caAddMesh(r);return}
+  if(!/^data:image\//i.test(r.data)){caSay('That asset is not a picture or a mesh.',true);return}
   if(assetBytes()+r.data.length>ASSET_TOTAL){caSay('Your game is full. Delete an image or sound first (about 4 MB total).',true);return}
   const have=P.assets.cid||(P.assets.cid={});let old=Object.keys(have).find(function(k){return String(have[k])===String(r.id)&&P.assets.images[k]});
   if(old){caSay('"'+old+'" in this game is already asset '+r.id+'.',false);selSvc='assets';sel=[];selModel=null;renderParts();return}
@@ -7571,7 +7596,8 @@ function caDraw(){const R=$('s-mkt');if(!R)return;R.replaceChildren();
   const sr=el('input');sr.type='search';sr.placeholder='Search...';sr.value=caQ;sr.setAttribute('aria-label','Search assets');sr.oninput=function(){caQ=sr.value;caGrid()};
   const rf=mb('\u21BB','ghost',function(){caLoad()});rf.title='Refresh the list';
   const up=mb('\u2B06 Upload picture','ghost',function(){pickFile('image')});up.title='Upload a picture from your computer. It is added to this game and saved to your inventory as private.';
-  bar.append(sg,sr,rf,up);R.append(bar);
+  const cr=mb('Open Creator \u2197','ghost',function(){window.open(CREATOR_URL,'_blank','noopener')});cr.title='Upload pictures and 3D meshes (fbx, obj, glb) on the Creator page, then paste the ID here.';
+  bar.append(sg,sr,rf,up,cr);R.append(bar);
   const m=el('p','hint');m.id='ca-msg';R.append(m);caSay(caNote,caBad);
   const g=el('div','tbgrid');g.id='ca-grid';R.append(g);caGrid()}
 function caGrid(){const g=$('ca-grid');if(!g)return;g.replaceChildren();
@@ -7579,7 +7605,7 @@ function caGrid(){const g=$('ca-grid');if(!g)return;g.replaceChildren();
   if(caSetup){g.append(el('p','tbwarn','The Creator marketplace is not set up yet. The site owner needs to run brixblox-creator.sql once in Supabase (SQL Editor).'));return}
   if(caBusy){g.append(el('p','note','Loading...'));return}
   const q=caQ.trim().toLowerCase(),rows=caRows.filter(function(r){return !q||(r.name+' '+r.owner_name+' '+r.id).toLowerCase().indexOf(q)>=0});
-  if(!rows.length){g.append(el('p','note',caRows.length?'No matches.':caView==='mine'?'Your inventory is empty. Upload a picture here, or on the Creator page of the main site. Pictures you upload in Studio land here as private.':'Nothing public yet.'));return}
+  if(!rows.length){g.append(el('p','note',caRows.length?'No matches.':caView==='mine'?'Your inventory is empty. Upload a picture here, or upload pictures and meshes on the Creator page (use the Open Creator button). Pictures you upload in Studio land here as private.':'Nothing public yet.'));return}
   rows.forEach(function(r){g.append(caCard(r))})}
 
 /* ===== Toolbox: people upload models they made (parts, models, rigs and every script on them); everyone can browse them, read every script on its own, and insert them into their game ===== */
