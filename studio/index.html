@@ -519,7 +519,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .gmrep select option{color:#111}
 /* Play-only view: games made by other players can be played, never opened or copied */
 #studio.vo .bar{display:none!important}
-#studio.vo .pal,#studio.vo .ws,#studio.vo .rz,#studio.vo .side>.note,#studio.vo .tabs,#studio.vo #s-parts,#studio.vo #s-out,#studio.vo #s-code,#studio.vo #s-anim,#studio.vo #s-tool,#studio.vo #s-name,#studio.vo .bar>span,#studio.vo #s-run,#studio.vo #s-view{display:none!important}
+#studio.vo .pal,#studio.vo .ws,#studio.vo .rz,#studio.vo .side>.note,#studio.vo .tabs,#studio.vo #s-parts,#studio.vo #s-out,#studio.vo #s-code,#studio.vo #s-anim,#studio.vo #s-tool,#studio.vo #s-mkt,#studio.vo #s-name,#studio.vo .bar>span,#studio.vo #s-run,#studio.vo #s-view{display:none!important}
 #studio.vo .who>.btn:not(#s-play):not(#s-stop):not(#s-fs):not(#s-theme):not(#s-back){display:none!important}
 
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
@@ -665,14 +665,57 @@ html.mob #hotbar button{width:48px!important;height:48px!important;font-size:.6r
 .tbw{color:#c2321f;font-weight:800}
 .tbp{font-weight:800;color:#17803d;font-size:.8rem}
 .tbwarn{border:1px solid #c2321f;background:rgba(194,50,31,.08);border-radius:8px;padding:6px 10px;font-size:.85rem}
+
+/* ===== Studio polish: tidier tabs, panels and Properties ===== */
+.tabs{gap:3px;padding:4px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.08);flex-wrap:nowrap;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:34px;padding:0 10px;border:0;border-radius:9px;font-size:.78rem;letter-spacing:.01em;color:var(--muted);white-space:nowrap}
+.tabs button:hover{color:var(--ink);background:rgba(127,127,127,.16)}
+.tabs button.on{color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.pnl{border-radius:12px;padding:10px}
+#studio .bar{border-radius:14px;padding:10px 14px;gap:10px}
+.pal{border-radius:12px}.ws{border-radius:12px}
+/* Properties: every setting is one tidy row, grouped in sections */
+#p-props{display:flex;flex-direction:column;gap:0}
+#p-props>label,#p-props .psec label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px;margin:0;padding:6px 2px;font-size:.78rem;font-weight:700;border-bottom:1px solid rgba(127,127,127,.12)}
+#p-props .psec label:last-child{border-bottom:0}
+#p-props>label>input:not([type=checkbox]):not([type=range]):not([type=color]),#p-props>label>select,#p-props>label>textarea,#p-props>label>.v3,
+#p-props .psec label>input:not([type=checkbox]):not([type=range]):not([type=color]),#p-props .psec label>select,#p-props .psec label>textarea,#p-props .psec label>.v3{flex:1 1 56%;min-width:0;max-width:100%}
+#p-props label>input[type=range]{flex:1 1 56%;min-width:80px}
+#p-props label>input[type=color]{flex:0 0 54px;width:54px;height:30px;margin-left:auto}
+#p-props label>input[type=checkbox]{margin:0;width:18px;height:18px;flex:none}
+#p-props label>b{float:none;margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+#p-props .ph{order:9;flex:0 0 100%;font-size:.68rem;font-weight:600;color:var(--muted);line-height:1.3}
+#p-props>label:first-child{padding:2px 2px 8px;margin-bottom:6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:0}
+#p-props>label:first-child>input{font-size:1rem;font-weight:800;min-height:38px;text-transform:none;letter-spacing:0;color:var(--ink)}
+#p-props .note{margin:6px 2px;font-size:.72rem;line-height:1.35}
+#p-props>.btn,#p-props .psec>.btn{margin:6px 0 2px;align-self:flex-start}
+.psec{margin:6px 0;border-radius:12px;padding:0 12px 6px;background:rgba(127,127,127,.06);border-color:rgba(127,127,127,.22)}
+.psec>summary{margin:0 -12px 2px;padding:9px 12px;font-size:.7rem;letter-spacing:.1em;border-radius:12px}
+.psec>summary:hover{color:var(--ink)}
+.psec[open]>summary{border-bottom:1px solid rgba(127,127,127,.16);margin-bottom:4px}
+/* Marketplace tab */
+.caadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.07)}
+.caadd b{flex:1 0 100%;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.caadd input{flex:1 1 120px;min-width:0}
+.caseg{display:flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.08)}
+.caseg button{border:0;background:none;border-radius:8px;min-height:28px;padding:0 10px;font-weight:800;font-size:.76rem;color:var(--muted);cursor:pointer}
+.caseg button.on{background:#00b06f;color:#fff}
+.cac{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper)}
+.cath{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--muted);background:repeating-conic-gradient(rgba(127,127,127,.22) 0 25%,transparent 0 50%) 50%/14px 14px}
+.cath img{width:100%;height:100%;object-fit:contain}
+.cabd{position:absolute;left:6px;top:6px;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;background:rgba(10,12,30,.82);color:#fff}
+.cabd.pub{color:#6bf0a6}.cabd.priv{color:#ffb4a8}
+.cai{padding:6px 8px 2px;display:flex;flex-direction:column;min-width:0;font-size:.8rem}.cai b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cai small{color:var(--muted)}
+.caa{display:flex;flex-direction:column;gap:4px;padding:6px 8px 8px}.caa .btn{width:100%}
+.hint.bad{color:#e5533d}.hint.ok{color:#17a368}
 </style>
 </head>
 <body>
 <main id="studio" class="screen">
   <header class="bar">
-    <div class="logo sm"><span class="blk b1"></span><span class="blk b2"></span><span class="blk b3"></span><h1>BrixBlox Studio</h1><small id="bb-who" style="opacity:.6;margin-left:6px">build 2026-11-16 toolbox v1</small></div>
+    <div class="logo sm"><span class="blk b1"></span><span class="blk b2"></span><span class="blk b3"></span><h1>BrixBlox Studio</h1><small id="bb-who" style="opacity:.6;margin-left:6px">build 2026-12-02 creator marketplace v1</small></div>
     <input id="s-name" class="sname" maxlength="30" aria-label="Project name">
-    <div class="who"><button id="s-play" class="btn small" type="button">&#9654; Play</button><button id="s-run" class="btn ghost small" type="button">{ } Run code</button><button id="s-stop" class="btn ghost small" type="button" disabled="">&#9632; Stop</button><select id="s-view" class="sview fsonly" aria-label="Panel"><option value="out">Output</option><option value="code">Code</option><option value="anim">Animator</option><option value="tool">Toolbox</option><option value="parts">No panel</option></select><button id="s-phone" class="btn ghost small" type="button" title="Preview the stage as a phone screen and see where the phone controls sit">&#128241; Phone view</button><button id="s-fs" class="btn ghost small" type="button">&#9974; Fullscreen</button><button id="s-theme" class="btn ghost small" type="button">Light / Dark</button><button id="s-back" class="btn ghost small" type="button">&larr; BrixBlox</button></div>
+    <div class="who"><button id="s-play" class="btn small" type="button">&#9654; Play</button><button id="s-run" class="btn ghost small" type="button">{ } Run code</button><button id="s-stop" class="btn ghost small" type="button" disabled="">&#9632; Stop</button><select id="s-view" class="sview fsonly" aria-label="Panel"><option value="out">Output</option><option value="code">Code</option><option value="anim">Animator</option><option value="tool">Toolbox</option><option value="mkt">Marketplace</option><option value="parts">No panel</option></select><button id="s-phone" class="btn ghost small" type="button" title="Preview the stage as a phone screen and see where the phone controls sit">&#128241; Phone view</button><button id="s-fs" class="btn ghost small" type="button">&#9974; Fullscreen</button><button id="s-theme" class="btn ghost small" type="button">Light / Dark</button><button id="s-back" class="btn ghost small" type="button">&larr; BrixBlox</button></div>
   </header>
   <div class="sgrid">
     <aside id="s-pal" class="pal panel" aria-label="Block palette"></aside>
@@ -680,7 +723,7 @@ html.mob #hotbar button{width:48px!important;height:48px!important;font-size:.6r
     <aside class="side">
       <div class="cvw"><canvas id="s-cv" width="480" height="360" aria-label="Stage"></canvas><span id="rz-l" class="rz l" title="Right-click and drag to resize"></span><span id="rz-r" class="rz r" title="Right-click and drag to resize"></span><div id="chat" hidden=""><button id="chat-tg" type="button" title="Show or hide chat" aria-label="Show or hide chat">💬</button><div id="chat-log"></div><input id="chat-in" maxlength="120" placeholder="Press / to chat" autocomplete="off" aria-label="Chat"></div></div>
       <details class="xhelp"><summary>Camera &amp; tool controls</summary><div class="kl"><kbd>Right mouse + drag</kbd><span>Look around</span><kbd>W A S D</kbd><span>Fly (Q down, E up)</span><kbd>Scroll</kbd><span>Zoom</span><kbd>Click + drag</kbd><span>Move a part or model (R turns it 90&deg; while dragging, T tilts it)</span><kbd>Click a part</kbd><span>Show its move arrows</span><kbd>Hold Tab</kbd><span>With the move tool, the move arrows jump to your mouse so you can grab them where you want (let go and they return)</span><kbd>R / Shift+R</kbd><span>Next / previous tool (move, resize, rotate)</span><kbd>2 / 3 / 4</kbd><span>Jump to move / resize / rotate</span><kbd>Rotate ring</kbd><span>Drag a ring (hold Shift to snap)</span><kbd>Right-drag a bottom corner</kbd><span>Resize the stage</span><kbd>Play</kbd><span>Walk around with WASD and Space</span></div></details>
-      <div class="tabs"><button id="t-out" type="button" class="on">Output</button><button id="t-code" type="button">Code</button><button id="t-parts" type="button">Explorer</button><button id="t-anim" type="button">Animator</button><button id="t-tool" type="button">Toolbox</button></div>
+      <div class="tabs"><button id="t-out" type="button" class="on">Output</button><button id="t-code" type="button">Code</button><button id="t-parts" type="button">Explorer</button><button id="t-anim" type="button">Animator</button><button id="t-tool" type="button">Toolbox</button><button id="t-mkt" type="button">Marketplace</button></div>
       <pre id="s-out" class="pre"></pre><pre id="s-code" class="pre" hidden=""></pre>
       <div id="s-parts" class="pnl" hidden="">
         <div class="tb"><div class="tgrp"><span class="tgl">Add</span><button id="p-add" class="btn small" type="button">+ Part</button><select id="p-shape" class="btn ghost small" aria-label="Add a shape"><option value="">+ Shape</option><option value="cyl">Cylinder</option><option value="sphere">Sphere</option><option value="wedge">Triangle</option></select><select id="p-gui" class="btn ghost small" aria-label="Add a GUI element"><option value="">+ GUI</option><option value="text">Text</option><option value="button">Button</option><option value="frame">Frame</option><option value="image">Image</option></select></div><div class="tgrp"><span class="tgl">Models</span><button id="p-group" class="btn small" type="button">Group</button><button id="p-ungroup" class="btn ghost small" type="button">Ungroup</button><button id="p-union" class="btn small" type="button" title="Ctrl+Shift+G">Union</button><button id="p-split" class="btn ghost small" type="button" title="Ctrl+Alt+U">Split</button></div><div class="tgrp"><span class="tgl">Edit</span><button id="p-copy" class="btn ghost small" type="button">Copy</button><button id="p-paste" class="btn ghost small" type="button">Paste</button><button id="p-dup" class="btn ghost small" type="button">Duplicate</button><button id="p-del" class="btn ghost small" type="button">Delete</button></div><div class="tgrp"><span class="tgl">Rig</span><button id="p-weld" class="btn small" type="button">Weld</button><button id="p-unweld" class="btn ghost small" type="button">Unweld</button><button id="p-rig" class="btn ghost small" type="button" aria-pressed="false">Rig editor</button></div></div>
@@ -688,6 +731,7 @@ html.mob #hotbar button{width:48px!important;height:48px!important;font-size:.6r
         <details class="xhelp"><summary>Building shortcuts</summary><div class="kl"><kbd>P</kbd><span>Add a part in front of you</span><kbd>Ctrl+G</kbd><span>Group into a model</span><kbd>Ctrl+Alt+G</kbd><span>Ungroup</span><kbd>Ctrl+Shift+G</kbd><span>Union into one single part</span><kbd>Ctrl+Alt+U</kbd><span>Split a union back apart</span><kbd>Ctrl+R</kbd><span>Turn the selection 90&deg; (Ctrl+Shift+R the other way)</span><kbd>Ctrl+C / V / D</kbd><span>Copy / paste / duplicate</span><kbd>Backspace</kbd><span>Delete</span><kbd>Ctrl / Shift + click</kbd><span>Add or remove a part or model from the selection (in the 3D view or the Explorer)</span><kbd>Alt+click</kbd><span>Select just one piece of a model</span><kbd>Double-click / Enter</kbd><span>Go inside a model or rig: now every click picks just ONE part (an arm, the head...). Esc comes out</span><kbd>L</kbd><span>Lock or unlock the selection</span><kbd>Arrow keys</kbd><span>Nudge by the snap size (Shift = 4&times;)</span><kbd>PageUp / PageDown</kbd><span>Move up / down</span><kbd>End</kbd><span>Drop onto whatever is under it</span><kbd>Ctrl+A</kbd><span>Select everything</span></div></details><div class="xbar"><input id="p-find" type="search" placeholder="Search the explorer..." aria-label="Search the explorer" autocomplete="off"><button id="p-exp" class="btn ghost small" type="button" title="Open every folder and model">Expand</button><button id="p-col" class="btn ghost small" type="button" title="Close every folder and model">Collapse</button></div><div id="p-list"></div><div id="p-props"></div>
       </div>
       <div id="s-tool" class="pnl tbx" hidden=""></div>
+      <div id="s-mkt" class="pnl tbx" hidden=""></div>
       <div id="s-anim" class="pnl anim" hidden="">
         <div class="an-top">
           <select id="a-sel" aria-label="Animation"></select>
@@ -3333,7 +3377,29 @@ function multiProps(d,ps){const ms=el('select'),ph=el('option','','Choose a mate
   col.oninput=function(){avTouch(ps);ps.forEach(function(q){q.color=col.value;const m=M[q.id];if(m){m.material.color.set(col.value);if(q.mat==='neon')m.material.emissive.set(col.value)}});hl();save()};
   d.append(el('p','note',ps.length+' parts selected. Everything below changes all of them at once.'));
   {const sA=sect(d,'Appearance');sA.append(lab('Material (all selected)',ms),lab('Color (all selected)',col));shineAll(sA,ps,'Shininess (all selected)');trAll(sA,ps,'Transparency (all selected)')}contSel(d)}
-function props(){props0();try{propsExtra()}catch(e){}}
+/* ===== Properties tidy-up =====
+   props() fills #p-props with a mix of sections and loose rows added by many helper functions. tidyProps() runs after it and puts every loose row into a named
+   section (Appearance, Position & size, Physics, Light & glow, Accessory, Gameplay & gear, Organize, More), shortens long labels (the rest goes under the row as a small hint),
+   and puts the sections in a fixed order. It only MOVES existing elements, so every control keeps working. If you add a new Properties row, add a word for it in TIDY_GROUPS. */
+const TIDY_ORDER=['Appearance','Position & size','Physics','Light & glow','Accessory','Gameplay & gear','Organize','More'];
+const TIDY_GROUPS=[['Light & glow',/\blight|glow|neon/i],['Accessory',/accessor|wear it on/i],['Gameplay & gear',/spawn|turned on at|\btags?\b|\bgear\b|hand part|hold pose|item name/i],['Organize',/container|folder/i],['Position & size',/\bshape\b|\bsize\b|position|rotation/i],['Physics',/collision|movable|anchor|squish|weld|solid/i],['Appearance',/material|colou?r|transparen|shin|picture|texture|marketplace/i]];
+function tidyProps(){const d=$('p-props');if(!d||!d.children.length)return;
+  const isSec=function(k){return k.tagName==='DETAILS'&&k.classList.contains('psec')};
+  const kids=Array.prototype.slice.call(d.children),first=kids.findIndex(isSec);
+  /* long labels: "Picture (upload under Assets first, ...)" becomes "Picture" with the rest as a small hint */
+  d.querySelectorAll('label').forEach(function(l){const tn=l.firstChild;if(!tn||tn.nodeType!==3||l.querySelector('.ph'))return;const t=tn.nodeValue,i=t.indexOf(' (');
+    if(i>5&&t.length>30){tn.nodeValue=t.slice(0,i);const s=document.createElement('small');s.className='ph';s.textContent=t.slice(i+1).replace(/^\(|\)$/g,'');l.insertBefore(s,tn.nextSibling)}});
+  if(first>=0){const secs={};kids.forEach(function(k){if(isSec(k))secs[(k.querySelector('summary')||{}).textContent||'']=k});
+    const get=function(t){if(secs[t])return secs[t];const s=sect(d,t);secs[t]=s;return s};
+    let cur='More';
+    kids.forEach(function(k,i){if(i<first||isSec(k))return;
+      const isRow=k.tagName==='LABEL'||k.tagName==='DIV'||k.tagName==='SELECT',txt=(k.firstChild&&k.firstChild.nodeType===3&&k.firstChild.nodeValue.trim())?k.firstChild.nodeValue:String(k.textContent||'').slice(0,90);let g=null;
+      if(isRow)for(let j=0;j<TIDY_GROUPS.length;j++){if(TIDY_GROUPS[j][1].test(txt)){g=TIDY_GROUPS[j][0];break}}
+      if(g)cur=g;get(cur).append(k)});
+    const names=Object.keys(secs).sort(function(a,b){const x=TIDY_ORDER.indexOf(a),y=TIDY_ORDER.indexOf(b);return (x<0?50:x)-(y<0?50:y)});
+    names.forEach(function(n){d.append(secs[n])})}}
+
+function props(){props0();try{propsExtra()}catch(e){}try{tidyProps()}catch(e){console.warn('tidyProps',e)}}
 function props0(){const d=$('p-props');d.replaceChildren();if(selFold&&!sel.length&&!selModel&&!selGui){const ff=foldBy(selFold);if(ff){folderProps(d,ff);return}}{const gg=selGui&&!sel.length&&!selModel&&P.guis.find(function(x){return x.id===selGui});if(gg){guiProps(d,gg);return}}if(!selModel&&!sel.length&&selSvc){svcProps(d);return}if(selModel){const mm=byModel(selModel);if(mm){modelProps(d,mm);return}}{const mp=sel.map(function(id){return byId(id)}).filter(function(q){return q&&!q.stab});if(mp.length>1){multiProps(d,mp);return}}const p=byId(sel[0]);if(!p)return;
   const nm=el('input');nm.value=p.name;let onm=p.name;nm.oninput=function(){p.name=nm.value;save()};nm.onchange=function(){if(!p.parent&&!p.model)renameRefs(onm,p.name);onm=p.name;try{rend()}catch(e){}renderParts()};
   const col=el('input');col.type='color';col.value=p.color;col.oninput=function(){avTouch(p);p.color=col.value;M[p.id].material.color.set(col.value);hl();save()};
@@ -3719,7 +3785,8 @@ function addAsset(kind,f,inline){
     else if(sm){Object.keys(P.assets.images).forEach(function(k){if(k.toLowerCase()===sm)delete P.assets.images[k]});nm=sm==='sun'?'Sun':'Moon'}
     else while(P.assets.images[nm]||P.assets.audio[nm])nm=base+(++n);
     P.assets[col][nm]=rd.result;updSkyTex();save();selSvc='assets';sel=[];selModel=null;renderParts();
-    msg('Added '+kind+' "'+nm+'"'+(kind==='audio'?'. Use it with the play block.':(nm==='Thumbnail'&&kind==='image'?'. It is now the thumbnail of your game.':nm==='Sun'||nm==='Moon'?'. The '+nm.toLowerCase()+' in the sky now uses this image.':'.'))+(gameId?'':' Publish the game to keep it.'))};
+    msg('Added '+kind+' "'+nm+'"'+(kind==='audio'?'. Use it with the play block.':(nm==='Thumbnail'&&kind==='image'?'. It is now the thumbnail of your game.':nm==='Sun'||nm==='Moon'?'. The '+nm.toLowerCase()+' in the sky now uses this image.':'.'))+(gameId?'':' Publish the game to keep it.'));
+    if(kind==='image'){try{caAuto(nm,rd.result)}catch(e){}}};
   rd.readAsDataURL(f)}
 /* ===== Imported meshes (.obj + .mtl, .fbx, .glb) with their textures =====
    A mesh and its texture images are packed into one JSON file {fmt,main,mtl,tex}. It is stored like big audio (in this browser's file store, "idb:" in the game)
@@ -6924,7 +6991,7 @@ function svcProps(d){const s=SV.find(function(x){return x.k===selSvc});if(!s)ret
   else if(s.k==='scripts'){P.scripts.forEach(function(sc){const h=sc[0],D=BD[h.t];d.append(el('p','note',(D.hat?(KW[h.t]||h.t)+' '+h.a.join(' '):'Loose blocks')+'  —  '+(sc.length-(D.hat?1:0))+' block(s)'))});
     if(!P.scripts.length)d.append(el('p','empty','No scripts yet.'))}
   else if(s.k==='itemservice'){d.append(el('p','note','All your items live here. To make one, go to Assets, right-click a mesh and press Create item. Give it to a player with the "give item" block.'));itemRows(d)}
-  else if(s.k==='assets'){const r=el('div','tb');r.append(mb('Upload image','',function(){pickFile('image')}),mb('Upload audio','',function(){pickFile('audio')}),mb('Newgrounds audio','',openNg),mb('Freesound audio','',openFs),mb('Sound effects','',function(){sfxOpen=!sfxOpen;renderParts()}),mb('Import mesh','',pickMesh));d.append(r);if(sfxOpen)sfxPanel(d);
+  else if(s.k==='assets'){const r=el('div','tb');r.append(mb('Upload image','',function(){pickFile('image')}),mb('Upload audio','',function(){pickFile('audio')}),mb('Newgrounds audio','',openNg),mb('Freesound audio','',openFs),mb('Sound effects','',function(){sfxOpen=!sfxOpen;renderParts()}),mb('Import mesh','',pickMesh),mb('Marketplace','',function(){setTab('mkt')}));d.append(r);if(sfxOpen)sfxPanel(d);
     d.append(el('p','note','Meshes: pick a .obj, .fbx or .glb file together with its texture pictures (png or jpg) in one go. For an .obj also pick its .mtl file. Up to 24 MB per mesh. Big pictures are shrunk to 1024 pixels. Press Place in game to add it, then change its Texture in the part properties.'));
     d.append(el('p','note','Images: up to 2 MB each. Audio: up to 200 MB per file and about 1000 MB per game (online storage may allow less, see your Supabase storage limit). Play sounds with the blocks "play _" (loops), "play _ once until done" and "stop audio _". Name an image Sun or Moon to change the sun or moon in the sky (the clouds are fixed and cannot be replaced). Other images are stored for objects and GUIs later. Sounds are sent online with the game when it is saved so you can hear them on other computers (big sounds need the one-time Supabase storage bucket named game-audio).'));
     const rows=function(col,kind){const ks=Object.keys(P.assets[col]);if(!ks.length)d.append(el('p','empty','Nothing here yet.'));
@@ -7423,14 +7490,97 @@ function animOn(){return curTab==='anim'&&!playing}
 (function(){const ok=function(e){const t=e.target;return t&&t.closest&&t.closest('#s-anim')&&!(t.closest('input,textarea,select'))};
   document.addEventListener('selectstart',function(e){if(ok(e))e.preventDefault()},true);
   document.addEventListener('dragstart',function(e){if(ok(e))e.preventDefault()},true)})();
-function setTab(k){setTab0(k);try{renderGui()}catch(e){}if(k==='tool'){try{tbShow()}catch(e){console.error(e)}}}
+function setTab(k){setTab0(k);try{renderGui()}catch(e){}if(k==='tool'){try{tbShow()}catch(e){console.error(e)}}if(k==='mkt'){try{caShow()}catch(e){console.error(e)}}}
 function setTab0(k){const was=animOn();curTab=k;
-  ['out','code','parts','anim','tool'].forEach(function(j){$('t-'+j).classList.toggle('on',j===k);$('s-'+j).hidden=fsOn?(j==='parts'?false:j!==k):j!==k});
+  ['out','code','parts','anim','tool','mkt'].forEach(function(j){$('t-'+j).classList.toggle('on',j===k);$('s-'+j).hidden=fsOn?(j==='parts'?false:j!==k):j!==k});
   $('s-view').value=k;$('s-parts').querySelector('.tb').style.display=k==='anim'?'none':'';$('p-props').style.display=k==='anim'?'none':'';
   if(k==='anim'){if(rigOn)$('p-rig').click();if(!was)camSave={x:cam.x,y:cam.y,z:cam.z,yaw:cam.yaw,pit:cam.pit};const p=sel.length?byId(sel[0]):null;let r=p&&rootOf(p);if(!(r&&kids(r).length)){const av=byId(P.avId);r=av?rootOf(av):null}animSelect(r&&kids(r).length?r:null);preview()}
   else if(was){animHover(null);animT=null;animTs=[];aPlay=false;animPlayBtn();live={};stagePrev=null;stageApply();if(camSave){Object.assign(cam,camSave);camSave=null}preview();buildEdit()}}
-['out','code','parts','anim','tool'].forEach(function(k){$('t-'+k).onclick=function(){setTab(k)}});
+['out','code','parts','anim','tool','mkt'].forEach(function(k){$('t-'+k).onclick=function(){setTab(k)}});
 $('s-view').onchange=function(){setTab(this.value)};
+
+/* ===== Creator Marketplace in Studio (Marketplace tab) =====
+   NOTE FOR FUTURE AIs: pictures live in the Supabase table creator_assets (brixblox-creator.sql, shown on the main site under Creator).
+   vis 'private' = only the owner can use it, 'public' = anyone can use its numeric id. Every image uploaded in Studio (Assets > Upload image) is also saved there
+   automatically as PRIVATE (src 'studio') by caAuto(), so it shows in the owner's Creator inventory. "Add to game" copies the picture into the game's images
+   (P.assets.images), so every existing block / texture feature works with it and the game keeps working even if the asset is later deleted or made private.
+   P.assets.cid[imageName] remembers which marketplace id an image came from. */
+const CA_T='creator_assets',CA_LIST='id,owner_id,owner_name,name,tag,descr,vis,src,thumb,uses,created_at',CA_SENT='brixblox-ca-sent';
+let caView='mine',caQ='',caRows=[],caBusy=false,caAt=0,caSetup=false,caNote='',caBad=false;
+function caOn(){return !!(sb&&ME&&!ME.demo)}
+function caMine(r){return !!(ME&&r&&r.owner_id===ME.id)}
+function caSay(t,bad){caNote=t||'';caBad=!!bad;const m=$('ca-msg');if(m){m.textContent=caNote;m.className='hint'+(t?(bad?' bad':' ok'):'')}}
+function caId(v){const m=/(\d{4,})/.exec(String(v||''));return m?m[1]:''}
+function caCopy(txt,ok){const done=function(){caSay(ok||'Copied.',false)};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(String(txt)).then(done,fb);return}}catch(e){}fb();
+  function fb(){const t=document.createElement('textarea');t.value=String(txt);t.style.cssText='position:fixed;left:-999px;top:0';document.body.append(t);t.select();try{document.execCommand('copy');done()}catch(e){caSay('Could not copy. Select the ID and copy it by hand.',true)}t.remove()}}
+async function caLoad(){if(!caOn()){caRows=[];caAt=Date.now();caDraw();return}
+  caBusy=true;caSetup=false;caDraw();
+  try{let q=sb.from(CA_T).select(CA_LIST).order('created_at',{ascending:false}).limit(300);q=caView==='mine'?q.eq('owner_id',ME.id):q.eq('vis','public');
+    const r=await withTimeout(q,15000,'The marketplace did not answer in time.');if(r.error)throw r.error;caRows=r.data||[]}
+  catch(e){caRows=[];if(tbMissing(e))caSetup=true;else caSay('Could not load the marketplace: '+((e&&e.message)||e),true)}
+  caBusy=false;caAt=Date.now();caDraw()}
+function caShow(){caDraw();if(!caAt||Date.now()-caAt>30000)caLoad()}
+function caCard(r){const c=el('div','cac'),th=el('div','cath');
+  if(r.thumb){const i=el('img');i.src=r.thumb;i.alt='';th.append(i)}else th.append(el('span','','\u25A3'));
+  if(caMine(r))th.append(el('span','cabd '+(r.vis==='public'?'pub':'priv'),r.vis==='public'?'Public':'Private'));
+  const nm=el('b','',r.name),sm=el('small','','ID '+r.id+(caMine(r)?'':' \u00B7 '+r.owner_name)),acts=el('div','caa');
+  acts.append(mb('Add to game','',function(){caAdd(r.id)}),mb('Copy ID','ghost',function(){caCopy(r.id,'Copied ID '+r.id)}));
+  if(caMine(r))acts.append(mb(r.vis==='public'?'Make private':'Make public','ghost',function(){caVis(r)}));
+  c.append(th,el('div','cai'),acts);c.querySelector('.cai').append(nm,sm);return c}
+async function caVis(r){const to=r.vis==='public'?'private':'public';
+  if(to==='public'&&!confirm('Make "'+r.name+'" public? Anyone will be able to find it and use its ID.'))return;
+  const q=await sb.from(CA_T).update({vis:to}).eq('id',r.id);if(q.error){caSay('Could not change that: '+q.error.message,true);return}
+  r.vis=to;caSay(to==='public'?'It is public now. Anyone can use ID '+r.id+'.':'It is private now. Only you can use it.',false);caDraw()}
+/* Copies a marketplace picture into this game's images. */
+async function caAdd(idv){const id=caId(idv);if(!id){caSay('Type the asset ID (a number like 1000001).',true);return}
+  if(!caOn()){caSay('Sign in with an online account to use the marketplace.',true);return}
+  caSay('Getting asset '+id+'...',false);
+  let r;try{const q=await withTimeout(sb.from(CA_T).select('id,owner_id,owner_name,name,vis,data').eq('id',id).maybeSingle(),20000,'The marketplace did not answer in time.');if(q.error)throw q.error;r=q.data}
+  catch(e){caSay(tbMissing(e)?'The marketplace is not set up yet. The site owner needs to run brixblox-creator.sql in Supabase.':'Could not get it: '+((e&&e.message)||e),true);return}
+  if(!r||!r.data){caSay('No asset with ID '+id+'. It may be private (only its owner can use it) or it was deleted.',true);return}
+  if(r.vis!=='public'&&r.owner_id!==ME.id){caSay('That asset is private.',true);return}
+  if(!/^data:image\//i.test(r.data)){caSay('That asset is not a picture.',true);return}
+  if(assetBytes()+r.data.length>ASSET_TOTAL){caSay('Your game is full. Delete an image or sound first (about 4 MB total).',true);return}
+  const have=P.assets.cid||(P.assets.cid={});let old=Object.keys(have).find(function(k){return String(have[k])===String(r.id)&&P.assets.images[k]});
+  if(old){caSay('"'+old+'" in this game is already asset '+r.id+'.',false);selSvc='assets';sel=[];selModel=null;renderParts();return}
+  const base=String(r.name).replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||'Asset';let nm=base,n=1;
+  if(/^(clouds?|sun|moon|thumbnail)$/i.test(nm))nm=base+'Img';
+  while(P.assets.images[nm]||P.assets.audio[nm])nm=base+(++n);
+  P.assets.images[nm]=r.data;have[nm]=r.id;updSkyTex();save();
+  if(r.owner_id!==ME.id){try{sb.rpc('creator_asset_use',{p_id:r.id}).then(function(){},function(){})}catch(e){}}
+  caSay('Added "'+nm+'" to your game (asset '+r.id+'). Find it under Assets in the Explorer, or pick it as a Picture in a part\'s properties.'+(gameId?'':' Publish the game to keep it.'),false);
+  msg('Added picture "'+nm+'" from the marketplace.');renderParts()}
+/* Every picture uploaded in Studio also goes to the owner's Creator inventory as private (once per picture). */
+function caFp(d){return d.length+':'+d.slice(60,100)+d.slice(-40)}
+function caSent(){try{const o=JSON.parse(store.get(CA_SENT)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function caThumbOf(d){return new Promise(function(res){const im=new Image();im.onerror=function(){res('')};im.onload=function(){try{const w=im.naturalWidth||1,h=im.naturalHeight||1,k=Math.min(1,192/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res('')}};im.src=d})}
+async function caAuto(nm,data){if(!caOn()||!data||data.length>3100000)return;
+  const fp=caFp(data),sent=caSent();let id=sent[ME.id+':'+fp];
+  if(!id){try{const th=await caThumbOf(data);
+    const q=await sb.from(CA_T).insert({owner_id:ME.id,owner_name:ME.username,name:String(nm).slice(0,40),tag:'decal',descr:'',vis:'private',src:'studio',data:data,thumb:th}).select('id').single();
+    if(q.error){if(!tbMissing(q.error))console.warn('Creator inventory',q.error.message);return}
+    id=q.data.id;sent[ME.id+':'+fp]=id;const ks=Object.keys(sent);if(ks.length>300)delete sent[ks[0]];store.set(CA_SENT,JSON.stringify(sent))}catch(e){return}}
+  (P.assets.cid||(P.assets.cid={}))[nm]=id;save();caAt=0;
+  const m=$('p-msg');if(m)m.textContent+=' Also saved to your Creator inventory as private (ID '+id+').'}
+function caDraw(){const R=$('s-mkt');if(!R)return;R.replaceChildren();
+  const add=el('div','caadd'),ai=el('input');ai.placeholder='Asset ID, e.g. 1000001';ai.setAttribute('aria-label','Asset ID');ai.inputMode='numeric';
+  const ab=mb('Add to game','',function(){caAdd(ai.value)});ai.onkeydown=function(e){if(e.key==='Enter')ab.click()};
+  add.append(el('b','','Use an asset by ID'),ai,ab);R.append(add);
+  const bar=el('div','tbbar'),sg=el('div','caseg');
+  [['mine','My inventory'],['public','Marketplace']].forEach(function(o){const b=el('button',caView===o[0]?'on':'',o[1]);b.type='button';b.onclick=function(){if(caView===o[0])return;caView=o[0];caLoad()};sg.append(b)});
+  const sr=el('input');sr.type='search';sr.placeholder='Search...';sr.value=caQ;sr.setAttribute('aria-label','Search assets');sr.oninput=function(){caQ=sr.value;caGrid()};
+  const rf=mb('\u21BB','ghost',function(){caLoad()});rf.title='Refresh the list';
+  const up=mb('\u2B06 Upload picture','ghost',function(){pickFile('image')});up.title='Upload a picture from your computer. It is added to this game and saved to your inventory as private.';
+  bar.append(sg,sr,rf,up);R.append(bar);
+  const m=el('p','hint');m.id='ca-msg';R.append(m);caSay(caNote,caBad);
+  const g=el('div','tbgrid');g.id='ca-grid';R.append(g);caGrid()}
+function caGrid(){const g=$('ca-grid');if(!g)return;g.replaceChildren();
+  if(!caOn()){g.append(el('p','tbwarn','Sign in with an online BrixBlox account to use the marketplace.'));return}
+  if(caSetup){g.append(el('p','tbwarn','The Creator marketplace is not set up yet. The site owner needs to run brixblox-creator.sql once in Supabase (SQL Editor).'));return}
+  if(caBusy){g.append(el('p','note','Loading...'));return}
+  const q=caQ.trim().toLowerCase(),rows=caRows.filter(function(r){return !q||(r.name+' '+r.owner_name+' '+r.id).toLowerCase().indexOf(q)>=0});
+  if(!rows.length){g.append(el('p','note',caRows.length?'No matches.':caView==='mine'?'Your inventory is empty. Upload a picture here, or on the Creator page of the main site. Pictures you upload in Studio land here as private.':'Nothing public yet.'));return}
+  rows.forEach(function(r){g.append(caCard(r))})}
 
 /* ===== Toolbox: people upload models they made (parts, models, rigs and every script on them); everyone can browse them, read every script on its own, and insert them into their game ===== */
 const TB_T='toolbox_models',TB_LOCAL='brixblox-toolbox-local';
@@ -7751,7 +7901,7 @@ function propsExtra(){const d=$('p-props');if(selGui||animOn()||(!sel.length&&!s
   const tp=ps.filter(texOK);
   if(tp.length){const is=el('select');[['','None']].concat(Object.keys(P.assets.images).map(function(n){return [n,n]})).forEach(function(o){const op=el('option','',o[1]);op.value=o[0];is.append(op)});
     const cur=tp[0].tex&&P.assets.images[tp[0].tex]&&tp.every(function(q){return q.tex===tp[0].tex})?tp[0].tex:'';is.value=cur;is.onchange=function(){applyTex(tp,is.value)};
-    d.append(lab('Picture (upload under Assets first, the colour is ignored while one is set)',is))}
+    d.append(lab('Picture (upload under Assets first, the colour is ignored while one is set)',is));d.append(mb('Get a picture from the Marketplace','ghost',function(){setTab('mkt')}))}
   const root=ps.filter(function(q){return !q.av});
   if(root.length){const key=svcOf(root[0]),fs=(P.folders||[]).filter(function(f){return (f.svc||'world')===key}),fsel=el('select');
     [['','No folder']].concat(fs.map(function(f){return [f.id,f.name]})).forEach(function(o){const op=el('option','',o[1]);op.value=o[0];fsel.append(op)});
@@ -7763,7 +7913,7 @@ function applyTex(ps,k){const ok=ps.filter(texOK);if(!ok.length){msg('That canno
   ok.forEach(function(p){if(k)p.tex=k;else delete p.tex});msg(k?'Put "'+k+'" on '+ok.length+' part(s).':'Picture removed.');all()}
 function imgDlg(c){const tg=c.t==='model'?partsOf(c.id):[byId(c.id)].filter(Boolean);if(!tg.length)return;
   mdl('Pick a picture for '+ctxName(c),function(d,close){const ks=Object.keys(P.assets.images);
-    if(!ks.length){d.append(el('p','','No pictures yet. Upload one under Assets in the Explorer first.'));const r=el('div','tb');r.append(mb('Upload image','',function(){close();pickFile('image')}));d.append(r);return}
+    if(!ks.length){d.append(el('p','','No pictures yet. Upload one, or add one from the Marketplace by its ID.'));const r=el('div','tb');r.append(mb('Upload image','',function(){close();pickFile('image')}),mb('Marketplace','ghost',function(){close();setTab('mkt')}));d.append(r);return}
     const g=el('div','');g.style.cssText='display:flex;flex-wrap:wrap;gap:8px;max-height:50vh;overflow:auto';
     const add=function(k){const b=el('button','btn small ghost');b.type='button';b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px;width:92px;padding:6px;height:auto';
       if(k){const im=el('img');im.src=P.assets.images[k];im.alt=k;im.style.cssText='width:72px;height:72px;object-fit:contain';b.append(im)}
