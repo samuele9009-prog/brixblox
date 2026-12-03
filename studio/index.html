@@ -7306,7 +7306,7 @@ function renderParts(){if(rpPend){cancelAnimationFrame(rpPend);rpPend=0}const l=
   function scrRows(id,d){scrOf(id).forEach(function(sc){scrRow(sc,d,false)})}
   function prow(p,d,w){const rig=!p.parent&&kids(p).length,bds=[];if(rig)bds.push(hum(p)?'Humanoid':'Rig');if(p.locked)bds.push('\uD83D\uDD12 locked');(p.tags||[]).forEach(function(t){bds.push('#'+t)});
     xrow({d:d,ic:rig?'\u263A':'\u25A2',icc:rig?'#2fa95a':'#3b82f6',nm:(w?'\u21B3 ':'')+p.name,bd:bds,on:sel.indexOf(p.id)>=0,
-      go:function(e){pick(p.id,e.ctrlKey||e.shiftKey||e.metaKey,true)},plus:{t:'part',id:p.id},dragT:'part',dragId:p.id,drop:{t:'part',id:p.id}});
+      go:function(e){pick(p.id,e.ctrlKey||e.shiftKey||e.metaKey,true)},plus:{t:'part',id:p.id},dragT:'part',dragId:p.id,drop:{t:'part',id:p.id}}).dataset.pid=p.id;
     scrRows(p.id,d+1);kids(p).forEach(function(c){prow(c,d+1,true)})}
   function plain(t,fn,ic,icc,d){xrow({d:d||1,ic:ic||'\u2022',icc:icc,nm:t,dim:1,go:fn})}
   function listIn(key){let n=0;
@@ -7342,7 +7342,7 @@ function renderParts(){if(rpPend){cancelAnimationFrame(rpPend);rpPend=0}const l=
     else if(s.k==='assets'){const im=Object.keys(P.assets.images),au=Object.keys(P.assets.audio),ms=Object.keys(P.assets.meshes||{});im.forEach(function(n){plain(n,go,'\u25A7','#2f78d0')});au.forEach(function(n){plain(n,go,'\u266A','#a3a31c')});ms.forEach(function(n){plain(n,go,'\u25C8','#8a5cf6')});if(!im.length&&!au.length&&!ms.length)plain('(nothing uploaded yet)',go)}});
   try{xFilter()}catch(e){}
   /* keep the Explorer where it was, and when the selected part is out of view scroll the list (only the list) to it */
-  try{l.scrollTop=keepTop;const on=l.querySelector('.exr.on:not(.svc)');
+  try{l.scrollTop=keepTop;const on=(sel.length&&l.querySelector('.exr[data-pid="'+sel[0]+'"]'))||l.querySelector('.exr.on:not(.svc)');
     if(on&&!on.hidden){const lr=l.getBoundingClientRect(),rr=on.getBoundingClientRect();
       if(rr.height&&lr.height){if(rr.top<lr.top+4)l.scrollTop-=lr.top+4-rr.top;else if(rr.bottom>lr.bottom-4)l.scrollTop+=rr.bottom-lr.bottom+4}}}catch(e){}
   props();joints();try{renderGui()}catch(e){}}
