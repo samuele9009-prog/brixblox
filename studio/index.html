@@ -8190,7 +8190,7 @@ function ask(text,yes,fn){mdl('Are you sure?',function(c,close){c.append(el('p',
 const statEl=el('span','','');statEl.style.cssText='font-size:.8rem;font-weight:700;white-space:nowrap';
 function updateStat(){statEl.textContent=gameId&&gameDraft?'Draft - saved in Studio, not on the website yet (press Publish)':gameId?'Published ('+(gameVis==='public'?'Public':'Private')+')'+(!sb?' - NOT live: not connected online (reload this page)':cloudErr?' - NOT live, upload failed'+(cloudWhy?': '+cloudWhy:''):PEND?' - saved here, not live yet':(liveAt?' - live since '+liveAt:'')):'Unpublished - not saved';statEl.style.color=gameId&&(gameDraft||(sb&&!cloudErr&&!PEND))?'#4be3a0':'#ffb347';
   if(saveFail)try{shrinkAllPics()}catch(e){}
-  if(saveFail){statEl.textContent='NOT SAVED in this browser (storage is full) - press Update/Publish now to keep your work online';statEl.style.color='#ff6b6b';
+  if(saveFail){const safe=!!(gameId&&!gameDraft&&sb&&!cloudErr&&!PEND&&liveAt);statEl.textContent=safe?'Saved online (live since '+liveAt+'). This browser copy is full - delete old games or big pictures to fix it':'NOT SAVED in this browser (storage is full) - press Update/Publish now to keep your work online';statEl.style.color=safe?'#ffb347':'#ff6b6b';
     /* hover for what is using the space */
     try{const mb1=function(n){return (n/1048576).toFixed(1)+' MB'},im=(P&&P.assets&&P.assets.images)||{},top=Object.keys(im).map(function(k){return [k,String(im[k]).length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4),
         L=glib(),gs=Object.keys(L).map(function(k){return [(L[k].name||k)+(k===gameId?' (this game)':''),String(L[k].data||'').length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4);
