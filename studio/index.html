@@ -3404,7 +3404,7 @@ function multiProps(d,ps){const ms=el('select'),ph=el('option','','Choose a mate
   const col=el('input');col.type='color';col.value=ps[0].color;
   col.oninput=function(){avTouch(ps);ps.forEach(function(q){q.color=col.value;const m=M[q.id];if(m){m.material.color.set(col.value);if(q.mat==='neon')m.material.emissive.set(col.value)}});hl();save()};
   d.append(el('p','note',ps.length+' parts selected. Everything below changes all of them at once.'));
-  {const sA=sect(d,'Appearance');sA.append(lab('Material (all selected)',ms),lab('Color (all selected)',col));shineAll(sA,ps,'Shininess (all selected)');trAll(sA,ps,'Transparency (all selected)')}contSel(d)}
+  {const sA=sect(d,'Appearance');sA.append(lab('Material (all selected)',ms),lab('Color (all selected)',col));shineAll(sA,ps,'Shininess (all selected)');trAll(sA,ps,'Transparency (all selected)');if(ps.some(function(q){return q.shape==='mesh'}))texPicker(sA,ps)}contSel(d)}
 /* ===== Properties tidy-up =====
    props() fills #p-props with a mix of sections and loose rows added by many helper functions. tidyProps() runs after it and puts every loose row into a named
    section (Appearance, Position & size, Physics, Light & glow, Accessory, Gameplay & gear, Organize, More), shortens long labels (the rest goes under the row as a small hint),
@@ -4177,18 +4177,48 @@ function meshTexFile(p,f){
     let base=f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||'Texture';
     if(/^(clouds?|sun|moon|thumbnail)$/i.test(base))base='Tex'+base;/* those names are special (sky and game picture) */
     let nm=base,n=1;while(P.assets.images[nm]||P.assets.audio[nm])nm=base+(++n);
-    P.assets.images[nm]=rd.result;p.mtex=nm;save();
+    P.assets.images[nm]=rd.result;meshTargets([p]).forEach(function(q){q.mtex=nm});save();
     try{rebuildParts()}catch(e){}try{renderParts()}catch(e){}try{props()}catch(e){}
-    msg('Texture "'+nm+'" added and put on the mesh.'+(gameId?'':' Publish the game to keep it.'))};
+    msg('Texture "'+nm+'" added and put on '+(meshTargets([p]).length>1?meshTargets([p]).length+' meshes':'the mesh')+'.'+(gameId?'':' Publish the game to keep it.'))};
   picRead(rd,f)}
+
+/* ===== Texture picker for meshes: type a marketplace asset ID, or click any asset in the little browser under it. Works on every selected mesh at once. ===== */
+function meshTargets(ps){const o=[];(ps||[]).forEach(function(q){if(q&&q.shape==='mesh'&&o.indexOf(q)<0)o.push(q)});sel.forEach(function(id){const q=byId(id);if(q&&q.shape==='mesh'&&o.indexOf(q)<0)o.push(q)});return o}
+function texApply(ps,name){const t=meshTargets(ps);if(!t.length){msg('Select a mesh first.');return}
+  t.forEach(function(q){if(name)q.mtex=name;else delete q.mtex});save();try{rebuildParts()}catch(e){}try{renderParts()}catch(e){}try{props()}catch(e){}
+  msg(name?'Put "'+name+'" on '+(t.length>1?t.length+' meshes':'the mesh')+'.':'Back to the original texture on '+(t.length>1?t.length+' meshes':'the mesh')+'.')}
+(function(){const st=document.createElement('style');st.textContent='.texpk{margin:8px 0;padding:8px;border-radius:10px;background:rgba(127,127,127,.12)}.texpk .texh{font-weight:800;margin-bottom:6px}.texpk .texr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.texpk .texr input{flex:1;min-width:120px}.texpk details{margin:4px 0}.texpk summary{cursor:pointer;font-weight:700;font-size:.82rem}.texgrid{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;max-height:150px;overflow:auto}.texth{width:44px;height:44px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#222;cursor:pointer}.texth img{width:100%;height:100%;object-fit:cover;display:block}.texth.on{border-color:#2f9bff}.texchip{padding:3px 8px;border-radius:12px;border:0;cursor:pointer;font:inherit;font-size:.76rem;font-weight:700}.texbig{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;color:#fff}.texbig img{max-width:92vw;max-height:76vh;border-radius:8px;background:#222}.texdrop{outline:2px dashed #2f9bff}'
+  document.head.append(st)})();
+function assetBig(kind,nm,use){const ov=document.createElement('div');ov.className='texbig';
+  const done=function(){ov.remove();removeEventListener('keydown',kd,true)},kd=function(e){if(e.key==='Escape'){e.stopPropagation();done()}};addEventListener('keydown',kd,true);
+  ov.onclick=function(e){if(e.target===ov)done()};
+  const cap=el('div','',nm);cap.style.cssText='font-weight:800;font-size:1.05rem';
+  if(kind==='image'){const im=new Image();im.alt=nm;im.src=P.assets.images[nm]||'';im.onload=function(){cap.textContent=nm+'  -  '+im.naturalWidth+' x '+im.naturalHeight};ov.append(im)}
+  else if(kind==='sound'){const a=document.createElement('audio');a.controls=true;try{a.src=audioSrc(nm)||''}catch(e){}ov.append(a)}
+  else{const v=(P.assets.meshes||{})[nm];cap.textContent=nm+(v&&bigRef(v)?'  -  mesh, '+(bigSize(v)/1048576).toFixed(1)+' MB':'  -  mesh')}
+  ov.append(cap);const r=el('div','tb');
+  if(use)r.append(mb('Use on selected mesh'+(meshTargets([]).length>1?'es':''),'',function(){done();use()}));
+  r.append(mb('Close','ghost',done));ov.append(r);document.body.append(ov)}
+function texPicker(d,ps){const T=function(){return meshTargets(ps)},n=T().length,box=el('div','texpk');
+  box.append(el('div','texh','Texture'+(n>1?' - all '+n+' selected meshes':'')));
+  const row=el('div','texr'),ai=el('input');ai.placeholder='Asset ID, e.g. 1000001';ai.setAttribute('aria-label','Texture asset ID');ai.inputMode='numeric';
+  const go=mb('Use ID','',async function(){const v=ai.value.trim();if(!v)return;go.disabled=true;try{const nm=await caAdd(v,true);if(nm&&P.assets.images[nm]){texApply(ps,nm);ai.value=''}}finally{go.disabled=false}});
+  ai.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go.click()}};
+  row.append(ai,go);box.append(row);
+  const row2=el('div','texr'),up=mb('Upload picture','ghost',function(){let bk=null;const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){meshTexFile(T()[0]||ps[0],i.files&&i.files[0]);if(bk)bk()};i.oncancel=function(){if(bk)bk()};bk=fsKeep(function(){i.click()})||null});
+  row2.append(up,mb('Original texture','ghost',function(){texApply(ps,null)}));box.append(row2);
+  /* drop a picture file on the box (does not leave fullscreen like the file dialog can) */
+  box.ondragover=function(e){e.preventDefault();box.classList.add('texdrop')};box.ondragleave=function(){box.classList.remove('texdrop')};
+  box.ondrop=function(e){e.preventDefault();box.classList.remove('texdrop');const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)meshTexFile(T()[0]||ps[0],f)};
+  const im=P.assets.images||{},cid=P.assets.cid||{},cur=(T()[0]||{}).mtex,mk=Object.keys(im).filter(function(k){return cid[k]!=null}),up2=Object.keys(im).filter(function(k){return cid[k]==null});
+  const cat=function(title,names,kind,open){if(!names.length)return;const dt=document.createElement('details');dt.open=!!open;dt.append(el('summary','',title+' ('+names.length+')'));const g=el('div','texgrid');
+    names.forEach(function(nm){let b;if(kind==='image'){b=el('button','texth');b.type='button';b.title=nm;const i=new Image();i.loading='lazy';i.decoding='async';i.alt=nm;i.src=im[nm];b.append(i);if(nm===cur)b.classList.add('on')}else{b=el('button','texchip',nm);b.type='button'}
+      b.onclick=function(){assetBig(kind,nm,kind==='image'?function(){texApply(ps,nm)}:null)};g.append(b)});dt.append(g);box.append(dt)};
+  cat('From marketplace',mk,'image',true);cat('Uploaded pictures',up2,'image',true);cat('Meshes',Object.keys(P.assets.meshes||{}),'mesh',false);cat('Sounds',Object.keys(P.assets.audio||{}),'sound',false);
+  d.append(box)}
 function meshProps(d,p){
   d.append(el('p','note','Imported mesh "'+(p.mesh||'?')+'". Standing on it, bumping into it and clicking it all use its box (the Size above).'));
-  const ts=el('select');[['','Original texture']].concat(Object.keys(P.assets.images).map(function(n){return [n,n]})).forEach(function(o){const op=el('option','',o[1]);op.value=o[0];ts.append(op)});
-  ts.value=p.mtex&&P.assets.images[p.mtex]?p.mtex:'';ts.onchange=function(){if(ts.value)p.mtex=ts.value;else delete p.mtex;save();rebuildParts()};
-  d.append(lab('Texture (the mesh\'s own, or any image from Assets)',ts));
-  const up=el('button','btn ghost small','Upload a texture picture for this mesh');up.type='button';
-  up.onclick=function(){const i=document.createElement('input');i.type='file';i.accept='image/*';let bk=null;i.onchange=function(){meshTexFile(p,i.files&&i.files[0]);if(bk)bk()};i.oncancel=function(){if(bk)bk()};bk=fsKeep(function(){i.click()})||null};
-  d.append(up);
+  texPicker(d,[p]);
   const rb=el('button','btn ghost small','Reset size to the mesh\'s own shape');rb.type='button';
   rb.onclick=function(){const E=MESHI[meshKey((P.assets.meshes||{})[p.mesh]||'')];if(!E||!E.obj){msg('The mesh is still loading.');return}const nz=meshSub(E,p).obj.userData.nz,k=Math.max(p.size[0],p.size[1],p.size[2])/(Math.max(nz[0],nz[1],nz[2])||1);p.size=nz.map(function(x){return Math.max(.2,Math.round(x*k*20)/20)});all();props()};
   d.append(rb)}
@@ -7692,7 +7722,7 @@ async function caAddMesh(r){
     msg('Added mesh "'+nm+'" from the marketplace. Press Place in game to put it in the world.');try{meshPostImport(nm)}catch(e){}
   }catch(e){caSay('Could not add that mesh: '+((e&&e.message)||e),true)}}
 /* Copies a marketplace picture into this game's images. */
-async function caAdd(idv){const id=caId(idv);if(!id){caSay('Type the asset ID (a number like 1000001).',true);return}
+async function caAdd(idv,quiet){const id=caId(idv);if(!id){caSay('Type the asset ID (a number like 1000001).',true);return}
   if(!caOn()){caSay('Sign in with an online account to use the marketplace.',true);return}
   caSay('Getting asset '+id+'...',false);
   let r;try{const q=await withTimeout(sb.from(CA_T).select('id,owner_id,owner_name,name,tag,vis,data').eq('id',id).maybeSingle(),20000,'The marketplace did not answer in time.');if(q.error)throw q.error;r=q.data}
@@ -7701,16 +7731,16 @@ async function caAdd(idv){const id=caId(idv);if(!id){caSay('Type the asset ID (a
   if(r.vis!=='public'&&r.owner_id!==ME.id){caSay('That asset is private.',true);return}
   if(r.tag==='mesh'||/^\{"v":1/.test(String(r.data).slice(0,12))){await caAddMesh(r);return}
   if(!/^data:image\//i.test(r.data)){caSay('That asset is not a picture or a mesh.',true);return}
-  if(assetBytes()+r.data.length>ASSET_TOTAL){caSay('Your game is full. Delete an image or sound first (about 4 MB total).',true);return}
+  if(assetBytes()+r.data.length>TEXPIC_TOTAL){caSay('Your game is full. Delete an image or sound first (about 16 MB total for pictures).',true);return}
   const have=P.assets.cid||(P.assets.cid={});let old=Object.keys(have).find(function(k){return String(have[k])===String(r.id)&&P.assets.images[k]});
-  if(old){caSay('"'+old+'" in this game is already asset '+r.id+'.',false);selSvc='assets';sel=[];selModel=null;renderParts();return}
+  if(old){caSay('"'+old+'" in this game is already asset '+r.id+'.',false);if(quiet)return old;selSvc='assets';sel=[];selModel=null;renderParts();return old}
   const base=String(r.name).replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||'Asset';let nm=base,n=1;
   if(/^(clouds?|sun|moon|thumbnail)$/i.test(nm))nm=base+'Img';
   while(P.assets.images[nm]||P.assets.audio[nm])nm=base+(++n);
   P.assets.images[nm]=r.data;have[nm]=r.id;updSkyTex();save();
   if(r.owner_id!==ME.id){try{sb.rpc('creator_asset_use',{p_id:r.id}).then(function(){},function(){})}catch(e){}}
   caSay('Added "'+nm+'" to your game (asset '+r.id+'). Find it under Assets in the Explorer, or pick it as a Picture in a part\'s properties.'+(gameId?'':' Publish the game to keep it.'),false);
-  msg('Added picture "'+nm+'" from the marketplace.');renderParts()}
+  msg('Added picture "'+nm+'" from the marketplace.');if(!quiet)renderParts();return nm}
 /* Every picture uploaded in Studio also goes to the owner's Creator inventory as private (once per picture). */
 function caFp(d){return d.length+':'+d.slice(60,100)+d.slice(-40)}
 function caSent(){try{const o=JSON.parse(store.get(CA_SENT)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
@@ -7934,8 +7964,11 @@ function setFs(on,fromApi){fsOn=on;$('studio').classList.toggle('fs',on);$('s-fs
 let fsHold=false;
 /* A file picker can knock the browser out of fullscreen. While one is open we keep the Studio's fullscreen layout and ask for fullscreen again once it closes. */
 function fsKeep(open){const was=fsOn&&!!document.fullscreenElement;if(!was){open();return}fsHold=true;let done=false;
-  const back=function(){if(done)return;done=true;removeEventListener('focus',back);setTimeout(function(){fsHold=false;
-    if(fsOn&&!document.fullscreenElement){try{document.documentElement.requestFullscreen().catch(function(){setFs(false,true)})}catch(e){setFs(false,true)}}},150)};
+  const again=function(){try{document.documentElement.requestFullscreen().then(function(){fsHold=false},function(){fsHold=false;setFs(false,true)})}catch(e){fsHold=false;setFs(false,true)}};
+  const back=function(){if(done)return;done=true;removeEventListener('focus',back);setTimeout(function(){
+    if(!(fsOn&&!document.fullscreenElement)){fsHold=false;return}
+    /* browsers only allow fullscreen from a click or key press, so if it is refused we wait for your very next click or key and go back to fullscreen then */
+    try{document.documentElement.requestFullscreen().then(function(){fsHold=false},function(){const h=function(){removeEventListener('pointerdown',h,true);removeEventListener('keydown',h,true);again()};addEventListener('pointerdown',h,true);addEventListener('keydown',h,true)})}catch(e){fsHold=false;setFs(false,true)}},150)};
   addEventListener('focus',back);open();return back}
 document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&fsOn&&!VIEWONLY&&!fsHold)setFs(false,true)});
 addEventListener('keydown',function(e){if(e.code==='Escape'&&fsOn&&!VIEWONLY&&!document.fullscreenElement&&!document.pointerLockElement)setFs(false,true)});
