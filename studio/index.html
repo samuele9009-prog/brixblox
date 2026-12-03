@@ -1036,6 +1036,7 @@ async function cloudAudio(v,room){const id=bigId(v),c=audCache();if(c[id])return
   if(b.size<=1.5*1048576&&room>=b.size*1.4){const u=await blobUrl(b);if(u)return {u:u,inl:u.length}}
   return null}
 async function cloudData(id){const g=glib()[id];if(!g)return null;let d;try{d=JSON.parse(id===gameId&&!VIEWONLY&&P?JSON.stringify(P):g.data)}catch(e){return null}
+  await imgInline(d);
   try{const au=d.assets.audio;let room=4.2e6,bad=[];
     for(const k of Object.keys(au)){const v=au[k];if(!bigRef(v))continue;const r=await cloudAudio(v,room);if(r){au[k]=r.u;room-=r.inl}else{au[k]='missing:'+k;bad.push(k)}}
     audWarn=bad.length?('The sound'+(bad.length>1?'s ':' ')+bad.join(', ')+' could not be sent online, so other computers will not hear '+(bad.length>1?'them':'it')+(audErr?'. Server said: '+audErr:'')+'. Open this game on the computer you uploaded it on and run the one-time storage setup (see the note in the Assets list).'):''}catch(e){}
@@ -1111,7 +1112,24 @@ if(VIEWONLY&&sb&&PLAYINFO&&PLAYINFO.id&&!PLAYINFO.fresh){(function(){bbLoad(PLAY
     if(hsh(cd)===hsh(String(PLAYINFO.data))){bbLoadHide(true);if(window.BBTAG)BBTAG.textContent='build v5 \u00b7 live online copy loaded';return}
     store.set('brixblox-play',JSON.stringify(Object.assign({},PLAYINFO,{data:cd,fresh:1})));skipUnload=true;location.reload()
   }).catch(function(){bbLoadHide(true);if(window.BBTAG)BBTAG.textContent='build v5 \u00b7 could not reach the online copy (using the saved one)'})})()}
-function persistGame(){const L=glib(),pv=L[gameId],js=JSON.stringify(P),lh=pv?(pv.lh!==undefined?pv.lh:hsh(pv.data)):undefined;
+/* Big pictures live in IndexedDB (the browser's big file store), not in the ~5 MB game save. The game keeps a short "idbimg:<id>" note for each one in the saved copy,
+   and the real picture is read back in when the game opens. In memory P.assets.images always holds the full picture, so nothing else in the editor changes.
+   A picture is only swapped for its note once it is confirmed to be in IndexedDB, so a failed write can never lose it. */
+const IMGSAVED={},IMGPUT={},IMGID=new Map();let imgT=null;const IMG_MIN=60000;
+function imgStripJSON(){const im=P&&P.assets&&P.assets.images;if(!im)return JSON.stringify(P);let out=null;
+  try{Object.keys(im).forEach(function(k){const v=im[k];if(typeof v!=='string'||v.length<IMG_MIN||v.slice(0,5)!=='data:')return;
+    let id=IMGID.get(v);if(!id){id=hsh(v).replace(':','_');IMGID.set(v,id)}
+    if(IMGSAVED[id]){(out=out||{})[k]='idbimg:'+id}
+    else if(!IMGPUT[id]){IMGPUT[id]=1;idbDo('readwrite',function(st){return st.put({data:v,at:Date.now()},'img:'+id)}).then(function(){IMGSAVED[id]=1;clearTimeout(imgT);imgT=setTimeout(function(){try{if(gameId&&P)persistGame()}catch(e){}},250)}).catch(function(){IMGPUT[id]=0})}})}catch(e){out=null}
+  if(!out)return JSON.stringify(P);
+  return JSON.stringify(Object.assign({},P,{assets:Object.assign({},P.assets,{images:Object.assign({},im,out)})}))}
+function imgHydrate(){const im=P&&P.assets&&P.assets.images;if(!im)return;const ks=Object.keys(im).filter(function(k){return typeof im[k]==='string'&&im[k].slice(0,7)==='idbimg:'});if(!ks.length)return;let left=ks.length,got=0;
+  ks.forEach(function(k){const id=im[k].slice(7);idbDo('readonly',function(st){return st.get('img:'+id)}).then(function(r){if(r&&r.data&&im[k]==='idbimg:'+id){im[k]=r.data;IMGSAVED[id]=1;IMGPUT[id]=1;got++}}).catch(function(){}).then(function(){
+    if(--left===0){if(got){try{rebuildParts();renderParts()}catch(e){}}if(got<ks.length)try{msg('Some pictures are not stored in this browser (they were added on another computer or browser), so they are missing here.')}catch(e){}}})})}
+async function imgInline(d){const im=d&&d.assets&&d.assets.images;if(!im)return;for(const k of Object.keys(im)){const v=im[k];if(typeof v!=='string'||v.slice(0,7)!=='idbimg:')continue;
+  const r=await idbDo('readonly',function(st){return st.get('img:'+v.slice(7))});if(!r||!r.data)throw new Error('the picture "'+k+'" is not stored in this browser - open the game in the browser you added it in');im[k]=r.data}}
+setTimeout(function(){try{imgHydrate()}catch(e){}},0);/* a game opened from this browser reads its big pictures back in */
+function persistGame(){const L=glib(),pv=L[gameId],js=imgStripJSON(),lh=pv?(pv.lh!==undefined?pv.lh:hsh(pv.data)):undefined;
   L[gameId]={id:gameId,name:P.name,vis:gameVis||'private',at:Date.now(),owner:(pv&&pv.owner&&pv.owner.id)?pv.owner:(ME?{id:ME.id,name:ME.username}:undefined),data:js,lh:lh,ch:pv&&pv.ch,ct:pv&&pv.ct,dr:(gameDraft?1:undefined),thumb:(pv&&pv.thumb)||undefined,co:(pv&&pv.co)||undefined,cot:pv&&pv.cot,cofail:(pv&&pv.cofail)||undefined};
   let okS=store.set(GKEY,JSON.stringify(L));
   if(!okS){/* this browser is out of storage: drop this computer's copy of other games that are already safe online (they download again when opened), then try again */
@@ -3621,7 +3639,7 @@ function loadBig(){Object.keys(P.assets.audio).forEach(function(n){const v=P.ass
   idbDo('readonly',function(st){return st.get(id)}).then(function(rec){if(rec&&rec.blob){AURL[id]=URL.createObjectURL(rec.blob);if(selSvc==='assets')renderParts()}}).catch(function(){})})}
 function dropBig(v){if(!bigRef(v))return;const id=bigId(v);if(AURL[id]){try{URL.revokeObjectURL(AURL[id])}catch(e){}delete AURL[id]}idbDo('readwrite',function(st){return st.delete(id)}).catch(function(){})}
 /* Tidy up: sounds nobody refers to any more (and older than two days) are removed */
-function gcBig(){if(saveFail)return;/* a failed save means the library does not list every file in use yet */idbDo('readonly',function(st){return st.getAllKeys()}).then(function(keys){const used=new Set(),scan=function(o){try{Object.keys(o.assets.audio).forEach(function(n){const v=o.assets.audio[n];if(bigRef(v))used.add(bigId(v))})}catch(e){}try{Object.keys(o.assets.meshes||{}).forEach(function(n){const v=o.assets.meshes[n];if(bigRef(v))used.add(bigId(v))})}catch(e){}};
+function gcBig(){if(saveFail)return;/* a failed save means the library does not list every file in use yet */idbDo('readonly',function(st){return st.getAllKeys()}).then(function(keys){const used=new Set(),scan=function(o){try{Object.keys(o.assets.audio).forEach(function(n){const v=o.assets.audio[n];if(bigRef(v))used.add(bigId(v))})}catch(e){}try{Object.keys(o.assets.meshes||{}).forEach(function(n){const v=o.assets.meshes[n];if(bigRef(v))used.add(bigId(v))})}catch(e){}try{Object.keys(o.assets.images||{}).forEach(function(n){const v=o.assets.images[n];if(typeof v==='string'&&v.slice(0,7)==='idbimg:')used.add('img:'+v.slice(7))})}catch(e){}};
   scan(P);const L=glib();Object.keys(L).forEach(function(id){try{scan(JSON.parse(L[id].data))}catch(e){}});
   (keys||[]).filter(function(k){return !used.has(k)}).forEach(function(k){idbDo('readonly',function(st){return st.get(k)}).then(function(rec){if(rec&&Date.now()-(rec.at||0)>2*864e5)idbDo('readwrite',function(st){return st.delete(k)})})})}).catch(function(){})}
 function dropGameBig(g){try{const d=JSON.parse(g.data);Object.keys(d.assets.audio).forEach(function(n){dropBig(d.assets.audio[n])});Object.keys(d.assets.meshes||{}).forEach(function(n){dropBig(d.assets.meshes[n])})}catch(e){}}
@@ -4138,7 +4156,7 @@ function newMeshPart(nm){if(animOn()||!(P.assets.meshes||{})[nm])return;const p=
     const nz=E.obj.userData.nz,k=4/(Math.max(nz[0],nz[1],nz[2])||1);p.size=nz.map(function(x){return Math.max(.2,Math.round(x*k*20)/20)});p.pos[1]=Math.max(p.pos[1],p.size[1]/2);
     msg('Added mesh "'+nm+'" in front of you. Use Position and Size to adjust it.');all()})}
 /* Upload a picture straight onto a mesh: it is saved in Assets (Images) and used as this mesh's texture, and the mesh stays selected */
-/* Texture pictures are shrunk to at most 1024 px when added, so a few big pictures cannot fill this browser's save space (about 5 MB) and stop the game saving */
+/* Texture pictures are shrunk to at most 2048 px when added (keeps the game smooth); big ones are stored in IndexedDB, not the small game save */
 /* When the browser's save space is full, shrink every big picture already in the game to 1024 px (once per page load), then save again */
 let shrinkDone=false;
 function shrinkAllPics(){if(shrinkDone||!P||!P.assets||!P.assets.images)return;shrinkDone=true;const im=P.assets.images,names=Object.keys(im).filter(function(k){return typeof im[k]==='string'&&im[k].slice(0,11)==='data:image/'&&im[k].length>150000});
@@ -4148,7 +4166,7 @@ function shrinkAllPics(){if(shrinkDone||!P||!P.assets||!P.assets.images)return;s
         const o=c.toDataURL(/^data:image\/(png|gif)/.test(u)?'image/png':'image/jpeg',.9);if(o.length<u.length&&im[k]===u){im[k]=o;changed++}}}catch(e){}end()};i.onerror=end;i.src=u})}
 function picRead(rd,f){const r=new FileReader();r.onerror=function(){rd.onerror&&rd.onerror()};
   r.onload=function(){const u=r.result,fin=function(v){try{Object.defineProperty(rd,'result',{value:v,configurable:true})}catch(e){}rd.onload()};
-    try{const i=new Image();i.onload=function(){try{const mx=Math.max(i.width,i.height);if(mx<=1024){fin(u);return}const k=1024/mx,c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    try{const i=new Image();i.onload=function(){try{const mx=Math.max(i.width,i.height);if(mx<=2048){fin(u);return}const k=2048/mx,c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
         const o=c.toDataURL(/png|gif/i.test(f.type||f.name)?'image/png':'image/jpeg',.9);fin(o.length<u.length?o:u)}catch(e){fin(u)}};i.onerror=function(){fin(u)};i.src=u}catch(e){fin(u)}};
   r.readAsDataURL(f)}
 function meshTexFile(p,f){
