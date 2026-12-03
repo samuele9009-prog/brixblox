@@ -4139,6 +4139,13 @@ function newMeshPart(nm){if(animOn()||!(P.assets.meshes||{})[nm])return;const p=
     msg('Added mesh "'+nm+'" in front of you. Use Position and Size to adjust it.');all()})}
 /* Upload a picture straight onto a mesh: it is saved in Assets (Images) and used as this mesh's texture, and the mesh stays selected */
 /* Texture pictures are shrunk to at most 1024 px when added, so a few big pictures cannot fill this browser's save space (about 5 MB) and stop the game saving */
+/* When the browser's save space is full, shrink every big picture already in the game to 1024 px (once per page load), then save again */
+let shrinkDone=false;
+function shrinkAllPics(){if(shrinkDone||!P||!P.assets||!P.assets.images)return;shrinkDone=true;const im=P.assets.images,names=Object.keys(im).filter(function(k){return typeof im[k]==='string'&&im[k].slice(0,11)==='data:image/'&&im[k].length>150000});
+  if(!names.length)return;let left=names.length,changed=0;
+  names.forEach(function(k){const u=im[k],i=new Image();const end=function(){if(--left===0){if(changed){try{save();rebuildParts();renderParts();msg('Storage was full, so '+changed+' big picture'+(changed>1?'s were':' was')+' shrunk to 1024 px to make room.')}catch(e){}}}};
+    i.onload=function(){try{const mx=Math.max(i.width,i.height);if(mx>1024){const q=1024/mx,c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*q));c.height=Math.max(1,Math.round(i.height*q));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+        const o=c.toDataURL(/^data:image\/(png|gif)/.test(u)?'image/png':'image/jpeg',.9);if(o.length<u.length&&im[k]===u){im[k]=o;changed++}}}catch(e){}end()};i.onerror=end;i.src=u})}
 function picRead(rd,f){const r=new FileReader();r.onerror=function(){rd.onerror&&rd.onerror()};
   r.onload=function(){const u=r.result,fin=function(v){try{Object.defineProperty(rd,'result',{value:v,configurable:true})}catch(e){}rd.onload()};
     try{const i=new Image();i.onload=function(){try{const mx=Math.max(i.width,i.height);if(mx<=1024){fin(u);return}const k=1024/mx,c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
@@ -8182,6 +8189,7 @@ function mb(t,cls,fn){const b=el('button','btn small '+cls,t);b.type='button';b.
 function ask(text,yes,fn){mdl('Are you sure?',function(c,close){c.append(el('p','',text));const r=el('div','tb');r.append(mb(yes,'',function(){close();fn()}),mb('Cancel','ghost',close));c.append(r)})}
 const statEl=el('span','','');statEl.style.cssText='font-size:.8rem;font-weight:700;white-space:nowrap';
 function updateStat(){statEl.textContent=gameId&&gameDraft?'Draft - saved in Studio, not on the website yet (press Publish)':gameId?'Published ('+(gameVis==='public'?'Public':'Private')+')'+(!sb?' - NOT live: not connected online (reload this page)':cloudErr?' - NOT live, upload failed'+(cloudWhy?': '+cloudWhy:''):PEND?' - saved here, not live yet':(liveAt?' - live since '+liveAt:'')):'Unpublished - not saved';statEl.style.color=gameId&&(gameDraft||(sb&&!cloudErr&&!PEND))?'#4be3a0':'#ffb347';
+  if(saveFail)try{shrinkAllPics()}catch(e){}
   if(saveFail){statEl.textContent='NOT SAVED in this browser (storage is full) - press Update/Publish now to keep your work online';statEl.style.color='#ff6b6b';
     /* hover for what is using the space */
     try{const mb1=function(n){return (n/1048576).toFixed(1)+' MB'},im=(P&&P.assets&&P.assets.images)||{},top=Object.keys(im).map(function(k){return [k,String(im[k]).length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4),
