@@ -1976,6 +1976,8 @@ async function st(b,S,o){if(S.remote){if(RSKIP[b.t]||(!o&&RSELF[b.t])||b.t==='cl
       else log('Error: cannot tween "'+k+'". Pick fov, distance, speed or jump.');break}
     case'tweenwait':{const L=TW.slice();while(!S.stop&&L.some(function(t){return !t.done}))await sl(16);break}
     case'walkanim':case'jumpanim':case'idleanim':case'fallanim':case'holdanim':case'holdwalkanim':case'holdjumpanim':{const nm=a[0].trim();if(!P.anims[nm]){log('Error: no animation named "'+nm+'"');break}
+      /* an animation made on another rig (a Freddy walk) has no keyframes for the player's own body: copy them across by part name */
+      try{const av=P.avId&&byId(P.avId);if(av)retargetAnim(nm,[av])}catch(e){}
       S[{walkanim:'walkA',jumpanim:'jumpA',idleanim:'idleA',fallanim:'fallA',holdanim:'holdA',holdwalkanim:'holdWA',holdjumpanim:'holdJA'}[b.t]]=nm;break}
     case'animpack':{const tg=String(val(a[0],S)).trim()||'player',pn=String(val(a[1],S)).trim();
       if(!pn){log('Error: set animation pack needs the name of an animation pack.');break}
