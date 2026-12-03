@@ -3489,7 +3489,7 @@ function aiRigApply(ps,res,ST0){
   data.parts.forEach(function(a){const i=a&&a.i!=null&&a.i!==''?Number(a.i):-1;if(!Number.isInteger(i)||i<0||i>=n)return;const f=info[i];
     f.name=String(a.name==null?'':a.name).replace(/[^A-Za-z0-9_]/g,'').slice(0,20);
     if(a.parent===null||a.parent===''||a.parent==='none')f.parent=null;else{const pp=Number(a.parent);f.parent=(Number.isInteger(pp)&&pp>=0&&pp<n&&pp!==i)?pp:undefined}
-    f.pivot=AIRIG_PIV[a.pivot]?a.pivot:'center'});
+    f.pivot=AIRIG_PIV[a.pivot]?a.pivot:'center';f.pv=(Array.isArray(a.pv)&&a.pv.length===3&&a.pv.every(function(v){return typeof v==='number'&&isFinite(v)}))?a.pv.map(function(v){return Math.max(-1,Math.min(1,v))}):null});
   /* the torso: what the AI picked, else the part with no parent, else the biggest part */
   let t=data.torso!=null&&data.torso!==''?Number(data.torso):-1;if(!Number.isInteger(t)||t<0||t>=n)t=info.findIndex(function(f){return f.parent===null});
   if(t<0){let bv=-1;ps.forEach(function(p,i){const v=p.size[0]*p.size[1]*p.size[2];if(v>bv){bv=v;t=i}})}
@@ -3508,7 +3508,8 @@ function aiRigApply(ps,res,ST0){
   ps.forEach(function(p,i){p.name=info[i].name;p.parent=null;p.pivot=null});
   tp.parent=ST.id;tp.pivot=defPivot(tp);
   ps.forEach(function(p,i){if(i===t)return;p.parent=ps[info[i].parent].id;
-    if(p.name==='Head'||/^[RL](arm|leg)$/.test(p.name))p.pivot=defPivot(p);
+    if(info[i].pv){const v=info[i].pv;p.pivot=[p.pos[0]+v[0]*p.size[0]/2,p.pos[1]+v[1]*p.size[1]/2,p.pos[2]+v[2]*p.size[2]/2]}/* anchor point worked out by the AI rig function: where this piece joins its parent */
+    else if(p.name==='Head'||/^[RL](arm|leg)$/.test(p.name))p.pivot=defPivot(p);
     else{const d=AIRIG_PIV[info[i].pivot]||AIRIG_PIV.center;p.pivot=[p.pos[0]+d[0]*p.size[0]/2,p.pos[1]+d[1]*p.size[1]/2,p.pos[2]+d[2]*p.size[2]/2]}});
   if(ps.some(function(p){return p.name==='Head'}))ps.forEach(function(p){if(p.name==='Head')p.face=true});
   delete rig0[ST.id];const mid=ensureRigModel(ST);cleanModels();snapRig(ST);
