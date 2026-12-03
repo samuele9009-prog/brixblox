@@ -544,6 +544,115 @@ input[type=text],input[type=email],input[type=password],input[type=number]{backg
 .svr .btn,.svb .btn,.svp .btn{width:auto;margin:0}.svb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .svp{margin-top:14px;padding:12px;border-radius:8px;background:#232527}[data-theme=light] .svp{background:#f2f4f6}.svp h4{margin:0 0 8px}
 .svp .addrow input{text-transform:uppercase;letter-spacing:.15em}.svp .own{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+/* ===== BrixBlox Creator (asset marketplace). Its own dark look, scoped to #creator and .cr-ov. ===== */
+#toast{z-index:400}
+#creator,.cr-ov{--c-bg:#0c0e1e;--c-rail:#11142a;--c-pan:#151934;--c-card:#1a1f3f;--c-card2:#222852;--c-line:rgba(255,255,255,.09);--c-ink:#eef0ff;--c-mut:#9aa3cf;--c-acc:#ffc233;--c-acc2:#ff6b57;--c-ok:#3ddc84;
+}
+#creator{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:232px 232px minmax(0,1fr);background:var(--c-bg);color:var(--c-ink);font-family:var(--body);font-weight:600;overflow:hidden}
+#creator[hidden]{display:none!important}
+#creator.nosub{grid-template-columns:232px minmax(0,1fr)}#creator.nosub .cr-sub{display:none}
+#creator.mini{grid-template-columns:72px 232px minmax(0,1fr)}#creator.mini.nosub{grid-template-columns:72px minmax(0,1fr)}
+#creator button,#creator input,#creator select,#creator textarea{font:inherit;color:inherit}
+#creator h1,#creator h2,#creator h3{font-family:var(--display);font-weight:400;letter-spacing:.01em}
+.cr-rail{background:var(--c-rail);border-right:1px solid var(--c-line);display:flex;flex-direction:column;padding:16px 12px;gap:4px;overflow:auto}
+.cr-logo{display:flex;align-items:center;gap:8px;padding:2px 6px 14px}
+.cr-logo .blk{width:18px;height:18px;flex:none;border:1px solid rgba(255,255,255,.25)}.cr-logo .b2{transform:translateY(-5px)}.cr-logo .cr-tx{display:flex;flex-direction:column;gap:5px;margin-left:4px;min-width:0}
+.cr-logo b{font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.cr-logo em{font-style:normal;font-size:.6rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,var(--c-acc2),var(--c-acc));color:#1d2147;border-radius:5px;padding:2px 7px;align-self:flex-start;white-space:nowrap}
+.cr-me{display:flex;align-items:center;gap:10px;padding:10px;margin:0 0 10px;border-radius:12px;background:var(--c-card)}
+.cr-av{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--c-acc2),var(--c-acc));color:#1d2147;display:grid;place-items:center;font-family:var(--display);font-size:1.1rem;flex:none}
+.cr-me strong{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-nb{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none;cursor:pointer;text-align:left;font-weight:700;font-size:.93rem;color:var(--c-mut);position:relative}
+.cr-nb:hover{background:rgba(255,255,255,.06);color:var(--c-ink)}
+.cr-nb.on{background:rgba(255,194,51,.13);color:var(--c-ink)}.cr-nb.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--c-acc)}
+.cr-nb svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cr-nb em{margin-left:auto;font-style:normal;font-size:.72rem;background:rgba(255,255,255,.1);border-radius:99px;padding:1px 8px}
+.cr-tail{display:contents}.cr-sp{flex:1;min-height:12px}.cr-hr{height:1px;background:var(--c-line);margin:8px 6px}
+#creator.mini .cr-nb span,#creator.mini .cr-nb em,#creator.mini .cr-me strong,#creator.mini .cr-logo .cr-tx{display:none}
+#creator.mini .cr-nb{justify-content:center;padding:0}#creator.mini .cr-me{justify-content:center;padding:8px 0}
+.cr-sub{background:var(--c-pan);border-right:1px solid var(--c-line);padding:20px 14px;overflow:auto}
+.cr-sub h3{font-size:1.15rem;margin:0 0 10px;padding:0 6px}
+.cr-sub h4{margin:16px 6px 6px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c-mut);font-weight:800}
+.cr-sb{display:flex;align-items:center;width:100%;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:none;cursor:pointer;text-align:left;font-weight:700;font-size:.9rem;color:var(--c-mut)}
+.cr-sb:hover{background:rgba(255,255,255,.06);color:var(--c-ink)}.cr-sb.on{background:var(--c-card2);color:var(--c-ink)}
+.cr-sb em{margin-left:auto;font-style:normal;font-size:.72rem;opacity:.7}
+.cr-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(1200px 500px at 85% -10%,rgba(122,76,255,.16),transparent 60%),var(--c-bg)}
+.cr-top{display:flex;align-items:center;gap:14px;padding:14px 28px;flex-wrap:wrap}
+.cr-top h2{font-size:1.7rem;margin-right:auto;line-height:1.1}
+.cr-srch{display:flex;align-items:center;gap:8px;min-width:200px;flex:1 1 280px;max-width:520px;height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--c-line);background:var(--c-pan)}
+.cr-srch svg{width:18px;height:18px;stroke:var(--c-mut);fill:none;stroke-width:2;stroke-linecap:round;flex:none}
+.cr-srch input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:.95rem}.cr-srch input::placeholder{color:var(--c-mut)}
+.cr-srch:focus-within{border-color:var(--c-acc)}
+.cr-btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:12px;border:1px solid var(--c-line);background:var(--c-card2);color:var(--c-ink);cursor:pointer;font-weight:800;font-size:.9rem}
+.cr-btn:hover{background:#2b3262}.cr-btn.pri{background:linear-gradient(90deg,var(--c-acc2),var(--c-acc));color:#1d2147;border:0}.cr-btn.pri:hover{filter:brightness(1.08)}
+.cr-btn.sm{min-height:34px;padding:0 12px;font-size:.82rem;border-radius:9px}.cr-btn.bad{color:#ff8f8f}.cr-btn:disabled{opacity:.5;cursor:default}
+.cr-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cr-body{flex:1;min-height:0;overflow:auto;padding:4px 28px 40px}
+.cr-hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 28px;margin:6px 0 26px;background:linear-gradient(120deg,#2b1f6b 0%,#5a2d8f 45%,#ff6b57 130%);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cr-hero>div:first-child{flex:1 1 380px;min-width:0;position:relative;z-index:1}.cr-hero h1{font-size:2rem;line-height:1.05;margin:0 0 6px}.cr-hero p{margin:0 0 14px;max-width:520px;color:#e6e0ff;font-size:.95rem}
+.cr-hero .cr-bl{position:absolute;right:26px;top:50%;display:flex;gap:10px;transform:translateY(-50%) rotate(-8deg);opacity:.9}
+.cr-hero .cr-bl i{width:56px;height:56px;border-radius:12px;border:2px solid rgba(255,255,255,.35)}.cr-hero .cr-bl i:nth-child(1){background:var(--c-acc2)}.cr-hero .cr-bl i:nth-child(2){background:var(--c-acc);margin-top:-22px}.cr-hero .cr-bl i:nth-child(3){background:#2fa95a}
+.cr-hero .cr-hb{display:flex;gap:10px;flex-wrap:wrap}
+.cr-sec{margin:0 0 30px}.cr-sec>h3{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.cr-sec>h3 small{font-family:var(--body);font-size:.8rem;color:var(--c-mut);font-weight:700}
+.cr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.cr-card{display:flex;flex-direction:column;gap:3px;text-align:left;border:0;background:none;padding:0;cursor:pointer;min-width:0}
+.cr-th{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--c-card);border:1px solid var(--c-line);display:grid;place-items:center;font-size:2.2rem;color:var(--c-mut);transition:transform .12s,border-color .12s,box-shadow .12s;
+  background-image:linear-gradient(45deg,rgba(255,255,255,.04) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.04) 75%),linear-gradient(45deg,rgba(255,255,255,.04) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.04) 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.cr-card:hover .cr-th,.cr-card:focus-visible .cr-th{transform:translateY(-3px);border-color:var(--c-acc);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.cr-th img{width:100%;height:100%;object-fit:contain;display:block}
+.cr-bdg{position:absolute;left:8px;top:8px;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:7px;padding:3px 7px;background:rgba(10,12,30,.8)}
+.cr-bdg.priv{color:#ffb4a8}.cr-bdg.pub{color:var(--c-ok)}
+.cr-fr{font-size:.7rem;font-weight:800;letter-spacing:.1em;color:var(--c-ok);margin-top:6px}.cr-fr.pv{color:#ffb4a8}.cr-fr.pb{color:var(--c-ok)}
+.cr-nm{font-size:.93rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-by{font-size:.75rem;color:var(--c-mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;align-items:center}
+.cr-chip{min-height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--c-line);background:var(--c-pan);cursor:pointer;font-weight:700;font-size:.82rem;color:var(--c-mut)}
+.cr-chip:hover{color:var(--c-ink)}.cr-chip.on{background:var(--c-acc);color:#1d2147;border-color:var(--c-acc)}
+.cr-chips select{min-height:34px;border-radius:9px;border:1px solid var(--c-line);background:var(--c-pan);padding:0 10px;margin-left:auto}
+.cr-chips.mob{display:none}
+.cr-empty{border:1px dashed var(--c-line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--c-mut)}.cr-empty b{display:block;color:var(--c-ink);font-size:1.05rem;margin-bottom:6px}
+.cr-warn{border:1px solid #c2321f;background:rgba(194,50,31,.12);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:.9rem}
+.cr-ov{position:fixed;inset:0;z-index:300;background:rgba(5,6,16,.72);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
+.cr-ov *{box-sizing:border-box}
+.cr-md{background:#151934;color:#eef0ff;border:1px solid rgba(255,255,255,.12);border-radius:20px;width:min(860px,100%);max-height:92vh;overflow:auto;padding:22px;font-family:var(--body);font-weight:600;position:relative}
+.cr-md.nar{width:min(520px,100%)}
+.cr-md button,.cr-md input,.cr-md select,.cr-md textarea{font:inherit;color:inherit}
+.cr-md h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0 0 4px}
+.cr-x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);cursor:pointer;font-size:1.2rem;line-height:1;z-index:2}
+.cr-dt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px}
+.cr-pv{aspect-ratio:1/1;border-radius:16px;border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;overflow:hidden;background-color:#1a1f3f;background-image:linear-gradient(45deg,rgba(255,255,255,.05) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.05) 75%),linear-gradient(45deg,rgba(255,255,255,.05) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.05) 75%);background-size:20px 20px;background-position:0 0,10px 10px}
+.cr-pv img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
+.cr-md .cr-bye{color:#9aa3cf;font-size:.88rem;margin:0 0 12px}
+.cr-tg{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:7px;padding:3px 9px;background:rgba(255,255,255,.1);margin:0 6px 10px 0}
+.cr-id{display:flex;align-items:stretch;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
+.cr-id code{flex:1 1 150px;display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;background:#0c0e1e;border:1px solid rgba(255,255,255,.12);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.15rem;letter-spacing:.08em;color:#ffc233}
+.cr-idl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#9aa3cf;font-weight:800;margin:14px 0 0}
+.cr-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0c0e1e;border-radius:12px;padding:5px;margin:6px 0}
+.cr-seg button{min-height:40px;border:0;border-radius:9px;background:none;cursor:pointer;font-weight:800;color:#9aa3cf}
+.cr-seg button.on.priv{background:#5a2d2d;color:#ffd0c8}.cr-seg button.on.pub{background:#1d5a3b;color:#b8ffd8}
+.cr-note{font-size:.82rem;color:#9aa3cf;line-height:1.4;margin:4px 0 10px}
+.cr-f{display:grid;gap:6px;margin:0 0 12px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9aa3cf}
+.cr-f input,.cr-f select,.cr-f textarea{min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0c0e1e;padding:0 12px;text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:600;color:#eef0ff;width:100%}
+.cr-f textarea{padding:10px 12px;min-height:70px;resize:vertical}.cr-f input:focus,.cr-f select:focus,.cr-f textarea:focus{outline:0;border-color:#ffc233}
+.cr-drop{border:2px dashed rgba(255,255,255,.22);border-radius:16px;min-height:170px;display:grid;place-items:center;text-align:center;cursor:pointer;padding:16px;margin:12px 0;color:#9aa3cf;position:relative;overflow:hidden}
+.cr-drop.over{border-color:#ffc233;background:rgba(255,194,51,.08)}.cr-drop img{max-width:100%;max-height:220px;object-fit:contain;display:block;margin:0 auto}
+.cr-drop b{display:block;color:#eef0ff;margin-bottom:4px;font-size:1rem}
+.cr-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cr-vo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.cr-vo button{display:grid;gap:3px;text-align:left;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:#0c0e1e;cursor:pointer}
+.cr-vo button b{font-size:.95rem}.cr-vo button span{font-size:.78rem;color:#9aa3cf;font-weight:600;line-height:1.3}
+.cr-vo button.on{border-color:#ffc233;background:rgba(255,194,51,.08)}
+@media(max-width:900px){
+  #creator,#creator.mini,#creator.nosub,#creator.mini.nosub{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .cr-sub{display:none!important}
+  .cr-rail{flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--c-line);padding:8px 10px;gap:4px}
+  .cr-logo,.cr-me,.cr-hr,.cr-sp{display:none}.cr-nb{width:auto;white-space:nowrap;min-height:40px;padding:0 12px}.cr-nb.on::before{display:none}
+  .cr-nb.hm{display:none}
+  .cr-top{padding:12px 16px}.cr-body{padding:4px 16px 40px}.cr-chips.mob{display:flex}.cr-top h2{font-size:1.3rem}
+  .cr-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.cr-dt{grid-template-columns:1fr}.cr-hero .cr-bl{display:none}
+}
 </style>
 </head>
 <body>
@@ -2885,6 +2994,226 @@ addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
   let lt=0;document.addEventListener('touchend',function(e){const n=Date.now();if(n-lt<300&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))e.preventDefault();lt=n},{passive:false});
   document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false})})();
+
+/* ===== BrixBlox Creator: the asset marketplace (decals / images) =====
+   NOTE FOR FUTURE AIs: assets live in the Supabase table creator_assets (brixblox-creator.sql). vis is 'private' (only the owner can see and use it)
+   or 'public' (everyone can browse it and use its numeric id). Uploads made from BrixBlox Studio arrive here automatically as private (src='studio').
+   The numeric id is what people copy; Studio has a Marketplace tab where you paste an id and press "Add to game" (it copies the picture into the game's images).
+   Links look like  <site>#asset-1000001  and open that asset's page. Everything below is one self-contained block; the page is built by JS inside #creator. */
+(function(){
+'use strict';
+const T='creator_assets',S='creator_saved',LIST='id,owner_id,owner_name,name,tag,descr,vis,src,thumb,uses,created_at';
+const TAGS=[['decal','Decals'],['texture','Textures'],['icon','Icons'],['sky','Skies'],['ui','UI & backgrounds'],['other','Other']];
+const TN={};TAGS.forEach(function(t){TN[t[0]]=t[1]});
+const IC={home:'<path d="M3 11l9-8 9 8v10H3z"/>',market:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/>',inv:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 13h18"/>',saved:'<path d="M6 3h12v18l-6-4-6 4z"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',back:'<path d="M15 6l-6 6 6 6"/>',studio:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9V6h3v3M14 9V6h3v3"/>',hide:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',srch:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
+const svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'};
+const st={view:'home',tag:'all',vis:'all',sort:'new',q:'',pub:[],mine:[],saved:new Set(),busy:false,err:'',setup:false,at:0};
+let root=null,sub=null,main=null,railNav=null,openId=null;
+const h=function(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cli=function(){return(typeof api!=='undefined'&&api&&api.sbc&&!api.demo)?api.sbc:null};
+const miss=function(e){return /does not exist|schema cache|could not find the table|42P01|PGRST205|PGRST202/i.test(String((e&&e.message)||'')+' '+String((e&&e.code)||''))};
+const ago=function(t){const s=Math.max(1,(Date.now()-new Date(t).getTime())/1000);if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'};
+const mineOf=function(r){return !!me&&r.owner_id===me.id};
+function copy(txt,ok){const done=function(){toast(ok||'Copied.')};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(String(txt)).then(done,function(){old()});return}}catch(e){}old();
+  function old(){const t=document.createElement('textarea');t.value=String(txt);t.style.cssText='position:fixed;left:-999px;top:0';document.body.append(t);t.select();try{document.execCommand('copy');done()}catch(e){toast('Could not copy. Select it and copy by hand.')}t.remove()}}
+const linkOf=function(id){return location.origin+location.pathname+'#asset-'+id};
+
+/* ---------- loading ---------- */
+async function load(){const c=cli();
+  if(!c){st.err='Creator needs an online BrixBlox account. Log in with your account to upload and browse assets.';draw();return}
+  if(st.busy)return;st.busy=true;st.err='';st.setup=false;draw();
+  try{
+    const r=await Promise.all([
+      c.from(T).select(LIST).eq('vis','public').order('created_at',{ascending:false}).limit(300),
+      c.from(T).select(LIST).eq('owner_id',me.id).order('created_at',{ascending:false}).limit(500),
+      c.from(S).select('asset_id').eq('user_id',me.id)]);
+    if(r[0].error)throw r[0].error;if(r[1].error)throw r[1].error;
+    st.pub=r[0].data||[];st.mine=r[1].data||[];st.saved=new Set(((r[2]&&r[2].data)||[]).map(function(x){return String(x.asset_id)}));st.at=Date.now();
+  }catch(e){if(miss(e))st.setup=true;else st.err='Could not load the marketplace: '+((e&&e.message)||e)}
+  st.busy=false;draw()}
+const all=function(){const m={};st.pub.concat(st.mine).forEach(function(r){m[r.id]=r});return Object.keys(m).map(function(k){return m[k]})};
+const byId=function(id){return all().filter(function(r){return String(r.id)===String(id)})[0]||null};
+function filt(rows,withVis){const q=st.q.trim().toLowerCase();
+  const l=rows.filter(function(r){if(st.tag!=='all'&&r.tag!==st.tag)return false;if(withVis&&st.vis!=='all'&&r.vis!==st.vis)return false;
+    return !q||(r.name+' '+(r.descr||'')+' '+r.owner_name+' '+r.id+' '+(TN[r.tag]||'')).toLowerCase().indexOf(q)>=0});
+  l.sort(function(a,b){if(st.sort==='pop')return (b.uses-a.uses)||(new Date(b.created_at)-new Date(a.created_at));if(st.sort==='az')return String(a.name).localeCompare(String(b.name));return new Date(b.created_at)-new Date(a.created_at)});return l}
+
+/* ---------- shell ---------- */
+function build(){if(root)return;
+  root=h('div');root.id='creator';root.hidden=true;
+  const rail=h('nav','cr-rail');rail.setAttribute('aria-label','Creator');
+  const lg=h('div','cr-logo');lg.innerHTML='<span class="blk b1"></span><span class="blk b2"></span><span class="blk b3"></span><div class="cr-tx"><b>BrixBlox</b><em>Creator</em></div>';
+  const mm=h('div','cr-me');const av=h('div','cr-av');av.id='cr-av';const wn=h('strong');wn.id='cr-who';mm.append(av,wn);
+  railNav=h('div','cr-tail');rail.append(lg,mm,railNav);rail.append(h('div','cr-sp'));
+  sub=h('aside','cr-sub');main=h('section','cr-main');root.append(rail,sub,main);
+  const tail=document.createElement('div');tail.className='cr-tail';rail.append(tail);rail.tail=tail;root.rail=rail;
+  document.body.insertBefore(root,document.getElementById('toast'))}
+function navBtn(host,key,label,icon,on,fn,cls,count){const b=h('button','cr-nb'+(on?' on':'')+(cls?' '+cls:''));b.type='button';b.innerHTML=svg(icon)+'<span></span>';b.lastChild.textContent=label;if(count!=null){const e=h('em','',String(count));b.append(e)}b.onclick=fn;host.append(b);return b}
+function drawRail(){railNav.replaceChildren();const tail=root.rail.tail;tail.replaceChildren();
+  const V=[['home','Home','home'],['market','Marketplace','market'],['inv','Inventory','inv'],['saved','Saved','saved']];
+  V.forEach(function(v){navBtn(railNav,v[0],v[1],v[2],st.view===v[0],function(){go(v[0])},null,v[0]==='inv'&&st.mine.length?st.mine.length:(v[0]==='saved'&&st.saved.size?st.saved.size:null))});
+  navBtn(railNav,'up','Upload','up',false,function(){upload()});
+  tail.append(h('div','cr-hr'));
+  navBtn(tail,'back','Back to BrixBlox','back',false,function(){close()});
+  navBtn(tail,'studio','Studio','studio',false,function(){store.del('brixblox-pending');location.href=STUDIO_URL});
+  navBtn(tail,'hide','Hide sidebar','hide',false,function(){root.classList.toggle('mini')},'hm');
+  const nm=me?me.username:'';$('cr-who').textContent=nm;$('cr-av').textContent=(nm||'?').charAt(0).toUpperCase()}
+function counts(rows){const c={all:rows.length};TAGS.forEach(function(t){c[t[0]]=0});rows.forEach(function(r){if(c[r.tag]!=null)c[r.tag]++});return c}
+function subBtn(label,on,n,fn){const b=h('button','cr-sb'+(on?' on':''),label);b.type='button';if(n!=null)b.append(h('em','',String(n)));b.onclick=fn;return b}
+function drawSub(){sub.replaceChildren();const inv=st.view==='inv';
+  sub.append(h('h3','',inv?'My assets':st.view==='saved'?'Saved':'Marketplace'));
+  if(inv){const c={all:st.mine.length,public:0,private:0};st.mine.forEach(function(r){c[r.vis]++});
+    [['all','All assets'],['public','Public'],['private','Private']].forEach(function(v){sub.append(subBtn(v[1],st.vis===v[0],c[v[0]],function(){st.vis=v[0];draw()}))});}
+  else{sub.append(subBtn('Home',st.view==='home',null,function(){go('home')}));sub.append(subBtn('Browse everything',st.view==='market'&&st.tag==='all',st.pub.length,function(){st.tag='all';go('market')}))}
+  sub.append(h('h4','','Categories'));
+  const rows=inv?st.mine:st.view==='saved'?savedRows():st.pub,c=counts(rows);
+  sub.append(subBtn('All categories',st.tag==='all',c.all,function(){st.tag='all';if(st.view==='home')st.view='market';draw()}));
+  TAGS.forEach(function(t){sub.append(subBtn(t[1],st.tag===t[0],c[t[0]],function(){st.tag=t[0];if(st.view==='home')st.view='market';draw()}))})}
+const savedRows=function(){return all().filter(function(r){return st.saved.has(String(r.id))})};
+function chipsRow(cls){const w=h('div','cr-chips '+(cls||''));[['all','All']].concat(TAGS).forEach(function(t){const b=h('button','cr-chip'+(st.tag===t[0]?' on':''),t[1]);b.type='button';b.onclick=function(){st.tag=t[0];draw()};w.append(b)});return w}
+function sortSel(){const s=h('select');s.setAttribute('aria-label','Sort');[['new','Newest first'],['pop','Most used'],['az','A to Z']].forEach(function(o){const op=h('option','',o[1]);op.value=o[0];s.append(op)});s.value=st.sort;s.onchange=function(){st.sort=s.value;draw()};return s}
+function card(r,mineView){const c=h('button','cr-card');c.type='button';c.setAttribute('aria-label',r.name);
+  const th=h('div','cr-th');if(r.thumb){const i=h('img');i.src=r.thumb;i.alt='';i.loading='lazy';th.append(i)}else th.append(h('span','','\u25A3'));
+  if(mineView)th.append(h('span','cr-bdg '+(r.vis==='public'?'pub':'priv'),r.vis==='public'?'Public':'Private'));
+  c.append(th,h('div','cr-fr'+(mineView?(r.vis==='public'?' pb':' pv'):''),mineView?(r.vis==='public'?'PUBLIC':'PRIVATE'):'FREE'),h('div','cr-nm',r.name),h('div','cr-by',(mineOf(r)?'You':r.owner_name)+' \u00B7 ID '+r.id));
+  c.onclick=function(){detail(r.id)};return c}
+function gridOf(rows,mineView,empty){if(!rows.length){const e=h('div','cr-empty');e.append(h('b','',empty[0]),h('span','',empty[1]));return e}const g=h('div','cr-grid');rows.forEach(function(r){g.append(card(r,mineView))});return g}
+function sec(title,small,body){const s=h('section','cr-sec'),t=h('h3','',title);if(small)t.append(h('small','',small));s.append(t,body);return s}
+function top(title){const t=h('header','cr-top');t.append(h('h2','',title));
+  const f=h('label','cr-srch');f.innerHTML=svg('srch');const i=h('input');i.type='search';i.placeholder='Search assets, creators or an ID';i.value=st.q;i.setAttribute('aria-label','Search');
+  i.oninput=function(){st.q=i.value;if(st.view==='home'&&st.q.trim())st.view='market';draw(true)};f.append(i);t.append(f);
+  const u=h('button','cr-btn pri');u.type='button';u.innerHTML=svg('up')+'<span>Upload</span>';u.onclick=function(){upload()};t.append(u);return t}
+function drawMain(keepFocus){const fo=keepFocus&&document.activeElement&&document.activeElement.type==='search'?document.activeElement.selectionStart:null;
+  main.replaceChildren();const v=st.view,T0={home:'Creator Home',market:'Marketplace',inv:'Inventory',saved:'Saved'};main.append(top(T0[v]));
+  const body=h('div','cr-body');main.append(body);
+  if(st.setup){const w=h('div','cr-warn');w.textContent='The Creator marketplace is not set up yet. The site owner needs to run brixblox-creator.sql once in Supabase (SQL Editor > New query > paste > Run), then reload.';body.append(w)}
+  if(st.err){const w=h('div','cr-warn');w.textContent=st.err;body.append(w)}
+  if(st.busy&&!st.at)body.append(h('p','cr-by','Loading...'));
+  if(v==='home'){
+    const hero=h('div','cr-hero');const tx=h('div');tx.append(h('h1','','Make it. Share it. Use it.'),h('p','','Upload decals and images, keep them private for your own games, or make them public so anyone can copy the ID and use them.'));
+    const hb=h('div','cr-hb');const a=h('button','cr-btn pri');a.type='button';a.innerHTML=svg('up')+'<span>Upload an image</span>';a.onclick=function(){upload()};
+    const b=h('button','cr-btn');b.type='button';b.textContent='Browse the marketplace';b.onclick=function(){go('market')};
+    const c2=h('button','cr-btn');c2.type='button';c2.textContent='My inventory';c2.onclick=function(){go('inv')};hb.append(a,b,c2);tx.append(hb);
+    const bl=h('div','cr-bl');bl.append(h('i'),h('i'),h('i'));hero.append(tx,bl);body.append(hero);
+    const tr=st.pub.slice().sort(function(x,y){return (y.uses-x.uses)||(new Date(y.created_at)-new Date(x.created_at))}).slice(0,12);
+    body.append(sec('Trending','most used right now',gridOf(tr,false,['Nothing public yet','Be the first: upload an image and make it public.'])));
+    body.append(sec('Fresh drops','newest public assets',gridOf(st.pub.slice(0,12),false,['Nothing public yet','Public uploads show up here.'])));
+    if(st.mine.length)body.append(sec('Your latest','',gridOf(st.mine.slice(0,6),true,['','']))) }
+  else{
+    body.append(chipsRow('mob'));
+    const bar=h('div','cr-chips');if(v==='inv'){[['all','All'],['public','Public'],['private','Private']].forEach(function(o){const b=h('button','cr-chip'+(st.vis===o[0]?' on':''),o[1]);b.type='button';b.onclick=function(){st.vis=o[0];draw()};bar.append(b)})}
+    bar.append(sortSel());body.append(bar);
+    if(v==='market')body.append(gridOf(filt(st.pub),false,[st.q||st.tag!=='all'?'No matches':'Nothing public yet',st.q||st.tag!=='all'?'Try another word or category.':'Be the first: upload an image and make it public.']));
+    else if(v==='inv')body.append(gridOf(filt(st.mine,true),true,[st.mine.length?'No matches':'Your inventory is empty',st.mine.length?'Try another filter.':'Upload an image here, or add a picture in BrixBlox Studio: it lands here automatically as private.']));
+    else body.append(gridOf(filt(savedRows()),false,['Nothing saved','Open an asset and press Save to keep it here.']))}
+  if(fo!=null){const i=main.querySelector('input[type=search]');if(i){i.focus();try{i.setSelectionRange(fo,fo)}catch(e){}}}}
+function draw(keepFocus){if(!root||root.hidden)return;drawRail();drawSub();drawMain(keepFocus)}
+function go(v){st.view=v;if(v==='inv')st.vis='all';if(v!=='market'&&v!=='inv'&&v!=='saved')st.tag='all';draw()}
+
+/* ---------- open / close / deep links ---------- */
+function open(v){build();if(v)st.view=v;root.hidden=false;draw();if(!st.at||Date.now()-st.at>45000)load()}
+function close(){if(root)root.hidden=true;if(/^#asset-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+function hashGo(){const m=/^#asset-(\d{4,})$/.exec(location.hash||'');if(!m||!me)return;open('market');load().then(function(){detail(m[1])})}
+window.addEventListener('hashchange',hashGo);
+
+/* ---------- modal ---------- */
+function modal(nar,fn){const ov=h('div','cr-ov'),md=h('div','cr-md'+(nar?' nar':''));
+  const x=h('button','cr-x','\u00D7');x.type='button';x.setAttribute('aria-label','Close');
+  const esc=function(e){if(e.key==='Escape'){e.stopPropagation();cl()}},cl=function(){ov.remove();document.removeEventListener('keydown',esc,true);if(openId){openId=null;if(/^#asset-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}};
+  document.addEventListener('keydown',esc,true);x.onclick=cl;ov.onpointerdown=function(e){if(e.target===ov)cl()};md.append(x);fn(md,cl);ov.append(md);document.body.append(ov);return cl}
+
+/* ---------- asset page ---------- */
+async function detail(id){let r=byId(id);const c=cli();
+  if(!r&&c){try{const q=await c.from(T).select(LIST).eq('id',id).maybeSingle();if(q.data)r=q.data}catch(e){}}
+  if(!r){toast('That asset is private or does not exist.');return}
+  openId=r.id;try{history.replaceState(null,'','#asset-'+r.id)}catch(e){}
+  modal(false,function(md,cl){
+    const dt=h('div','cr-dt'),pv=h('div','cr-pv'),img=h('img');img.alt=r.name;if(r.thumb)img.src=r.thumb;pv.append(img);
+    if(c)c.from(T).select('data').eq('id',r.id).maybeSingle().then(function(q){if(q&&q.data&&q.data.data)img.src=q.data.data},function(){});
+    const R=h('div');const nameH=h('h2','',r.name);R.append(nameH,h('p','cr-bye','by '+(mineOf(r)?'you':r.owner_name)+' \u00B7 '+ago(r.created_at)+(r.uses?' \u00B7 used '+r.uses+(r.uses===1?' time':' times'):'')));
+    R.append(h('span','cr-tg',TN[r.tag]||'Decal'),h('span','cr-tg',r.vis==='public'?'Public':'Private'));if(r.src==='studio')R.append(h('span','cr-tg','From Studio'));
+    if(r.descr)R.append(h('p','cr-note',r.descr));
+    const canUse=r.vis==='public'||mineOf(r);
+    R.append(h('div','cr-idl','Asset ID'));
+    const idr=h('div','cr-id'),code=h('code','',String(r.id));const cb=h('button','cr-btn pri','Copy ID');cb.type='button';cb.onclick=function(){copy(r.id,'Copied ID '+r.id);if(c&&!mineOf(r)&&r.vis==='public')c.rpc('creator_asset_use',{p_id:r.id}).then(function(){},function(){})};
+    const lb=h('button','cr-btn','Copy link');lb.type='button';lb.onclick=function(){copy(linkOf(r.id),'Link copied.')};
+    idr.append(code,cb);if(r.vis==='public')idr.append(lb);R.append(idr);
+    R.append(h('p','cr-note',canUse?'Use it in a game: open BrixBlox Studio, go to the Marketplace tab, paste this ID and press Add to game.':'This asset is private.'));
+    if(mineOf(r)){
+      R.append(h('div','cr-idl','Who can use it'));
+      const sg=h('div','cr-seg');[['private','\uD83D\uDD12 Private'],['public','\uD83C\uDF10 Public']].forEach(function(o){const b=h('button',(o[0]==='public'?'pub':'priv')+(r.vis===o[0]?' on':''),o[1]);b.type='button';b.onclick=async function(){if(r.vis===o[0])return;
+        if(o[0]==='public'&&!confirm('Make "'+r.name+'" public? Anyone will be able to find it and use its ID.'))return;
+        b.disabled=true;const q=await c.from(T).update({vis:o[0]}).eq('id',r.id);if(q.error){toast('Could not change that: '+q.error.message);b.disabled=false;return}
+        const row=byId(r.id);if(row)row.vis=o[0];st.pub=st.pub.filter(function(x){return String(x.id)!==String(r.id)});if(o[0]==='public'&&row)st.pub.unshift(row);
+        toast(o[0]==='public'?'It is public now. Anyone can use ID '+r.id+'.':'It is private now. Only you can use it.');cl();draw();detail(r.id)};sg.append(b)});
+      R.append(sg,h('p','cr-note',r.vis==='public'?'Public: it shows in the Marketplace and anyone with the ID can use it in their games. Making it private hides it again (games that already added it keep their copy).':'Private: only you can see it and use it in your games.'));
+      R.append(h('div','cr-idl','Edit'));
+      const fn=h('label','cr-f','Name'),ni=h('input');ni.maxLength=40;ni.value=r.name;fn.append(ni);
+      const ft=h('label','cr-f','Category'),ts=h('select');TAGS.forEach(function(t){const o=h('option','',t[1]);o.value=t[0];ts.append(o)});ts.value=r.tag;ft.append(ts);
+      const fd=h('label','cr-f','Description'),di=h('textarea');di.maxLength=300;di.value=r.descr||'';fd.append(di);R.append(fn,ft,fd);
+      const rw=h('div','cr-row'),sv=h('button','cr-btn','Save changes');sv.type='button';sv.onclick=async function(){const nn=ni.value.trim();if(!nn){toast('Give it a name.');return}sv.disabled=true;
+        const q=await c.from(T).update({name:nn.slice(0,40),tag:ts.value,descr:di.value.slice(0,300)}).eq('id',r.id);sv.disabled=false;if(q.error){toast('Could not save: '+q.error.message);return}
+        const row=byId(r.id);if(row){row.name=nn.slice(0,40);row.tag=ts.value;row.descr=di.value.slice(0,300)}nameH.textContent=nn;toast('Saved.');draw()};
+      const dl=h('button','cr-btn bad','Delete');dl.type='button';dl.onclick=async function(){if(!confirm('Delete "'+r.name+'" for good? Games that already added it keep their copy, but the ID stops working.'))return;
+        const q=await c.from(T).delete().eq('id',r.id);if(q.error){toast('Could not delete: '+q.error.message);return}
+        st.mine=st.mine.filter(function(x){return String(x.id)!==String(r.id)});st.pub=st.pub.filter(function(x){return String(x.id)!==String(r.id)});st.saved.delete(String(r.id));toast('Deleted.');cl();draw()};
+      rw.append(sv,dl);R.append(rw)}
+    else{
+      const rw=h('div','cr-row'),sv=h('button','cr-btn');sv.type='button';const paint=function(){sv.textContent=st.saved.has(String(r.id))?'Saved \u2713 (tap to remove)':'Save'};paint();
+      sv.onclick=async function(){const k=String(r.id),has=st.saved.has(k);sv.disabled=true;
+        const q=has?await c.from(S).delete().eq('user_id',me.id).eq('asset_id',r.id):await c.from(S).insert({user_id:me.id,asset_id:r.id});sv.disabled=false;
+        if(q.error){toast('Could not save: '+q.error.message);return}if(has)st.saved.delete(k);else st.saved.add(k);paint();drawRail()};
+      rw.append(sv);R.append(rw);
+      if(isBB()){const mv=h('button','cr-btn bad','Remove (admin)');mv.type='button';mv.onclick=async function(){if(!confirm('Remove this public asset?'))return;const q=await c.from(T).delete().eq('id',r.id);if(q.error){toast('Could not remove: '+q.error.message);return}st.pub=st.pub.filter(function(x){return String(x.id)!==String(r.id)});toast('Removed.');cl();draw()};rw.append(mv)}}
+    dt.append(pv,R);md.append(dt)})}
+
+/* ---------- upload ---------- */
+function readImg(file){return new Promise(function(res,rej){
+  if(!file||!/^image\//.test(file.type))return rej(new Error('That is not an image file (png, jpg, gif or webp).'));
+  if(file.size>10*1024*1024)return rej(new Error('That image is over 10 MB. Try a smaller one.'));
+  const fr=new FileReader();fr.onerror=function(){rej(new Error('Could not read that file.'))};
+  fr.onload=function(){const im=new Image();im.onerror=function(){rej(new Error('That image could not be opened.'))};
+    im.onload=function(){const w=im.naturalWidth||512,hh=im.naturalHeight||512,M=1024,k=Math.min(1,M/Math.max(w,hh));let data=fr.result;
+      const jpg=/jpe?g/i.test(file.type);
+      if(k<1||file.size>1.5*1024*1024){const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(hh*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);data=cv.toDataURL(jpg?'image/jpeg':'image/png',.9)}
+      const tk=Math.min(1,192/Math.max(w,hh)),tc=document.createElement('canvas');tc.width=Math.max(1,Math.round(w*tk));tc.height=Math.max(1,Math.round(hh*tk));tc.getContext('2d').drawImage(im,0,0,tc.width,tc.height);
+      const thumb=tc.toDataURL('image/png');
+      if(data.length>3100000)return rej(new Error('That image is too big even after shrinking. Try a smaller one.'));
+      res({data:data,thumb:thumb,w:w,h:hh})};im.src=fr.result};fr.readAsDataURL(file)})}
+function upload(file0){const c=cli();if(!c){toast('Sign in with an online account to upload.');return}
+  modal(true,function(md,cl){let pic=null,vis='private';
+    md.append(h('h2','','Upload an image'),h('p','cr-bye','Decals, textures, icons, skies, backgrounds: anything you want to use in your games.'));
+    const dz=h('div','cr-drop'),inp=h('input');inp.type='file';inp.accept='image/*';inp.hidden=true;dz.tabIndex=0;
+    const paintDz=function(){dz.replaceChildren();if(pic){const i=h('img');i.src=pic.thumb;i.alt='Preview';dz.append(i,h('p','cr-note','Click to choose another picture'))}else{const d=h('div');d.append(h('b','','Drop a picture here'),h('span','','or click to choose a file (png, jpg, gif, webp)'));dz.append(d)}};paintDz();
+    const take=async function(f){try{pic=await readImg(f);paintDz();if(!ni.value.trim())ni.value=String(f.name||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40)}catch(e){toast(e.message)}};
+    dz.onclick=function(){inp.click()};dz.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};inp.onchange=function(){if(inp.files[0])take(inp.files[0])};
+    ['dragenter','dragover'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.add('over')})});['dragleave','drop'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.remove('over')})});
+    dz.addEventListener('drop',function(e){const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)take(f)});
+    const fn=h('label','cr-f','Name'),ni=h('input');ni.maxLength=40;ni.placeholder='e.g. Brick wall decal';fn.append(ni);
+    const ft=h('label','cr-f','Category'),ts=h('select');TAGS.forEach(function(t){const o=h('option','',t[1]);o.value=t[0];ts.append(o)});ft.append(ts);
+    const fd=h('label','cr-f','Description (optional)'),di=h('textarea');di.maxLength=300;fd.append(di);
+    const vo=h('div','cr-vo'),vb={};[['private','\uD83D\uDD12 Private','Only you can see it and use it in your games.'],['public','\uD83C\uDF10 Public','Shows in the Marketplace. Anyone can copy its ID and use it.']].forEach(function(o){const b=h('button',vis===o[0]?'on':'');b.type='button';b.append(h('b','',o[1]),h('span','',o[2]));b.onclick=function(){vis=o[0];Object.keys(vb).forEach(function(k){vb[k].classList.toggle('on',k===vis)})};vb[o[0]]=b;vo.append(b)});
+    md.append(dz,inp,fn,ft,fd,vo);
+    const rw=h('div','cr-row'),go1=h('button','cr-btn pri','Upload');go1.type='button';const cn=h('button','cr-btn','Cancel');cn.type='button';cn.onclick=cl;rw.append(go1,cn);md.append(rw);
+    go1.onclick=async function(){if(!pic){toast('Choose a picture first.');return}const nn=ni.value.trim();if(!nn){toast('Give it a name.');return}
+      go1.disabled=true;go1.textContent='Uploading...';
+      try{const q=await c.from(T).insert({owner_id:me.id,owner_name:me.username,name:nn.slice(0,40),tag:ts.value,descr:di.value.slice(0,300),vis:vis,src:'site',data:pic.data,thumb:pic.thumb}).select(LIST).single();
+        if(q.error)throw q.error;st.mine.unshift(q.data);if(q.data.vis==='public')st.pub.unshift(q.data);cl();
+        if(st.view==='home'||st.view==='market'||st.view==='saved'){st.view='inv';st.vis='all';st.tag='all'}draw();toast('Uploaded! Its ID is '+q.data.id+(vis==='private'?' (private).':'.'));detail(q.data.id)}
+      catch(e){go1.disabled=false;go1.textContent='Upload';if(miss(e)){toast('The Creator marketplace is not set up yet. Run brixblox-creator.sql in Supabase.')}else toast('Could not upload: '+((e&&e.message)||e))}};
+    if(file0)take(file0)})}
+
+/* ---------- hook into the site ---------- */
+(function(){
+  const b=document.getElementById('n-studio');
+  if(b&&!document.getElementById('n-creator')){const n=document.createElement('button');n.id='n-creator';n.type='button';n.dataset.i='creator';
+    n.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z"/></svg>Creator';
+    b.parentNode.insertBefore(n,b);n.onclick=function(){open('home')}}
+  const L=window.lobby;if(typeof L==='function'){window.lobby=function(){const r=L.apply(this,arguments);try{hashGo()}catch(e){}return r}}
+})();
+window.__bbCreator={open:open,close:close};
+})();
 </script>
 </body>
 </html>
