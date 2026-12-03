@@ -2673,8 +2673,13 @@ function objMove(dt){pushMe(dt);for(const id in RD){const d=RD[id];d.el+=dt;cons
 /* ===== Avatar accessories (made in the BrixBlox shop). Your equipped items come from your profile (ME.av.eq); other players send only the item ids,
    and every player downloads the item models themselves, so nothing big is ever sent over the game connection. ===== */
 const ACCI={},ACCP={};let ACCTOK=0;
+/* NOTE FOR FUTURE AIs: ACCSAFE = "simple accessory shader". Worn accessories normally use the heavy surface-detail shader (pdPert / fwidth / dFdx, option dt:1 in pbrPatch).
+   Phone GPUs can fail to compile it, and a mesh whose shader fails to compile is simply NOT DRAWN, so phone players saw no accessories at all (avatars use the lighter shader and were fine).
+   So touch devices start in safe mode (same shader the avatar uses, no detail pass, no Ultra bump maps), and any device that reports a shader error switches to safe mode and re-dresses everyone. */
+let ACCSAFE=false;try{ACCSAFE=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&'ontouchstart' in window)}catch(e){}
+function accSafeOn(){if(ACCSAFE)return;ACCSAFE=true;setTimeout(function(){try{accLocal()}catch(e){}try{NP.forEach(function(n){if(n&&n.eqs!==undefined)netEq(n,n.eqs||'')})}catch(e){}},60)}
 /* DIAGNOSTIC: every place accessories used to give up silently now says why, once per item, in the chat and the console. */
-try{const ce=console.error;console.error=function(){try{const t=Array.prototype.slice.call(arguments).map(String).join(' ');if(/WebGLProgram|shader|GLSL|WebGL/i.test(t))accSay('gl'+t.slice(0,40),'Graphics error on this device: '+t.replace(/\s+/g,' ').slice(0,170))}catch(x){}return ce.apply(console,arguments)}}catch(e){}
+try{const ce=console.error;console.error=function(){try{const t=Array.prototype.slice.call(arguments).map(String).join(' ');if(/WebGLProgram|shader|GLSL|WebGL/i.test(t)){accSay('gl'+t.slice(0,40),'Graphics error on this device: '+t.replace(/\s+/g,' ').slice(0,170));accSafeOn()}}catch(x){}return ce.apply(console,arguments)}}catch(e){}
 const ACCSAY={};function accSay(k,m){if(ACCSAY[k])return;ACCSAY[k]=1;try{console.warn(m);chatSys(m)}catch(e){}}
 const ACCS={hat:{y:1.82,z:0,s:.55,base:1,at:'Head'},face:{y:1.58,z:.27,s:.32,at:'Head'},facc:{y:1.63,z:.27,s:.46,at:'Head'},back:{y:1,z:-.27,s:.9,at:'Torso'},neck:{y:1.3,z:0,s:.6,at:'Torso'},larm:{x:.27,y:.986,z:0,s:.5,at:'Larm'},rarm:{x:-.27,y:.986,z:0,s:.5,at:'Rarm'},shirt:{y:0,z:0,s:1,at:'Torso'}};
 const ACCU=.34,ACCC={Head:4.65,Torso:3,Larm:2.9,Rarm:2.9};/* the shop avatar is drawn at .34 scale; Head / Torso centres in studs above the feet */
@@ -2734,7 +2739,7 @@ function accMat(n){n=accStd(n);n.side=THREE.DoubleSide;n.depthWrite=true;if('ski
     /* The old code skipped the sRGB->linear step for every non-custom texture, so the colour and texture came out washed to white. Decode like the rig does:
        only a texture the loader already decoded (sRGB encoding) counts as linear, and then the colour is decoded here instead. */
     const dec=!!(n.map&&n.map.encoding===THREE.sRGBEncoding&&!n.userData.rawTex);if(dec&&n.color)n.color.convertSRGBToLinear();
-    n.extensions=n.extensions||{};n.extensions.derivatives=true;pbrPatch(n,{lin:dec,k:.86,dt:1})}
+    n.extensions=n.extensions||{};if(ACCSAFE){pbrPatch(n,{lin:dec,k:.86})}else{n.extensions.derivatives=true;pbrPatch(n,{lin:dec,k:.86,dt:1})}}
   return depthNudge(n,0.02,0.0004)}
 function accFreeze(c,w){c.traverse(function(o){o.updateMatrix();o.matrixAutoUpdate=false});w.updateMatrix();w.matrixAutoUpdate=false}
 /* ===== Texture sharpness for avatar items and meshes (follows the Graphics level) =====
@@ -2754,7 +2759,7 @@ let HQD=null,HQL=[],HQTM=0;
 function hqToast(t){return;try{if(!HQD){HQD=document.createElement('div');HQD.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;max-width:92vw;padding:6px 9px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:600 12px/1.35 system-ui,sans-serif;pointer-events:none;white-space:pre-wrap;transition:opacity .4s';document.body.appendChild(HQD)}
   HQL.push(t);if(HQL.length>4)HQL.shift();HQD.textContent='Accessory texture check\n'+HQL.join('\n');HQD.style.opacity='1';clearTimeout(HQTM);HQTM=setTimeout(function(){HQD.style.opacity='0';HQL=[]},14000)}catch(x){}}
 const HQT=new WeakMap(),HQI=new WeakMap(),HQM=new Set(),HQE=new Set(),HQQ=[];let HQB=0;const HQR=4;
-function hqOn(){return gfxEff()===GFXT.ultra}
+function hqOn(){return !ACCSAFE&&gfxEff()===GFXT.ultra}
 function hqMax(){let m=2048;try{if(matchMedia('(pointer:coarse)').matches)m=1024}catch(e){}return Math.max(256,Math.min(m,renderer.capabilities.maxTextureSize||2048))}
 function hqP2(n){let p=1;while(p<n)p<<=1;return p}
 function hqSrc(t){const im=t&&t.image;if(!im||im.complete===false)return null;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;return w>0&&h>0?{im:im,w:w,h:h}:null}
