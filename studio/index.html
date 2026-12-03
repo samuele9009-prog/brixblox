@@ -2678,9 +2678,14 @@ const ACCU=.34,ACCC={Head:4.65,Torso:3,Larm:2.9,Rarm:2.9};/* the shop avatar is 
 function accClean(eq){const o={};if(eq&&typeof eq==='object')Object.keys(ACCS).forEach(function(k){const v=eq[k],a=[];(Array.isArray(v)?v:[v]).forEach(function(x){if(typeof x==='string'&&/^acc_[a-z0-9]{1,16}$/.test(x)&&a.indexOf(x)<0)a.push(x)});if(a.length)o[k]=a.slice(-2)});return o}
 function accStr(eq){eq=accClean(eq);const o=[];Object.keys(eq).forEach(function(k){eq[k].forEach(function(id){o.push(k+':'+id)})});return o.join(',')}
 function accParse(t){const o={};if(typeof t!=='string')return o;t.slice(0,320).split(',').forEach(function(x){const a=x.split(':');if(a.length===2&&Object.prototype.hasOwnProperty.call(ACCS,a[0])&&/^acc_[a-z0-9]{1,16}$/.test(a[1])){const l=o[a[0]]=o[a[0]]||[];if(l.length<2&&l.indexOf(a[1])<0)l.push(a[1])}});return o}
-function accFbx(){return new Promise(function(ok,no){if(THREE.FBXLoader)return ok();
-  const L=['https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js'];let i=0;
-  (function nx(){if(i>=L.length){THREE.FBXLoader?ok():no(new Error('no FBX loader'));return}const sc=document.createElement('script');sc.src=L[i++];sc.onload=nx;sc.onerror=nx;document.head.append(sc)})()})}
+let ACCFP=null;
+function accFbx(){/* loads the FBX reader. Each script tries a second website if the first one fails (phones on slow or filtered networks), and a failure is NOT remembered, so the next try starts fresh. */
+  if(THREE.FBXLoader)return Promise.resolve();if(ACCFP)return ACCFP;
+  const V='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/',U='https://unpkg.com/three@0.128.0/examples/js/';
+  const L=[[V+'libs/fflate.min.js',U+'libs/fflate.min.js'],[V+'loaders/FBXLoader.js',U+'loaders/FBXLoader.js']];
+  function one(urls){return new Promise(function(ok,no){let k=0;(function nx(){if(k>=urls.length){no(new Error('could not download '+urls[0].split('/').pop()));return}const sc=document.createElement('script');sc.src=urls[k++];sc.onload=function(){ok()};sc.onerror=function(){sc.remove();nx()};document.head.append(sc)})()})}
+  ACCFP=L.reduce(function(p,u){return p.then(function(){return one(u)})},Promise.resolve()).then(function(){if(!THREE.FBXLoader)throw new Error('no FBX loader');ACCFP=null},function(e){ACCFP=null;throw e});
+  return ACCFP}
 function accRows(ids){
   if(sb)return sb.from('games').select('id,name,data').in('id',ids).then(function(r){if(r.error)throw r.error;return r.data.map(function(x){let d=x.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(e){d={}}return Object.assign({id:x.id,name:x.name},d||{})})});
   try{return Promise.resolve((JSON.parse(store.get('brixblox-acc'))||[]).filter(function(x){return ids.indexOf(x.id)>=0}))}catch(e){return Promise.resolve([])}}
@@ -2689,7 +2694,7 @@ function accLoad(ids){/* resolves once every id is loaded (or known to be unavai
   if(miss.length){const pr=accRows(miss).then(function(rows){return accFbx().then(function(){
       miss.forEach(function(id){const r=rows.find(function(x){return x.id===id});ACCI[id]={it:null,obj:null};if(r&&!r.removed&&(r.slot==='shirt'||isFaceImg(r))&&r.tex){ACCI[id]={it:r,obj:null};return}if(!r||r.removed||!r.fbx)return;
         try{const b=atob(r.fbx),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const o=new THREE.FBXLoader().parse(u.buffer,'');
-          accStatic(o);accNoExt(u.buffer,o);o.traverse(function(m){if(m.geometry)m.geometry.userData.keep=true});ACCI[id]={it:r,obj:o}}catch(e){try{console.warn('Accessory '+id+' could not be read:',e);if(!accLoad.said)accLoad.said={};if(!accLoad.said[id]){accLoad.said[id]=1;chatSys('The accessory "'+((r&&r.name)||id)+'" could not be read: '+String((e&&e.message)||e).slice(0,100))}}catch(x){}}})})}).catch(function(){/* a failed download (server hiccup, FBX loader not loaded yet) must NOT be remembered as 'this item does not exist', or other players' items never show for the rest of the session */miss.forEach(function(id){if(ACCI[id]&&!ACCI[id].it&&!ACCI[id].obj)delete ACCI[id];delete ACCP[id]})});
+          accStatic(o);accNoExt(u.buffer,o);o.traverse(function(m){if(m.geometry)m.geometry.userData.keep=true});ACCI[id]={it:r,obj:o}}catch(e){try{console.warn('Accessory '+id+' could not be read:',e);if(!accLoad.said)accLoad.said={};if(!accLoad.said[id]){accLoad.said[id]=1;chatSys('The accessory "'+((r&&r.name)||id)+'" could not be read: '+String((e&&e.message)||e).slice(0,100))}}catch(x){}}})})}).catch(function(er){/* a failed download (server hiccup, FBX loader not loaded yet) must NOT be remembered as 'this item does not exist', or other players' items never show for the rest of the session */miss.forEach(function(id){if(ACCI[id]&&!ACCI[id].it&&!ACCI[id].obj)delete ACCI[id];delete ACCP[id]});try{if(!accLoad.sayN||Date.now()-accLoad.sayN>60000){accLoad.sayN=Date.now();console.warn('Accessories failed to download:',er);chatSys('Accessories could not download yet (slow or blocked connection). Trying again...')}}catch(x){}});
     miss.forEach(function(id){ACCP[id]=pr})}
   return Promise.all(ids.map(function(id){return ACCP[id]||Promise.resolve()}))}
 const ACCT={};
@@ -2854,7 +2859,7 @@ function accDress(meshes,eq,hs){
   function put(){clear();Object.keys(eq).forEach(function(slot){if(slot==='shirt'){try{shirtPut(meshes,eq.shirt[eq.shirt.length-1])}catch(e){}return}if(slot==='face'){let fd=null;eq.face.forEach(function(id){const e=ACCI[id];if(e&&isFaceImg(e.it))fd=id});if(fd){try{facePut(meshes,fd)}catch(e){}}}const at=ACCS[slot].at,m=meshes[at];if(!m)return;eq[slot].forEach(function(id){let f=null;try{f=accMake(slot,id,hs||1)}catch(e){f=null}if(f){if(avHid&&accMine(m))f.visible=false;m.add(f);m.userData.accs.push(f)}})})}
   if(ids.every(function(id){return ACCI[id]}))put();
   else accLoad(ids).then(function(){const m0=meshes.Head||meshes.Torso;if(m0&&m0.userData.accTok!==tok)return;put();
-    if(!ids.every(function(id){return ACCI[id]})){const n=(accDress.try||0)+1;accDress.try=n;if(n<=8)setTimeout(function(){const m1=meshes.Head||meshes.Torso;if(m1&&m1.userData.accTok!==tok)return;accDress(meshes,eq,hs)},3000)}else accDress.try=0})}
+    if(!ids.every(function(id){return ACCI[id]})){const n=(accDress.try||0)+1;accDress.try=n;if(n<=20)setTimeout(function(){const m1=meshes.Head||meshes.Torso;if(m1&&m1.userData.accTok!==tok)return;accDress(meshes,eq,hs)},Math.min(15000,3000+n*1000))}else accDress.try=0})}
 /* ===== Admin blocks: accessories in a player's inventory (the BrixBlox shop keeps it in the account: owned items and what is worn) =====
    They only work in games made by an admin. You can change your own inventory in such a game; changing another player's needs you to be an admin yourself. */
 function adminGame(){return VIEWONLY?isAdminName(PLAYINFO&&PLAYINFO.owner):amAdmin()}
