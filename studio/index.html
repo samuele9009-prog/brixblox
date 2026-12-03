@@ -7298,7 +7298,7 @@ function addScript(o,t){const h=mk(t);if(o){h.o=o;if(byModel(o))openM[o]=true}
 
 var SELSET=new Set(),rpPend=0;
 function renderPartsSoon(){if(rpPend)return;rpPend=requestAnimationFrame(function(){rpPend=0;renderParts()})}
-function renderParts(){if(rpPend){cancelAnimationFrame(rpPend);rpPend=0}const l=$('p-list');l.replaceChildren();SELSET=new Set(sel);
+function renderParts(){if(rpPend){cancelAnimationFrame(rpPend);rpPend=0}const l=$('p-list'),keepTop=l.scrollTop;l.replaceChildren();SELSET=new Set(sel);
   const scrOf=function(id){return P.scripts.filter(function(s){return s[0].o===id})};
   function scrRow(sc,d,tail){const h=sc[0],D=BD[h.t],n=sc.length-(D.hat?1:0),on=D.hat?ownName(h.o):null;
     xrow({d:d,ic:'\u270E',icc:'#c9822b',nm:(D.hat?(KW[h.t]||h.t)+(h.a.length?' '+h.a.join(' '):''):'Loose blocks')+(tail&&on?'  ('+on+')':''),
@@ -7341,6 +7341,10 @@ function renderParts(){if(rpPend){cancelAnimationFrame(rpPend);rpPend=0}const l=
     else if(s.k==='itemservice'){itemsL().forEach(function(it){plain(it.name,go,'⚔','#e0a82e')});if(!itemsL().length)plain('(no items yet)',go)}
     else if(s.k==='assets'){const im=Object.keys(P.assets.images),au=Object.keys(P.assets.audio),ms=Object.keys(P.assets.meshes||{});im.forEach(function(n){plain(n,go,'\u25A7','#2f78d0')});au.forEach(function(n){plain(n,go,'\u266A','#a3a31c')});ms.forEach(function(n){plain(n,go,'\u25C8','#8a5cf6')});if(!im.length&&!au.length&&!ms.length)plain('(nothing uploaded yet)',go)}});
   try{xFilter()}catch(e){}
+  /* keep the Explorer where it was, and when the selected part is out of view scroll the list (only the list) to it */
+  try{l.scrollTop=keepTop;const on=l.querySelector('.exr.on:not(.svc)');
+    if(on&&!on.hidden){const lr=l.getBoundingClientRect(),rr=on.getBoundingClientRect();
+      if(rr.height&&lr.height){if(rr.top<lr.top+4)l.scrollTop-=lr.top+4-rr.top;else if(rr.bottom>lr.bottom-4)l.scrollTop+=rr.bottom-lr.bottom+4}}}catch(e){}
   props();joints();try{renderGui()}catch(e){}}
 /* Explorer search: shows the rows whose name matches (and the folders / models they sit in) */
 let xFiltOn=false;
