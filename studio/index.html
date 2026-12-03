@@ -4782,14 +4782,26 @@ function updKeySel(){kelm.forEach(function(d,k){d.classList.toggle('sel',aSelKey
 function marquee(e){const A=P.anims[curA];if(!A)return;e.preventDefault();
   const x0=e.clientX,y0=e.clientY,keep=(e.ctrlKey||e.metaKey)?aSelKeys.slice():[],box=el('div');
   box.style.cssText='position:fixed;z-index:60;pointer-events:none;border:1px solid #4da3ff;background:rgba(77,163,255,.2)';document.body.append(box);
-  const upd=function(ev){const l=Math.min(x0,ev.clientX),t=Math.min(y0,ev.clientY),r=Math.max(x0,ev.clientX),b=Math.max(y0,ev.clientY);
+  /* the nearest scrollable parents of the timeline (down/up and left/right): the box keeps its start point on the SAME key rows while they scroll,
+     and holding the cursor near the bottom / top / left / right edge scrolls the list so you can keep selecting further down */
+  const fnd=function(ax){let n=e.target;while(n&&n!==document.documentElement){if(n.nodeType===1){const cs=getComputedStyle(n),o=ax==='y'?cs.overflowY:cs.overflowX;
+      if(/(auto|scroll)/.test(o)&&(ax==='y'?n.scrollHeight>n.clientHeight+1:n.scrollWidth>n.clientWidth+1))return n}n=n.parentElement}return null},
+    sy=fnd('y'),sx=fnd('x'),sl0=sx?sx.scrollLeft:0,st0=sy?sy.scrollTop:0,EDGE=40;
+  let last=e,raf=0;
+  const upd=function(ev){last=ev;const ax=x0-((sx?sx.scrollLeft:0)-sl0),ay=y0-((sy?sy.scrollTop:0)-st0),
+      l=Math.min(ax,ev.clientX),t=Math.min(ay,ev.clientY),r=Math.max(ax,ev.clientX),b=Math.max(ay,ev.clientY);
     box.style.left=l+'px';box.style.top=t+'px';box.style.width=(r-l)+'px';box.style.height=(b-t)+'px';
     const out=keep.slice();
     for(const id in A.keys)A.keys[id].forEach(function(k){const d=kelm.get(k);if(!d)return;const q=d.getBoundingClientRect();
       if(q.right>=l&&q.left<=r&&q.bottom>=t&&q.top<=b&&!out.some(function(o){return o.k===k}))out.push({id:id,k:k})});
     aSelKeys=out;updKeySel()},
-  done=function(){removeEventListener('pointermove',upd);removeEventListener('pointerup',done);removeEventListener('pointercancel',done);box.remove()};
-  addEventListener('pointermove',upd);addEventListener('pointerup',done);addEventListener('pointercancel',done);upd(e)}
+  speed=function(pos,lo,hi){return pos>hi-EDGE?Math.min(26,2+(pos-(hi-EDGE))/EDGE*20):pos<lo+EDGE?-Math.min(26,2+((lo+EDGE)-pos)/EDGE*20):0},
+  tick=function(){raf=requestAnimationFrame(tick);let moved=false;
+    if(sy){const cr=sy.getBoundingClientRect(),d=speed(last.clientY,cr.top,cr.bottom);if(d){const o=sy.scrollTop;sy.scrollTop+=d;if(sy.scrollTop!==o)moved=true}}
+    if(sx){const cr=sx.getBoundingClientRect(),d=speed(last.clientX,cr.left,cr.right);if(d){const o=sx.scrollLeft;sx.scrollLeft+=d;if(sx.scrollLeft!==o)moved=true}}
+    if(moved)upd(last)},
+  done=function(){cancelAnimationFrame(raf);removeEventListener('pointermove',upd);removeEventListener('pointerup',done);removeEventListener('pointercancel',done);box.remove()};
+  addEventListener('pointermove',upd);addEventListener('pointerup',done);addEventListener('pointercancel',done);upd(e);if(sy||sx)raf=requestAnimationFrame(tick)}
 function scrub(e,host,tm){host.setPointerCapture(e.pointerId);const mv=function(ev){const b=tm.getBoundingClientRect();setTime(Math.round((ev.clientX-b.left)/pps*30)/30)};mv(e);host.onpointermove=mv;host.onpointerup=function(){host.onpointermove=host.onpointerup=null}}
 function keyDown(e,id,k,d){e.stopPropagation();e.preventDefault();if(e.button!==0)return;
   const has=aSelKeys.some(function(q){return q.k===k});
