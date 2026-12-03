@@ -3627,7 +3627,7 @@ function afxUI(w,n){const l=afxList(n);
     r.oninput=function(){e.v=+r.value;v.textContent=D.f(e.v);save();liveFx(n)};
     row.append(el('span','',D.n),r,v,x);w.append(row)});
   if(afxRemote(n)&&(AFXOPEN[n]||l.some(function(e){return !AFX[e.t].net})))w.append(el('p','asub','This sound is a link from another website, so only Speed and Pitch work on it. Upload the sound to use the other effects.'))}
-const ASSET_FILE=2*1024*1024,ASSET_TOTAL=4.5*1024*1024,TEXPIC_FILE=8*1024*1024,TEXPIC_TOTAL=16*1024*1024;/* item and mesh texture pictures may be big, so they keep full detail */
+const ASSET_FILE=2*1024*1024,ASSET_TOTAL=4.5*1024*1024,TEXPIC_FILE=64*1024*1024,TEXPIC_TOTAL=2*1024*1024*1024;/* pictures live in IndexedDB, so these are only safety stops, not real limits *//* item and mesh texture pictures may be big, so they keep full detail */
 /* Big audio: sounds live in IndexedDB (the browser's file store). The game only remembers "idb:<id>:<bytes>", so the small game-save limit does not apply to them. */
 const AUDIO_FILE=200*1024*1024,AUDIO_TOTAL=1000*1024*1024,AURL={};let IDBP=null;
 function idb(){if(!IDBP)IDBP=new Promise(function(res,rej){try{const q=indexedDB.open('brixblox-audio',1);q.onupgradeneeded=function(){q.result.createObjectStore('a')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error||new Error('idb'))};q.onblocked=function(){rej(new Error('blocked'))}}catch(e){rej(e)}});return IDBP}
@@ -3877,11 +3877,11 @@ function pickFile(kind){const i=document.createElement('input');i.type='file';i.
 function addAsset(kind,f,inline){
   if(f.type&&f.type.indexOf(kind+'/')!==0){msg('That is not an '+kind+' file.');return}
   if(kind==='audio'&&!inline){addAudioBig(f);return}
-  if(f.size>ASSET_FILE){msg(inline?'Browser file storage is not available here, so audio can only be up to 2 MB.':'That file is over 2 MB. Try a shorter or smaller one.');return}
+  if(f.size>(kind==='image'?TEXPIC_FILE:ASSET_FILE)){msg(kind==='image'?'That picture is over 64 MB.':inline?'Browser file storage is not available here, so audio can only be up to 2 MB.':'That file is over 2 MB. Try a shorter or smaller one.');return}
   const rd=new FileReader();
   rd.onerror=function(){msg('Could not read that file.')};
   rd.onload=function(){const col=kind==='image'?'images':'audio';
-    if(assetBytes()+rd.result.length>ASSET_TOTAL){msg('Your game is full. Delete an asset first (about 4 MB total).');return}
+    if(assetBytes()+rd.result.length>(kind==='image'?TEXPIC_TOTAL:ASSET_TOTAL)){msg('Your game is full. Delete an asset first.');return}
     let base=f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||kind,nm=base,n=1;
     if(kind==='image'&&/^clouds?$/i.test(base)){msg('The clouds are already set, so an image cannot be named Clouds. Pick another name.');return}
     const sm=kind==='image'&&/^(sun|moon)$/i.test(base)?base.toLowerCase():null,isTh=kind==='image'&&/^thumbnail$/i.test(base);
@@ -3891,7 +3891,7 @@ function addAsset(kind,f,inline){
     P.assets[col][nm]=rd.result;updSkyTex();save();selSvc='assets';sel=[];selModel=null;renderParts();
     msg('Added '+kind+' "'+nm+'"'+(kind==='audio'?'. Use it with the play block.':(nm==='Thumbnail'&&kind==='image'?'. It is now the thumbnail of your game.':nm==='Sun'||nm==='Moon'?'. The '+nm.toLowerCase()+' in the sky now uses this image.':'.'))+(gameId?'':' Publish the game to keep it.'));
     if(kind==='image'){try{caAuto(nm,rd.result)}catch(e){}}};
-  rd.readAsDataURL(f)}
+  if(kind==='image')picRead(rd,f);else rd.readAsDataURL(f)}
 /* ===== Imported meshes (.obj + .mtl, .fbx, .glb) with their textures =====
    A mesh and its texture images are packed into one JSON file {fmt,main,mtl,tex}. It is stored like big audio (in this browser's file store, "idb:" in the game)
    and is uploaded online with the game when you press Publish or Update. A mesh in the world is a normal part (shape "mesh"): its box is its size, collision and click area. */
@@ -4171,9 +4171,9 @@ function picRead(rd,f){const r=new FileReader();r.onerror=function(){rd.onerror&
   r.readAsDataURL(f)}
 function meshTexFile(p,f){
   if(!f)return;if(f.type&&f.type.indexOf('image/')!==0){msg('That is not a picture. Pick a png, jpg, webp or gif.');return}
-  if(f.size>TEXPIC_FILE){msg('That picture is over 8 MB. Try a smaller one.');return}
+  if(f.size>TEXPIC_FILE){msg('That picture is over 64 MB. Try a smaller one.');return}
   const rd=new FileReader();rd.onerror=function(){msg('Could not read that file.')};
-  rd.onload=function(){if(assetBytes()+rd.result.length>TEXPIC_TOTAL){msg('Your game is full. Delete an asset first (about 16 MB total for pictures).');return}
+  rd.onload=function(){if(assetBytes()+rd.result.length>TEXPIC_TOTAL){msg('Your game is full. Delete an asset first.');return}
     let base=f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||'Texture';
     if(/^(clouds?|sun|moon|thumbnail)$/i.test(base))base='Tex'+base;/* those names are special (sky and game picture) */
     let nm=base,n=1;while(P.assets.images[nm]||P.assets.audio[nm])nm=base+(++n);
@@ -7731,7 +7731,7 @@ async function caAdd(idv,quiet){const id=caId(idv);if(!id){caSay('Type the asset
   if(r.vis!=='public'&&r.owner_id!==ME.id){caSay('That asset is private.',true);return}
   if(r.tag==='mesh'||/^\{"v":1/.test(String(r.data).slice(0,12))){await caAddMesh(r);return}
   if(!/^data:image\//i.test(r.data)){caSay('That asset is not a picture or a mesh.',true);return}
-  if(assetBytes()+r.data.length>TEXPIC_TOTAL){caSay('Your game is full. Delete an image or sound first (about 16 MB total for pictures).',true);return}
+  if(assetBytes()+r.data.length>TEXPIC_TOTAL){caSay('Your game is full. Delete an image or sound first.',true);return}
   const have=P.assets.cid||(P.assets.cid={});let old=Object.keys(have).find(function(k){return String(have[k])===String(r.id)&&P.assets.images[k]});
   if(old){caSay('"'+old+'" in this game is already asset '+r.id+'.',false);if(quiet)return old;selSvc='assets';sel=[];selModel=null;renderParts();return old}
   const base=String(r.name).replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||'Asset';let nm=base,n=1;
@@ -8499,9 +8499,9 @@ function itemRows(d){const l=itemsL();if(!l.length){d.append(el('p','empty','No 
     w.append(mb('Edit','',function(){itemRoom(it.mesh,it)}),mb('Delete','ghost',function(){P.items=itemsL().filter(function(x){return x!==it});S.items=S.items.filter(function(x){return x!==it.id});save();renderParts()}));d.append(w)})}
 function itemTexFile(it,f,done){
   if(!f)return;if(f.type&&f.type.indexOf('image/')!==0){msg('That is not a picture. Pick a png, jpg, webp or gif.');return}
-  if(f.size>TEXPIC_FILE){msg('That picture is over 8 MB. Try a smaller one.');return}
+  if(f.size>TEXPIC_FILE){msg('That picture is over 64 MB. Try a smaller one.');return}
   const rd=new FileReader();rd.onerror=function(){msg('Could not read that file.')};
-  rd.onload=function(){if(assetBytes()+rd.result.length>TEXPIC_TOTAL){msg('Your game is full. Delete an asset first (about 16 MB total for pictures).');return}
+  rd.onload=function(){if(assetBytes()+rd.result.length>TEXPIC_TOTAL){msg('Your game is full. Delete an asset first.');return}
     let base=f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_]/g,'').slice(0,20)||'Texture';
     if(/^(clouds?|sun|moon|thumbnail)$/i.test(base))base='Tex'+base;
     let nm=base,n=1;while(P.assets.images[nm]||P.assets.audio[nm])nm=base+(++n);
