@@ -2995,7 +2995,10 @@ addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
   let lt=0;document.addEventListener('touchend',function(e){const n=Date.now();if(n-lt<300&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))e.preventDefault();lt=n},{passive:false});
   document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false})})();
 
-/* ===== BrixBlox Creator: the asset marketplace (decals / images) =====
+/* ===== BrixBlox Creator: the asset marketplace (images and 3D meshes) =====
+   Meshes (tag 'mesh') are stored in the same table: data is a JSON string {v:1,fmt:'fbx'|'obj'|'glb',main,mtl,tex:{name:dataURL}} (the same pack format Studio uses for imported meshes), thumb is a rendered preview.
+   Studio's Add to game puts it in the game's meshes, and Place in game puts the whole model down as ONE part.
+   The Creator page lives at https://brixblox.pages.dev/creator (this same file served at /creator): the Creator button on the site links there, and on that path the Creator opens by itself.
    NOTE FOR FUTURE AIs: assets live in the Supabase table creator_assets (brixblox-creator.sql). vis is 'private' (only the owner can see and use it)
    or 'public' (everyone can browse it and use its numeric id). Uploads made from BrixBlox Studio arrive here automatically as private (src='studio').
    The numeric id is what people copy; Studio has a Marketplace tab where you paste an id and press "Add to game" (it copies the picture into the game's images).
@@ -3003,7 +3006,8 @@ addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
 (function(){
 'use strict';
 const T='creator_assets',S='creator_saved',LIST='id,owner_id,owner_name,name,tag,descr,vis,src,thumb,uses,created_at';
-const TAGS=[['decal','Decals'],['texture','Textures'],['icon','Icons'],['sky','Skies'],['ui','UI & backgrounds'],['other','Other']];
+const CREATOR_URL='https://brixblox.pages.dev/creator',ON_CREATOR=/^\/creator\/?$/.test(location.pathname);
+const TAGS=[['decal','Decals'],['mesh','Meshes'],['texture','Textures'],['icon','Icons'],['sky','Skies'],['ui','UI & backgrounds'],['other','Other']];
 const TN={};TAGS.forEach(function(t){TN[t[0]]=t[1]});
 const IC={home:'<path d="M3 11l9-8 9 8v10H3z"/>',market:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/>',inv:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 13h18"/>',saved:'<path d="M6 3h12v18l-6-4-6 4z"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',back:'<path d="M15 6l-6 6 6 6"/>',studio:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9V6h3v3M14 9V6h3v3"/>',hide:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',srch:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
 const svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'};
@@ -3091,21 +3095,21 @@ function drawMain(keepFocus){const fo=keepFocus&&document.activeElement&&documen
   if(st.err){const w=h('div','cr-warn');w.textContent=st.err;body.append(w)}
   if(st.busy&&!st.at)body.append(h('p','cr-by','Loading...'));
   if(v==='home'){
-    const hero=h('div','cr-hero');const tx=h('div');tx.append(h('h1','','Make it. Share it. Use it.'),h('p','','Upload decals and images, keep them private for your own games, or make them public so anyone can copy the ID and use them.'));
-    const hb=h('div','cr-hb');const a=h('button','cr-btn pri');a.type='button';a.innerHTML=svg('up')+'<span>Upload an image</span>';a.onclick=function(){upload()};
+    const hero=h('div','cr-hero');const tx=h('div');tx.append(h('h1','','Make it. Share it. Use it.'),h('p','','Upload images and 3D meshes, keep them private for your own games, or make them public so anyone can copy the ID and use them.'));
+    const hb=h('div','cr-hb');const a=h('button','cr-btn pri');a.type='button';a.innerHTML=svg('up')+'<span>Upload an asset</span>';a.onclick=function(){upload()};
     const b=h('button','cr-btn');b.type='button';b.textContent='Browse the marketplace';b.onclick=function(){go('market')};
     const c2=h('button','cr-btn');c2.type='button';c2.textContent='My inventory';c2.onclick=function(){go('inv')};hb.append(a,b,c2);tx.append(hb);
     const bl=h('div','cr-bl');bl.append(h('i'),h('i'),h('i'));hero.append(tx,bl);body.append(hero);
     const tr=st.pub.slice().sort(function(x,y){return (y.uses-x.uses)||(new Date(y.created_at)-new Date(x.created_at))}).slice(0,12);
-    body.append(sec('Trending','most used right now',gridOf(tr,false,['Nothing public yet','Be the first: upload an image and make it public.'])));
+    body.append(sec('Trending','most used right now',gridOf(tr,false,['Nothing public yet','Be the first: upload an asset and make it public.'])));
     body.append(sec('Fresh drops','newest public assets',gridOf(st.pub.slice(0,12),false,['Nothing public yet','Public uploads show up here.'])));
     if(st.mine.length)body.append(sec('Your latest','',gridOf(st.mine.slice(0,6),true,['','']))) }
   else{
     body.append(chipsRow('mob'));
     const bar=h('div','cr-chips');if(v==='inv'){[['all','All'],['public','Public'],['private','Private']].forEach(function(o){const b=h('button','cr-chip'+(st.vis===o[0]?' on':''),o[1]);b.type='button';b.onclick=function(){st.vis=o[0];draw()};bar.append(b)})}
     bar.append(sortSel());body.append(bar);
-    if(v==='market')body.append(gridOf(filt(st.pub),false,[st.q||st.tag!=='all'?'No matches':'Nothing public yet',st.q||st.tag!=='all'?'Try another word or category.':'Be the first: upload an image and make it public.']));
-    else if(v==='inv')body.append(gridOf(filt(st.mine,true),true,[st.mine.length?'No matches':'Your inventory is empty',st.mine.length?'Try another filter.':'Upload an image here, or add a picture in BrixBlox Studio: it lands here automatically as private.']));
+    if(v==='market')body.append(gridOf(filt(st.pub),false,[st.q||st.tag!=='all'?'No matches':'Nothing public yet',st.q||st.tag!=='all'?'Try another word or category.':'Be the first: upload an asset and make it public.']));
+    else if(v==='inv')body.append(gridOf(filt(st.mine,true),true,[st.mine.length?'No matches':'Your inventory is empty',st.mine.length?'Try another filter.':'Upload an asset here, or add a picture in BrixBlox Studio: it lands here automatically as private.']));
     else body.append(gridOf(filt(savedRows()),false,['Nothing saved','Open an asset and press Save to keep it here.']))}
   if(fo!=null){const i=main.querySelector('input[type=search]');if(i){i.focus();try{i.setSelectionRange(fo,fo)}catch(e){}}}}
 function draw(keepFocus){if(!root||root.hidden)return;drawRail();drawSub();drawMain(keepFocus)}
@@ -3113,8 +3117,8 @@ function go(v){st.view=v;if(v==='inv')st.vis='all';if(v!=='market'&&v!=='inv'&&v
 
 /* ---------- open / close / deep links ---------- */
 function open(v){build();if(v)st.view=v;root.hidden=false;draw();if(!st.at||Date.now()-st.at>45000)load()}
-function close(){if(root)root.hidden=true;if(/^#asset-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
-function hashGo(){const m=/^#asset-(\d{4,})$/.exec(location.hash||'');if(!m||!me)return;open('market');load().then(function(){detail(m[1])})}
+function close(){if(ON_CREATOR){location.href='/';return}if(root)root.hidden=true;if(/^#asset-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+function hashGo(){const m=/^#asset-(\d{4,})$/.exec(location.hash||'');if(!me)return;if(!m){if(ON_CREATOR&&(!root||root.hidden))open('home');return}open('market');load().then(function(){detail(m[1])})}
 window.addEventListener('hashchange',hashGo);
 
 /* ---------- modal ---------- */
@@ -3130,16 +3134,16 @@ async function detail(id){let r=byId(id);const c=cli();
   openId=r.id;try{history.replaceState(null,'','#asset-'+r.id)}catch(e){}
   modal(false,function(md,cl){
     const dt=h('div','cr-dt'),pv=h('div','cr-pv'),img=h('img');img.alt=r.name;if(r.thumb)img.src=r.thumb;pv.append(img);
-    if(c)c.from(T).select('data').eq('id',r.id).maybeSingle().then(function(q){if(q&&q.data&&q.data.data)img.src=q.data.data},function(){});
+    if(c)c.from(T).select('data').eq('id',r.id).maybeSingle().then(function(q){if(q&&q.data&&/^data:image\//i.test(q.data.data||''))img.src=q.data.data},function(){});
     const R=h('div');const nameH=h('h2','',r.name);R.append(nameH,h('p','cr-bye','by '+(mineOf(r)?'you':r.owner_name)+' \u00B7 '+ago(r.created_at)+(r.uses?' \u00B7 used '+r.uses+(r.uses===1?' time':' times'):'')));
     R.append(h('span','cr-tg',TN[r.tag]||'Decal'),h('span','cr-tg',r.vis==='public'?'Public':'Private'));if(r.src==='studio')R.append(h('span','cr-tg','From Studio'));
     if(r.descr)R.append(h('p','cr-note',r.descr));
-    const canUse=r.vis==='public'||mineOf(r);
+    const canUse=r.vis==='public'||mineOf(r),isMesh=r.tag==='mesh';
     R.append(h('div','cr-idl','Asset ID'));
     const idr=h('div','cr-id'),code=h('code','',String(r.id));const cb=h('button','cr-btn pri','Copy ID');cb.type='button';cb.onclick=function(){copy(r.id,'Copied ID '+r.id);if(c&&!mineOf(r)&&r.vis==='public')c.rpc('creator_asset_use',{p_id:r.id}).then(function(){},function(){})};
     const lb=h('button','cr-btn','Copy link');lb.type='button';lb.onclick=function(){copy(linkOf(r.id),'Link copied.')};
     idr.append(code,cb);if(r.vis==='public')idr.append(lb);R.append(idr);
-    R.append(h('p','cr-note',canUse?'Use it in a game: open BrixBlox Studio, go to the Marketplace tab, paste this ID and press Add to game.':'This asset is private.'));
+    R.append(h('p','cr-note',canUse?(isMesh?'Use it in a game: open BrixBlox Studio, go to the Marketplace tab, paste this ID and press Add to game, then press Place in game under Assets. The whole model is placed as one model.':'Use it in a game: open BrixBlox Studio, go to the Marketplace tab, paste this ID and press Add to game.'):'This asset is private.'));
     if(mineOf(r)){
       R.append(h('div','cr-idl','Who can use it'));
       const sg=h('div','cr-seg');[['private','\uD83D\uDD12 Private'],['public','\uD83C\uDF10 Public']].forEach(function(o){const b=h('button',(o[0]==='public'?'pub':'priv')+(r.vis===o[0]?' on':''),o[1]);b.type='button';b.onclick=async function(){if(r.vis===o[0])return;
@@ -3150,7 +3154,7 @@ async function detail(id){let r=byId(id);const c=cli();
       R.append(sg,h('p','cr-note',r.vis==='public'?'Public: it shows in the Marketplace and anyone with the ID can use it in their games. Making it private hides it again (games that already added it keep their copy).':'Private: only you can see it and use it in your games.'));
       R.append(h('div','cr-idl','Edit'));
       const fn=h('label','cr-f','Name'),ni=h('input');ni.maxLength=40;ni.value=r.name;fn.append(ni);
-      const ft=h('label','cr-f','Category'),ts=h('select');TAGS.forEach(function(t){const o=h('option','',t[1]);o.value=t[0];ts.append(o)});ts.value=r.tag;ft.append(ts);
+      const ft=h('label','cr-f','Category'),ts=h('select');TAGS.forEach(function(t){if((t[0]==='mesh')!==(r.tag==='mesh'))return;const o=h('option','',t[1]);o.value=t[0];ts.append(o)});ts.value=r.tag;ft.append(ts);
       const fd=h('label','cr-f','Description'),di=h('textarea');di.maxLength=300;di.value=r.descr||'';fd.append(di);R.append(fn,ft,fd);
       const rw=h('div','cr-row'),sv=h('button','cr-btn','Save changes');sv.type='button';sv.onclick=async function(){const nn=ni.value.trim();if(!nn){toast('Give it a name.');return}sv.disabled=true;
         const q=await c.from(T).update({name:nn.slice(0,40),tag:ts.value,descr:di.value.slice(0,300)}).eq('id',r.id);sv.disabled=false;if(q.error){toast('Could not save: '+q.error.message);return}
@@ -3181,35 +3185,90 @@ function readImg(file){return new Promise(function(res,rej){
       const thumb=tc.toDataURL('image/png');
       if(data.length>3100000)return rej(new Error('That image is too big even after shrinking. Try a smaller one.'));
       res({data:data,thumb:thumb,w:w,h:hh})};im.src=fr.result};fr.readAsDataURL(file)})}
+/* ----- meshes: packed exactly like Studio packs an imported mesh ----- */
+const MESH_RX=/\.(fbx|obj|glb)$/i,IMG_RX=/\.(png|jpe?g|webp|gif|bmp)$/i,MESH_MAX=4500000;
+function loadJs(u){return new Promise(function(ok,no){const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('load'))};document.head.append(s)})}
+async function meshLibs(fmt){const B='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/',L={obj:['loaders/MTLLoader.js','loaders/OBJLoader.js'],glb:['loaders/GLTFLoader.js'],fbx:['libs/fflate.min.js','loaders/FBXLoader.js']}[fmt]||[],T={obj:'OBJLoader',glb:'GLTFLoader',fbx:'FBXLoader'}[fmt];
+  const have=function(){return !!(T&&window.THREE&&THREE[T]&&(fmt!=='obj'||THREE.MTLLoader))};
+  for(let i=0;i<L.length&&!have();i++){try{await loadJs(B+L[i])}catch(e){}}
+  if(!have())throw new Error('Could not load the '+String(fmt).toUpperCase()+' loader. Check your internet connection.')}
+function fileDU(f){return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error('Could not read '+f.name))};r.readAsDataURL(f)})}
+function fileTx(f){return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(String(r.result))};r.onerror=function(){rej(new Error('Could not read '+f.name))};r.readAsText(f)})}
+function d2b(u){const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return a.buffer}
+/* A texture picture, shrunk to 1024 px so the whole mesh stays small */
+function texSmall(f){return fileDU(f).then(function(u){return new Promise(function(res){const im=new Image();im.onerror=function(){res(u)};im.onload=function(){try{const w=im.naturalWidth||1,hh=im.naturalHeight||1,k=Math.min(1,1024/Math.max(w,hh));
+  if(k>=1&&f.size<400*1024){res(u);return}const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(hh*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  res(cv.toDataURL(/jpe?g/i.test(f.type)?'image/jpeg':'image/png',.88))}catch(e){res(u)}};im.src=u})})}
+/* Loads the packed mesh into a THREE object (this also proves the file works) and draws a preview picture of it */
+async function meshPreview(pk){await meshLibs(pk.fmt);
+  const tex=pk.tex||{},mgr=new THREE.LoadingManager();let started=false,done;const fin=new Promise(function(r){done=r});mgr.onStart=function(){started=true};mgr.onLoad=function(){done()};
+  mgr.setURLModifier(function(u){let k=String(u).split(/[?#]/)[0].split(/[\\/]/).pop().toLowerCase();try{k=decodeURIComponent(k)}catch(e){}return tex[k]||u});
+  let o;
+  if(pk.fmt==='obj'){const L=new THREE.OBJLoader(mgr);if(pk.mtl){const mc=new THREE.MTLLoader(mgr).parse(pk.mtl,'');mc.preload();L.setMaterials(mc)}o=L.parse(pk.main)}
+  else if(pk.fmt==='fbx')o=new THREE.FBXLoader(mgr).parse(d2b(pk.main),'');
+  else o=await new Promise(function(ok,no){new THREE.GLTFLoader(mgr).parse(d2b(pk.main),'',function(g){ok(g.scene)},function(e){no(new Error((e&&e.message)||'That .glb file could not be read.'))})});
+  const junk=[];o.traverse(function(m){if(m.isLight||m.isCamera)junk.push(m)});junk.forEach(function(m){if(m.parent)m.parent.remove(m)});
+  o.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(o);if(bx.isEmpty())throw new Error('That file has no 3D shape in it.');
+  if(started)await Promise.race([fin,new Promise(function(r){setTimeout(r,4000)})]);
+  let thumb='';
+  try{const S=192,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(S,S);if(THREE.sRGBEncoding)r.outputEncoding=THREE.sRGBEncoding;
+    const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x6a7399,1.15));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(3,5,4);sc.add(dl);
+    o.traverse(function(m){if(!m.isMesh)return;[].concat(m.material).forEach(function(mt){if(mt)mt.side=THREE.DoubleSide})});
+    const ct=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3()),g=new THREE.Group();o.position.sub(ct);g.add(o);sc.add(g);
+    const rad=Math.max(sz.x,sz.y,sz.z)||1,cam=new THREE.PerspectiveCamera(35,1,rad/100,rad*30);cam.position.set(rad*1.35,rad*.95,rad*1.7);cam.lookAt(0,0,0);
+    r.render(sc,cam);thumb=r.domElement.toDataURL('image/png');r.dispose();try{r.forceContextLoss()}catch(e){}}catch(e){thumb=''}
+  return thumb}
+async function readMesh(f,imgs,mtl){
+  if(f.size>8*1024*1024)throw new Error('That mesh file is over 8 MB. Try a simpler one.');
+  const fmt=f.name.split('.').pop().toLowerCase(),pk={v:1,fmt:fmt,tex:{}};
+  if(fmt==='obj'){pk.main=await fileTx(f);pk.mtl=mtl?await fileTx(mtl):''}else pk.main=await fileDU(f);
+  for(const im of imgs)pk.tex[im.name.toLowerCase()]=await texSmall(im);
+  const thumb=await meshPreview(pk),data=JSON.stringify(pk);
+  if(data.length>MESH_MAX)throw new Error('That mesh with its textures is too big ('+(data.length/1e6).toFixed(1)+' MB, the limit is '+(MESH_MAX/1e6).toFixed(1)+' MB). Use a simpler mesh or smaller texture pictures.');
+  return{kind:'mesh',data:data,thumb:thumb,label:fmt.toUpperCase()+' mesh: '+f.name+(imgs.length?' + '+imgs.length+' texture'+(imgs.length>1?'s':''):' (no textures)')}}
+
 function upload(file0){const c=cli();if(!c){toast('Sign in with an online account to upload.');return}
-  modal(true,function(md,cl){let pic=null,vis='private';
-    md.append(h('h2','','Upload an image'),h('p','cr-bye','Decals, textures, icons, skies, backgrounds: anything you want to use in your games.'));
-    const dz=h('div','cr-drop'),inp=h('input');inp.type='file';inp.accept='image/*';inp.hidden=true;dz.tabIndex=0;
-    const paintDz=function(){dz.replaceChildren();if(pic){const i=h('img');i.src=pic.thumb;i.alt='Preview';dz.append(i,h('p','cr-note','Click to choose another picture'))}else{const d=h('div');d.append(h('b','','Drop a picture here'),h('span','','or click to choose a file (png, jpg, gif, webp)'));dz.append(d)}};paintDz();
-    const take=async function(f){try{pic=await readImg(f);paintDz();if(!ni.value.trim())ni.value=String(f.name||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40)}catch(e){toast(e.message)}};
-    dz.onclick=function(){inp.click()};dz.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};inp.onchange=function(){if(inp.files[0])take(inp.files[0])};
+  modal(true,function(md,cl){let pic=null,vis='private',busy=false;
+    md.append(h('h2','','Upload an asset'),h('p','cr-bye','Images, textures, icons, skies, backgrounds and 3D meshes (.fbx, .obj, .glb): anything you want to use in your games.'));
+    const dz=h('div','cr-drop'),inp=h('input');inp.type='file';inp.multiple=true;inp.accept='image/*,.fbx,.obj,.glb,.mtl';inp.hidden=true;dz.tabIndex=0;
+    const paintDz=function(msg){dz.replaceChildren();
+      if(msg){const d=h('div');d.append(h('b','',msg));dz.append(d);return}
+      if(pic){const d=h('div');if(pic.thumb){const i=h('img');i.src=pic.thumb;i.alt='Preview';d.append(i)}else d.append(h('b','','\u25A3 3D mesh'));d.append(h('p','cr-note',pic.label||''),h('p','cr-note','Click to choose another asset'));dz.append(d)}
+      else{const d=h('div');d.append(h('b','','Drag and drop an asset'),h('span','','or click to choose files. Pictures (png, jpg, gif, webp) or a mesh (.fbx, .obj, .glb) together with its texture pictures'));dz.append(d)}};paintDz();
+    const take=async function(list){if(busy)return;const fs=Array.from(list||[]);if(!fs.length)return;
+      const mod=fs.filter(function(f){return MESH_RX.test(f.name)}),imgs=fs.filter(function(f){return IMG_RX.test(f.name)||/^image\//.test(f.type)}),mtl=fs.find(function(f){return /\.mtl$/i.test(f.name)});
+      if(mod.length>1){toast('Upload one mesh at a time. You picked '+mod.length+' mesh files.');return}
+      if(!mod.length&&!imgs.length){toast(fs.some(function(f){return /\.gltf$/i.test(f.name)})?'A .gltf points at other files. Save it as a .glb (one file) and upload that.':'That file type is not supported. Use a picture, or an .fbx, .obj or .glb mesh.');return}
+      busy=true;go1.disabled=true;
+      try{
+        if(mod.length){paintDz('Reading the mesh...');pic=await readMesh(mod[0],imgs.filter(function(f){return !/\.mtl$/i.test(f.name)}),mtl);ts.value='mesh';if(!ni.value.trim())ni.value=String(mod[0].name).replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40)}
+        else{paintDz('Reading the picture...');const p=await readImg(imgs[0]);pic={kind:'image',data:p.data,thumb:p.thumb,label:imgs[0].name+(imgs.length>1?' (only the first picture was used)':'')};if(ts.value==='mesh')ts.value='decal';if(!ni.value.trim())ni.value=String(imgs[0].name||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40)}
+      }catch(e){pic=null;toast((e&&e.message)||'Could not read that file.')}
+      busy=false;go1.disabled=false;paintDz()};
+    dz.onclick=function(){inp.click()};dz.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};inp.onchange=function(){if(inp.files&&inp.files.length)take(inp.files)};
     ['dragenter','dragover'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.add('over')})});['dragleave','drop'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.remove('over')})});
-    dz.addEventListener('drop',function(e){const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)take(f)});
-    const fn=h('label','cr-f','Name'),ni=h('input');ni.maxLength=40;ni.placeholder='e.g. Brick wall decal';fn.append(ni);
+    dz.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)take(e.dataTransfer.files)});
+    const fn=h('label','cr-f','Name'),ni=h('input');ni.maxLength=40;ni.placeholder='e.g. Brick wall decal or Tree model';fn.append(ni);
     const ft=h('label','cr-f','Category'),ts=h('select');TAGS.forEach(function(t){const o=h('option','',t[1]);o.value=t[0];ts.append(o)});ft.append(ts);
     const fd=h('label','cr-f','Description (optional)'),di=h('textarea');di.maxLength=300;fd.append(di);
     const vo=h('div','cr-vo'),vb={};[['private','\uD83D\uDD12 Private','Only you can see it and use it in your games.'],['public','\uD83C\uDF10 Public','Shows in the Marketplace. Anyone can copy its ID and use it.']].forEach(function(o){const b=h('button',vis===o[0]?'on':'');b.type='button';b.append(h('b','',o[1]),h('span','',o[2]));b.onclick=function(){vis=o[0];Object.keys(vb).forEach(function(k){vb[k].classList.toggle('on',k===vis)})};vb[o[0]]=b;vo.append(b)});
     md.append(dz,inp,fn,ft,fd,vo);
     const rw=h('div','cr-row'),go1=h('button','cr-btn pri','Upload');go1.type='button';const cn=h('button','cr-btn','Cancel');cn.type='button';cn.onclick=cl;rw.append(go1,cn);md.append(rw);
-    go1.onclick=async function(){if(!pic){toast('Choose a picture first.');return}const nn=ni.value.trim();if(!nn){toast('Give it a name.');return}
+    go1.onclick=async function(){if(!pic){toast('Add an asset first.');return}const nn=ni.value.trim();if(!nn){toast('Give it a name.');return}
+      const tg=pic.kind==='mesh'?'mesh':(ts.value==='mesh'?'decal':ts.value);
       go1.disabled=true;go1.textContent='Uploading...';
-      try{const q=await c.from(T).insert({owner_id:me.id,owner_name:me.username,name:nn.slice(0,40),tag:ts.value,descr:di.value.slice(0,300),vis:vis,src:'site',data:pic.data,thumb:pic.thumb}).select(LIST).single();
+      try{const q=await c.from(T).insert({owner_id:me.id,owner_name:me.username,name:nn.slice(0,40),tag:tg,descr:di.value.slice(0,300),vis:vis,src:'site',data:pic.data,thumb:pic.thumb||''}).select(LIST).single();
         if(q.error)throw q.error;st.mine.unshift(q.data);if(q.data.vis==='public')st.pub.unshift(q.data);cl();
         if(st.view==='home'||st.view==='market'||st.view==='saved'){st.view='inv';st.vis='all';st.tag='all'}draw();toast('Uploaded! Its ID is '+q.data.id+(vis==='private'?' (private).':'.'));detail(q.data.id)}
-      catch(e){go1.disabled=false;go1.textContent='Upload';if(miss(e)){toast('The Creator marketplace is not set up yet. Run brixblox-creator.sql in Supabase.')}else toast('Could not upload: '+((e&&e.message)||e))}};
-    if(file0)take(file0)})}
+      catch(e){go1.disabled=false;go1.textContent='Upload';if(miss(e)){toast('The Creator marketplace is not set up yet. Run brixblox-creator.sql in Supabase.')}else if(/check constraint|violates/i.test(String((e&&e.message)||''))&&tg==='mesh'){toast('The database does not accept the Meshes category yet. Run the one-line update in brixblox-creator.sql (see the note in the file).')}else toast('Could not upload: '+((e&&e.message)||e))}};
+    if(file0)take(file0&&file0.length!=null?file0:[file0])})}
 
 /* ---------- hook into the site ---------- */
 (function(){
   const b=document.getElementById('n-studio');
   if(b&&!document.getElementById('n-creator')){const n=document.createElement('button');n.id='n-creator';n.type='button';n.dataset.i='creator';
     n.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z"/></svg>Creator';
-    b.parentNode.insertBefore(n,b);n.onclick=function(){open('home')}}
+    b.parentNode.insertBefore(n,b);n.onclick=function(){if(ON_CREATOR)open('home');else location.href=CREATOR_URL}}
   const L=window.lobby;if(typeof L==='function'){window.lobby=function(){const r=L.apply(this,arguments);try{hashGo()}catch(e){}return r}}
 })();
 window.__bbCreator={open:open,close:close};
