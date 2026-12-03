@@ -4138,6 +4138,12 @@ function newMeshPart(nm){if(animOn()||!(P.assets.meshes||{})[nm])return;const p=
     const nz=E.obj.userData.nz,k=4/(Math.max(nz[0],nz[1],nz[2])||1);p.size=nz.map(function(x){return Math.max(.2,Math.round(x*k*20)/20)});p.pos[1]=Math.max(p.pos[1],p.size[1]/2);
     msg('Added mesh "'+nm+'" in front of you. Use Position and Size to adjust it.');all()})}
 /* Upload a picture straight onto a mesh: it is saved in Assets (Images) and used as this mesh's texture, and the mesh stays selected */
+/* Texture pictures are shrunk to at most 1024 px when added, so a few big pictures cannot fill this browser's save space (about 5 MB) and stop the game saving */
+function picRead(rd,f){const r=new FileReader();r.onerror=function(){rd.onerror&&rd.onerror()};
+  r.onload=function(){const u=r.result,fin=function(v){try{Object.defineProperty(rd,'result',{value:v,configurable:true})}catch(e){}rd.onload()};
+    try{const i=new Image();i.onload=function(){try{const mx=Math.max(i.width,i.height);if(mx<=1024){fin(u);return}const k=1024/mx,c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+        const o=c.toDataURL(/png|gif/i.test(f.type||f.name)?'image/png':'image/jpeg',.9);fin(o.length<u.length?o:u)}catch(e){fin(u)}};i.onerror=function(){fin(u)};i.src=u}catch(e){fin(u)}};
+  r.readAsDataURL(f)}
 function meshTexFile(p,f){
   if(!f)return;if(f.type&&f.type.indexOf('image/')!==0){msg('That is not a picture. Pick a png, jpg, webp or gif.');return}
   if(f.size>TEXPIC_FILE){msg('That picture is over 8 MB. Try a smaller one.');return}
@@ -4149,7 +4155,7 @@ function meshTexFile(p,f){
     P.assets.images[nm]=rd.result;p.mtex=nm;save();
     try{rebuildParts()}catch(e){}try{renderParts()}catch(e){}try{props()}catch(e){}
     msg('Texture "'+nm+'" added and put on the mesh.'+(gameId?'':' Publish the game to keep it.'))};
-  rd.readAsDataURL(f)}
+  picRead(rd,f)}
 function meshProps(d,p){
   d.append(el('p','note','Imported mesh "'+(p.mesh||'?')+'". Standing on it, bumping into it and clicking it all use its box (the Size above).'));
   const ts=el('select');[['','Original texture']].concat(Object.keys(P.assets.images).map(function(n){return [n,n]})).forEach(function(o){const op=el('option','',o[1]);op.value=o[0];ts.append(op)});
@@ -8176,7 +8182,11 @@ function mb(t,cls,fn){const b=el('button','btn small '+cls,t);b.type='button';b.
 function ask(text,yes,fn){mdl('Are you sure?',function(c,close){c.append(el('p','',text));const r=el('div','tb');r.append(mb(yes,'',function(){close();fn()}),mb('Cancel','ghost',close));c.append(r)})}
 const statEl=el('span','','');statEl.style.cssText='font-size:.8rem;font-weight:700;white-space:nowrap';
 function updateStat(){statEl.textContent=gameId&&gameDraft?'Draft - saved in Studio, not on the website yet (press Publish)':gameId?'Published ('+(gameVis==='public'?'Public':'Private')+')'+(!sb?' - NOT live: not connected online (reload this page)':cloudErr?' - NOT live, upload failed'+(cloudWhy?': '+cloudWhy:''):PEND?' - saved here, not live yet':(liveAt?' - live since '+liveAt:'')):'Unpublished - not saved';statEl.style.color=gameId&&(gameDraft||(sb&&!cloudErr&&!PEND))?'#4be3a0':'#ffb347';
-  if(saveFail){statEl.textContent='NOT SAVED in this browser (storage is full) - press Update/Publish now to keep your work online';statEl.style.color='#ff6b6b'}
+  if(saveFail){statEl.textContent='NOT SAVED in this browser (storage is full) - press Update/Publish now to keep your work online';statEl.style.color='#ff6b6b';
+    /* hover for what is using the space */
+    try{const mb1=function(n){return (n/1048576).toFixed(1)+' MB'},im=(P&&P.assets&&P.assets.images)||{},top=Object.keys(im).map(function(k){return [k,String(im[k]).length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4),
+        L=glib(),gs=Object.keys(L).map(function(k){return [(L[k].name||k)+(k===gameId?' (this game)':''),String(L[k].data||'').length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4);
+      statEl.title='Biggest pictures in this game: '+(top.length?top.map(function(t){return t[0]+' '+mb1(t[1])}).join(', '):'none')+'\nBiggest games saved in this browser: '+gs.map(function(t){return t[0]+' '+mb1(t[1])}).join(', ')+'\nDelete or shrink the big ones, or delete old games, to make room.'}catch(e){}}
   if(upBtn){upBtn.hidden=!(gameId&&ME&&!gameDraft);upBtn.disabled=upBusy;upBtn.textContent=upBusy?'Updating...':'Update'}}
 function publish(v){if(!gameId)gameId='g'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36);gameVis=v;gameDraft=false;persistGame();cloudPush(gameId,true);store.set('brixblox-cur',gameId);baseStr=JSON.stringify(P);updateStat()}
 function updateLive(){if(gameId&&ME&&!sb){mdl('Cannot update',function(c,close){c.append(el('p','','This page is not connected online (the online library did not load, or you are in demo mode). Reload the page while connected to the internet, then press Update.'));c.append(mb('OK','',close))});return}
@@ -8431,7 +8441,7 @@ function itemTexFile(it,f,done){
     if(/^(clouds?|sun|moon|thumbnail)$/i.test(base))base='Tex'+base;
     let nm=base,n=1;while(P.assets.images[nm]||P.assets.audio[nm])nm=base+(++n);
     P.assets.images[nm]=rd.result;it.tex=nm;save();try{renderParts()}catch(e){}msg('Texture "'+nm+'" added. Press Save item to keep it on the item.');if(done)done()};
-  rd.readAsDataURL(f)}
+  picRead(rd,f)}
 function itemRoom(mn,ed){if(VIEWONLY)return;if(!(P.assets.meshes||{})[mn]){msg('That mesh is gone.');return}
   msg('Opening the item room...');meshLoad(mn).then(function(E){if(!E||!E.obj){msg('Could not load that mesh.');return}itemRoom2(mn,E,ed)})}
 function itemRoom2(mn,E,ed){
